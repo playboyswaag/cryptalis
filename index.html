@@ -2,35 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<title>CRYPTALIS — Crypto Protection</title>
+<title>CRYPTALIS Security Scanner</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:22px 18px 35px}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:20px}
 .app{max-width:480px;margin:auto}
 header{display:flex;align-items:center;gap:12px;margin:12px 0 35px}
 .logo{width:46px;height:46px;border:1px solid #20d9c2;border-radius:14px;display:grid;place-items:center;color:#20d9c2;font-size:25px;font-weight:bold}
 .brand{font-size:21px;font-weight:800;letter-spacing:2px}
-.tagline{font-size:10px;color:#8b9bb5;margin-top:4px;letter-spacing:1px}
+.tagline{font-size:10px;color:#8b9bb5;margin-top:4px}
 .pill{margin-left:auto;border:1px solid #174b4b;color:#37ddc5;padding:7px 10px;border-radius:20px;font-size:10px}
-h1{font-size:30px;line-height:1.15;margin:0 0 12px}
+h1{font-size:29px;line-height:1.2;margin-bottom:10px}
 h1 span{color:#24d9c1}
-.sub{color:#91a0b7;font-size:14px;line-height:1.6;margin-bottom:27px}
-.panel{background:#101a2b;border:1px solid #1c2b40;border-radius:18px;padding:19px;margin-bottom:17px}
+.sub{color:#91a0b7;font-size:14px;line-height:1.6;margin-bottom:25px}
+.panel{background:#101a2b;border:1px solid #1c2b40;border-radius:18px;padding:19px;margin-bottom:16px}
 .label{font-size:11px;color:#91a0b7;letter-spacing:1px;margin-bottom:10px}
 select,input{width:100%;background:#0a1322;border:1px solid #263850;border-radius:11px;padding:15px;color:white;font-size:14px;outline:none}
 input{margin-top:10px}
 button{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#16bda9,#26e0c3);color:#06131b;font-size:15px;font-weight:800;margin-top:15px}
-button:active{opacity:.8}
+button:disabled{opacity:.5}
 .note{font-size:11px;color:#7789a3;line-height:1.5;margin-top:12px}
-.result{display:none}
-.score{font-size:48px;font-weight:800;color:#25d9bd;margin:10px 0}
-.status{color:#f3c66b;font-size:13px;font-weight:bold}
-.line{height:1px;background:#25354a;margin:16px 0}
-.demo{background:#302817;color:#f3c66b;border-radius:9px;padding:10px;font-size:11px;line-height:1.5}
-footer{text-align:center;color:#61718b;font-size:11px;margin-top:30px;line-height:1.8}
+#result{display:none}
+.status{font-size:14px;font-weight:bold;margin:12px 0}
+.good{color:#35d6a5}
+.warn{color:#f3c66b}
+.bad{color:#ff737d}
+.item{padding:12px 0;border-bottom:1px solid #26354a}
+.item:last-child{border:0}
+.item strong{display:block;font-size:13px;margin-bottom:5px}
+.item small{color:#9baac0;line-height:1.5}
+.tag{font-size:10px;color:#f3c66b}
+.error{color:#ff8585;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#61718b;font-size:11px;margin:25px 0;line-height:1.8}
 </style>
 </head>
 <body>
@@ -45,67 +51,179 @@ footer{text-align:center;color:#61718b;font-size:11px;margin-top:30px;line-heigh
 </header>
 
 <h1>Protect your <span>crypto.</span><br>Know the risk.</h1>
-<p class="sub">Explore crypto security with an intelligent risk-analysis interface.</p>
+<p class="sub">Real token security checks powered by GoPlus Security.</p>
 
 <div class="panel">
 <div class="label">SELECT NETWORK</div>
 <select id="network">
-<option>Ethereum</option>
-<option>BNB Chain</option>
-<option>Polygon</option>
-<option>Arbitrum</option>
+<option value="1">Ethereum</option>
+<option value="56">BNB Chain</option>
+<option value="137">Polygon</option>
+<option value="42161">Arbitrum</option>
 </select>
 
-<div class="label" style="margin-top:20px">WALLET OR TOKEN ADDRESS</div>
-<input id="address" placeholder="Enter a public address (0x...)">
-<button onclick="analyze()">ANALYZE ADDRESS →</button>
-<div class="note">Never enter your seed phrase or private key. CRYPTALIS will never ask for them.</div>
+<div class="label" style="margin-top:20px">TOKEN CONTRACT ADDRESS</div>
+<input id="address" placeholder="Enter token address (0x...)">
+<button id="scan" onclick="analyze()">SCAN TOKEN →</button>
+<div class="note">Only enter a public token contract address. Never enter your seed phrase or private key.</div>
 </div>
 
-<div class="panel result" id="result">
-<div class="label">DEMO ANALYSIS RESULT</div>
-<div class="score" id="score">--/100</div>
-<div class="status">Illustrative demo score</div>
-<div class="line"></div>
-<p id="details" style="font-size:13px;line-height:1.6;color:#b8c5d8"></p>
-<div class="demo">DEMO MODE: This is a simulated result, not a real blockchain security check. No live threat data has been analyzed.</div>
+<div class="panel" id="result">
+<div class="label">SECURITY ANALYSIS</div>
+<div id="status" class="status"></div>
+<div id="token"></div>
+<div id="checks"></div>
+<div class="note">Risk indicators are based on data returned by GoPlus. They are not a guarantee of safety or fraud.</div>
 </div>
 
 <div class="panel">
 <div class="label">ABOUT CRYPTALIS</div>
-<p style="font-size:13px;color:#aab8cd;line-height:1.7;margin-bottom:0">
-Our mission is to make crypto security easier to understand. Real blockchain analysis will be added in a future version.
+<p style="font-size:13px;color:#aab8cd;line-height:1.7">
+CRYPTALIS helps users understand token security indicators before interacting with crypto assets.
 </p>
 </div>
 
 <footer>
-CRYPTALIS © 2026<br>
-Intelligent Protection for Crypto.
+Security data powered by GoPlus Security.<br>
+CRYPTALIS © 2026
 </footer>
 </div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
+const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-function analyze(){
- const address=document.getElementById('address').value.trim();
- const result=document.getElementById('result');
- if(!address){
-  alert('Please enter an address.');
-  return;
- }
+const checks=[
+ ["is_honeypot","Honeypot detected","Token may prevent users from selling."],
+ ["is_blacklisted","Blacklist function","The contract may restrict certain addresses."],
+ ["is_mintable","Minting function","Additional tokens may be created."],
+ ["hidden_owner","Hidden owner","An undisclosed privileged owner may exist."],
+ ["can_take_back_ownership","Ownership recovery","Ownership may potentially be reclaimed."],
+ ["owner_change_balance","Owner can change balances","The owner may be able to modify balances."],
+ ["slippage_modifiable","Slippage can be modified","Transaction tax or slippage settings may be changeable."],
+ ["transfer_pausable","Transfers can be paused","Token transfers may be suspended."],
+ ["selfdestruct","Self-destruct function","The contract may contain a self-destruct capability."],
+ ["external_call","External calls","The contract makes external calls; review is recommended."]
+];
+
+function yes(v){return v==="1"||v===1||v===true;}
+
+function addCheck(title,description,risk){
+ const div=document.createElement("div");
+ div.className="item";
+ const strong=document.createElement("strong");
+ strong.textContent=(risk?"⚠ ":"✓ ")+title;
+ const small=document.createElement("small");
+ small.textContent=description;
+ div.append(strong,small);
+ return div;
+}
+
+async function analyze(){
+ const address=document.getElementById("address").value.trim();
+ const chain=document.getElementById("network").value;
+ const button=document.getElementById("scan");
+ const result=document.getElementById("result");
+ const status=document.getElementById("status");
+ const token=document.getElementById("token");
+ const checksBox=document.getElementById("checks");
+
  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-  alert('Please enter a valid Ethereum-style address.');
+  alert("Enter a valid 0x token contract address.");
   return;
  }
- const score=65;
- document.getElementById('score').textContent=score+'/100';
- document.getElementById('details').textContent=
- 'Network: '+document.getElementById('network').value+
- '. Address format: valid Ethereum-style format. This demo does not check ownership, transactions, token contracts or malicious activity.';
- result.style.display='block';
- result.scrollIntoView({behavior:'smooth'});
+
+ button.disabled=true;
+ button.textContent="SCANNING...";
+ result.style.display="block";
+ status.className="status";
+ status.textContent="Connecting to GoPlus Security...";
+ token.textContent="";
+ checksBox.textContent="";
+
+ try{
+  const url="https://api.gopluslabs.io/api/v1/token_security/"+chain+"?contract_addresses="+address;
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("API HTTP error: "+response.status);
+
+  const data=await response.json();
+  if(String(data.code)!=="1") throw new Error(data.message||"API returned an error.");
+
+  const key=address.toLowerCase();
+  const info=data.result?.[key];
+  if(!info) throw new Error("No token information found for this address and network.");
+
+  const risks=[];
+  const positives=[];
+
+  checks.forEach(([field,title,description])=>{
+   if(yes(info[field])) risks.push({title,description});
+   else if(info[field]==="0"||info[field]===0) positives.push({title,description});
+  });
+
+  if(info.is_honeypot==="1"){
+   status.className="status bad";
+   status.textContent="HIGH RISK INDICATOR: HONEYPOT";
+  }else if(risks.length>0){
+   status.className="status warn";
+   status.textContent="CAUTION: RISK INDICATORS FOUND";
+  }else{
+   status.className="status good";
+   status.textContent="NO LISTED FLAGS FOUND";
+  }
+
+  const name=document.createElement("div");
+  name.style.cssText="font-size:17px;font-weight:bold;margin:15px 0 5px";
+  name.textContent=(info.token_name||"Unknown token")+" ("+(info.token_symbol||"N/A")+")";
+  const network=document.createElement("div");
+  network.style.cssText="font-size:12px;color:#91a0b7;margin-bottom:15px";
+  network.textContent="Network: "+document.getElementById("network").selectedOptions[0].text;
+  token.append(name,network);
+
+  const heading=document.createElement("div");
+  heading.className="label";
+  heading.textContent="RISK INDICATORS ("+risks.length+")";
+  checksBox.append(heading);
+
+  if(risks.length===0){
+   checksBox.append(addCheck("No listed risk flags","No positive indicators were returned for the checks displayed here. This does not prove the token is safe.",false));
+  }else{
+   risks.forEach(r=>checksBox.append(addCheck(r.title,r.description,true)));
+  }
+
+  const positiveHeading=document.createElement("div");
+  positiveHeading.className="label";
+  positiveHeading.style.marginTop="20px";
+  positiveHeading.textContent="OTHER CHECKS";
+  checksBox.append(positiveHeading);
+
+  positives.forEach(r=>checksBox.append(addCheck(r.title,"No issue flagged by this specific check. "+r.description,false)));
+
+  const tax=document.createElement("div");
+  tax.className="item";
+  const taxTitle=document.createElement("strong");
+  taxTitle.textContent="Buy tax: "+(info.buy_tax??"Unknown")+" | Sell tax: "+(info.sell_tax??"Unknown");
+  const taxDesc=document.createElement("small");
+  taxDesc.textContent="Tax values are API-reported values, not an independent transaction simulation.";
+  tax.append(taxTitle,taxDesc);
+  checksBox.append(tax);
+
+  const disclaimer=document.createElement("div");
+  disclaimer.className="note";
+  disclaimer.textContent="Contract address: "+address+" | Data provider: GoPlus Security. A missing flag does not mean the contract is safe. Some contract features may be intentional.";
+  checksBox.append(disclaimer);
+
+ }catch(error){
+  status.className="error";
+  status.textContent="Could not complete the scan.";
+  const detail=document.createElement("div");
+  detail.className="note";
+  detail.textContent=error.message+" If this is a browser network or CORS error, we will connect the API through a backend.";
+  checksBox.append(detail);
+ }finally{
+  button.disabled=false;
+  button.textContent="SCAN TOKEN →";
+ }
 }
 </script>
 </body>
