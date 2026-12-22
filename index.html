@@ -3,79 +3,179 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-<title>CRYPTALIS — Crypto Security Scanner</title>
+<title>CRYPTALIS — Intelligent Protection for Crypto</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+:root{
+--bg:#080d18;
+--panel:#101827;
+--panel2:#0c1422;
+--border:#1d2b40;
+--text:#edf4ff;
+--muted:#8292a9;
+--blue:#299bff;
+--green:#20d879;
+--yellow:#ffbd45;
+--orange:#ff7900;
+--red:#ff414d;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:18px}
-.app{max-width:480px;margin:auto}
-header{display:flex;align-items:center;gap:12px;margin:12px 0 30px}
-.logo{width:46px;height:46px;border:1px solid #20d9c2;border-radius:14px;display:grid;place-items:center;color:#20d9c2;font-size:25px;font-weight:bold}
-.brand{font-size:21px;font-weight:800;letter-spacing:2px}
-.tagline{font-size:10px;color:#8b9bb5;margin-top:4px}
-.pill{margin-left:auto;border:1px solid #174b4b;color:#37ddc5;padding:7px 10px;border-radius:20px;font-size:10px}
-h1{font-size:28px;line-height:1.2;margin-bottom:10px}
-h1 span{color:#24d9c1}
-.sub{color:#91a0b7;font-size:14px;line-height:1.6;margin-bottom:24px}
-.panel{background:#101a2b;border:1px solid #1c2b40;border-radius:18px;padding:18px;margin-bottom:16px}
-.label{font-size:11px;color:#91a0b7;letter-spacing:1px;margin-bottom:12px}
-select,input{width:100%;background:#0a1322;border:1px solid #263850;border-radius:11px;padding:15px;color:white;font-size:14px;outline:none}
-input{margin-top:10px}
-button{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#16bda9,#26e0c3);color:#06131b;font-size:15px;font-weight:800;margin-top:15px}
-button:disabled{opacity:.5}
-.note{font-size:11px;color:#7789a3;line-height:1.6;margin-top:12px}
-#result{display:none}
-.token-name{font-size:18px;font-weight:bold;margin:8px 0 5px}
-.network-name{font-size:12px;color:#91a0b7;margin-bottom:18px}
-.gauge-wrap{padding:10px 0 4px;text-align:center}
-.gauge{width:260px;max-width:100%;height:145px;margin:0 auto;position:relative;overflow:hidden}
-.gauge-arc{position:absolute;width:260px;height:260px;left:0;top:0;border-radius:50%;background:conic-gradient(from 270deg,#20d879 0deg 18deg,#299bff 18deg 45deg,#ff7900 45deg 90deg,#ff414d 90deg 180deg,transparent 180deg 360deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
-.needle{position:absolute;width:4px;height:105px;background:#f4f7ff;left:128px;top:18px;transform-origin:50% 100%;transform:rotate(-90deg);border-radius:5px;box-shadow:0 0 12px #fff;transition:transform 1s ease}
-.needle:after{content:"";position:absolute;width:15px;height:15px;background:#20d9c2;border:3px solid #101a2b;border-radius:50%;bottom:-8px;left:-5.5px}
-.gauge-center{position:absolute;bottom:0;left:0;right:0;font-size:12px;color:#91a0b7}
-.risk-level{font-size:30px;font-weight:900;margin-top:4px}
-.risk-score{font-size:14px;color:#aab8cd;margin-top:4px}
-.risk-explain{font-size:11px;color:#7789a3;margin-top:7px}
-.risk-low{color:#20d879}
-.risk-medium{color:#299bff}
-.risk-high{color:#ff9d24}
-.risk-critical{color:#ff414d}
-.risk-incomplete{color:#b4bfd0}
-.score-box{background:#0a1322;border:1px solid #263850;border-radius:14px;padding:14px;margin:14px 0}
-.score-title{font-size:11px;color:#91a0b7;letter-spacing:1px}
-.score-number{font-size:28px;font-weight:900;margin-top:5px}
-.score-bar{height:8px;background:#26354a;border-radius:10px;margin-top:12px;overflow:hidden}
-.score-fill{height:100%;width:0%;border-radius:10px;transition:width 1s ease}
-.item{padding:13px 0;border-bottom:1px solid #26354a}
-.item:last-child{border:0}
-.item strong{display:block;font-size:13px;margin-bottom:5px}
-.item small{color:#9baac0;line-height:1.5;overflow-wrap:anywhere}
-.good{color:#20d879}
-.warn{color:#ffb13b}
-.bad{color:#ff555f}
-.muted{color:#91a0b7}
-footer{text-align:center;color:#61718b;font-size:11px;margin:25px 0;line-height:1.8}
+body{
+margin:0;
+padding:22px 16px 40px;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,Helvetica,sans-serif;
+}
+.app{max-width:520px;margin:auto}
+.header{text-align:center;margin:8px 0 25px}
+.logo{font-size:29px;font-weight:900;letter-spacing:4px}
+.logo span{color:var(--blue)}
+.tagline{margin-top:7px;color:var(--muted);font-size:12px;letter-spacing:1px}
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:17px;
+padding:17px;
+margin-bottom:15px;
+}
+.label{
+display:block;
+color:var(--muted);
+font-size:11px;
+font-weight:bold;
+letter-spacing:1px;
+margin-bottom:9px;
+}
+select,input{
+width:100%;
+border:1px solid var(--border);
+border-radius:11px;
+padding:14px;
+background:var(--panel2);
+color:var(--text);
+outline:none;
+font-size:14px;
+margin-bottom:14px;
+}
+input:focus,select:focus{border-color:var(--blue)}
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:11px;
+background:linear-gradient(100deg,#1679e8,#299bff);
+color:white;
+font-size:15px;
+font-weight:800;
+cursor:pointer;
+}
+button:disabled{opacity:.55}
+.section-title{font-size:14px;font-weight:800;margin:0 0 13px}
+.gauge-wrap{
+width:260px;
+height:155px;
+margin:18px auto 0;
+position:relative;
+overflow:hidden;
+}
+.gauge{
+position:absolute;
+width:260px;
+height:260px;
+left:0;
+top:0;
+border-radius:50%;
+background:conic-gradient(
+from 270deg,
+var(--green) 0deg 36deg,
+var(--blue) 36deg 72deg,
+var(--yellow) 72deg 108deg,
+var(--orange) 108deg 144deg,
+var(--red) 144deg 180deg,
+transparent 180deg 360deg
+);
+-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);
+mask:radial-gradient(circle,transparent 58%,#000 59%);
+}
+.needle{
+position:absolute;
+width:4px;
+height:105px;
+left:128px;
+top:24px;
+background:white;
+border-radius:5px;
+transform-origin:bottom center;
+transform:rotate(-90deg);
+z-index:2;
+transition:transform .7s ease;
+}
+.needle:after{
+content:"";
+position:absolute;
+width:13px;
+height:13px;
+background:white;
+border-radius:50%;
+left:-4.5px;
+bottom:-6px;
+}
+.gauge-center{
+position:absolute;
+width:18px;
+height:18px;
+border-radius:50%;
+background:#fff;
+left:121px;
+top:121px;
+z-index:3;
+}
+.score-number{text-align:center;font-size:39px;font-weight:900}
+.score-caption{text-align:center;color:var(--muted);font-size:11px;margin-top:3px}
+.status{text-align:center;font-size:15px;font-weight:900;margin:12px 0 5px;letter-spacing:1px}
+.status.low{color:var(--green)}
+.status.moderate{color:var(--yellow)}
+.status.high{color:var(--orange)}
+.status.critical{color:var(--red)}
+.status.limited{color:var(--blue)}
+.note{color:var(--muted);text-align:center;font-size:11px;line-height:1.5}
+.row{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:12px;
+padding:11px 0;
+border-bottom:1px solid var(--border);
+font-size:12px;
+}
+.row:last-child{border-bottom:0}
+.row-name{color:#c6d3e5}
+.row-value{text-align:right;font-weight:700;max-width:58%;overflow-wrap:anywhere}
+.good{color:var(--green)}
+.warn{color:var(--yellow)}
+.bad{color:var(--red)}
+.neutral{color:var(--muted)}
+.info{color:var(--blue)}
+.hidden{display:none}
+.footer{text-align:center;color:#58677c;font-size:10px;margin-top:22px;line-height:1.6}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.loading{text-align:center;color:var(--blue);padding:12px;font-size:12px}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<div class="logo">C</div>
-<div>
-<div class="brand">CRYPTALIS</div>
+
+<header class="header">
+<div class="logo">CRYPT<span>ALIS</span></div>
 <div class="tagline">INTELLIGENT PROTECTION FOR CRYPTO</div>
-</div>
-<div class="pill">BETA</div>
 </header>
 
-<h1>Protect your <span>crypto.</span><br>Know the risk.</h1>
-<p class="sub">Understand token security before you interact. Powered by GoPlus Security.</p>
-
 <div class="panel">
-<div class="label">SELECT NETWORK</div>
-<select id="network">
+<div class="label">SELECT BLOCKCHAIN</div>
+<select id="chain">
 <option value="1">Ethereum</option>
 <option value="56">BNB Chain</option>
 <option value="137">Polygon</option>
@@ -86,268 +186,337 @@ footer{text-align:center;color:#61718b;font-size:11px;margin:25px 0;line-height:
 <option value="324">zkSync Era</option>
 <option value="59144">Linea</option>
 </select>
-<div class="label" style="margin-top:20px">TOKEN CONTRACT ADDRESS</div>
-<input id="address" placeholder="Enter token address (0x...)">
-<button id="scan" onclick="analyze()">SCAN TOKEN →</button>
-<div class="note">Only enter a public token contract address. Never enter your seed phrase or private key.</div>
+
+<div class="label">TOKEN CONTRACT ADDRESS</div>
+<input id="address" type="text" placeholder="Enter token contract address">
+
+<button id="scanButton" onclick="analyze()">SCAN & PROTECT</button>
+<div id="loading" class="loading hidden">Analyzing token security...</div>
 </div>
 
-<div class="panel" id="result">
-<div class="label">SECURITY ANALYSIS</div>
-<div id="token"></div>
+<div id="result" class="hidden">
+
+<div class="panel">
+<div class="section-title">SECURITY SCORE</div>
 <div class="gauge-wrap">
-<div class="gauge">
-<div class="gauge-arc"></div>
+<div class="gauge"></div>
 <div class="needle" id="needle"></div>
-<div class="gauge-center">CRYPTALIS RISK METER</div>
+<div class="gauge-center"></div>
 </div>
-<div class="risk-level risk-incomplete" id="riskLevel">WAITING</div>
-<div class="risk-score" id="riskScore">Waiting for analysis</div>
-<div class="risk-explain" id="riskExplain"></div>
-</div>
-<div class="score-box">
-<div class="score-title">RISK SCORE</div>
-<div class="score-number" id="scoreNumber">— / 100</div>
-<div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
-<div class="note">Higher score means more risk indicators. This is a preliminary heuristic, not a probability of fraud or an independent audit.</div>
-</div>
-<div class="label">RISK INDICATORS</div>
-<div id="checks"></div>
-<div class="note" id="coverage"></div>
+<div class="score-number" id="score">—</div>
+<div class="score-caption">RISK SCORE / 100</div>
+<div class="status limited" id="status">WAITING FOR SCAN</div>
+<div class="note" id="summary">Enter a contract address to begin.</div>
 </div>
 
 <div class="panel">
-<div class="label">ABOUT CRYPTALIS</div>
-<p style="font-size:13px;color:#aab8cd;line-height:1.7">CRYPTALIS helps users understand token security indicators before interacting with crypto assets.</p>
+<div class="section-title">TOKEN INFORMATION</div>
+<div id="tokenInfo"></div>
 </div>
 
-<footer>
-Security data powered by GoPlus Security.<br>
-CRYPTALIS © 2026
-</footer>
+<div class="panel">
+<div class="section-title">SECURITY CHECKS</div>
+<div id="checksBox"></div>
+</div>
+
+<div class="panel">
+<div class="section-title">ADMINISTRATIVE FEATURES</div>
+<div id="adminBox"></div>
+</div>
+
+<div class="panel">
+<div class="section-title">DATA COVERAGE</div>
+<div id="coverage"></div>
+</div>
+
+</div>
+
+<div class="footer">
+CRYPTALIS — Intelligent Protection for Crypto.<br>
+Security analysis is informational and does not guarantee safety.
+</div>
 </div>
 
 <script>
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
+if(tg){
+tg.ready();
+tg.expand();
+}
 
 const checks=[
-["is_honeypot","Honeypot","Token may prevent users from selling.",100],
-["cannot_buy","Buy restriction","Users may be unable to buy this token.",50],
-["is_airdrop_scam","Airdrop scam","GoPlus identified an airdrop scam.",40],
-["selfdestruct","Self-destruct function","Contract may contain a self-destruct capability.",100],
-["gas_abuse","Gas abuse","Contract may use transaction gas to mint other assets.",25],
-["cannot_sell_all","Sell restriction","Users may be unable to sell their entire balance.",20],
-["is_blacklisted","Blacklist function","Some addresses may be blocked from trading.",7],
-["is_mintable","Minting function","Additional tokens may be created.",5],
-["hidden_owner","Hidden owner","An undisclosed privileged owner may exist.",18],
-["can_take_back_ownership","Ownership recovery","Ownership may potentially be reclaimed.",20],
-["owner_change_balance","Owner can change balances","Owner may modify token balances.",20],
-["slippage_modifiable","Slippage can be modified","Transaction tax may be changeable.",8],
-["personal_slippage_modifiable","Personal tax modification","Different tax rates may be set for individual addresses.",12],
-["transfer_pausable","Transfers can be paused","Token transfers may be suspended.",5],
-["external_call","External calls","Contract makes calls to other contracts.",3],
-["trading_cooldown","Trading cooldown","Transactions may be restricted by time.",3],
-["anti_whale_modifiable","Modifiable anti-whale limits","Transaction or holding limits may be changed.",5]
+["is_honeypot","Honeypot",100,true],
+["cannot_buy","Buy restriction",50,true],
+["is_airdrop_scam","Airdrop scam",40,true],
+["selfdestruct","Self-destruct function",100,true],
+["cannot_sell_all","Sell restriction",20,true],
+["is_blacklisted","Blacklist function",7,false],
+["is_mintable","Minting function",5,false],
+["hidden_owner","Hidden owner",18,false],
+["can_take_back_ownership","Ownership recovery",20,false],
+["owner_change_balance","Balance modification",20,false],
+["slippage_modifiable","Modifiable slippage",8,false],
+["personal_slippage_modifiable","Personal tax modification",12,false],
+["transfer_pausable","Transfer pause",5,false],
+["external_call","External calls",3,false],
+["trading_cooldown","Trading cooldown",3,false],
+["anti_whale_modifiable","Modifiable anti-whale limits",5,false]
 ];
 
-function flag(v){
- if(v==="1"||v===1||v===true)return true;
- if(v==="0"||v===0||v===false)return false;
- return null;
+const adminFields=[
+["is_open_source","Open source"],
+["is_proxy","Proxy contract"],
+["is_mintable","Minting available"],
+["hidden_owner","Hidden owner"],
+["can_take_back_ownership","Ownership recovery"],
+["owner_change_balance","Balance modification"],
+["transfer_pausable","Transfer pause"],
+["is_blacklisted","Blacklist function"]
+];
+
+function getValue(data,key){
+const value=data[key];
+if(value===undefined||value===null||value==="")return null;
+return String(value);
 }
 
-function hasValue(v){
- return v!==undefined&&v!==null&&v!=="";
+function flag(data,key){
+const value=getValue(data,key);
+if(value===null)return null;
+return value==="1";
 }
 
-function displayValue(v){
- if(typeof v==="object"&&v!==null){
-  try{return JSON.stringify(v);}
-  catch(e){return "Data available";}
- }
- return String(v);
+function addItem(target,title,value,type="neutral"){
+const row=document.createElement("div");
+row.className="row";
+
+const name=document.createElement("span");
+name.className="row-name";
+name.textContent=title;
+
+const val=document.createElement("span");
+val.className="row-value "+type;
+val.textContent=value;
+
+row.appendChild(name);
+row.appendChild(val);
+target.appendChild(row);
 }
 
-function formatPercent(v){
- const n=Number(v);
- return Number.isFinite(n)?(n*100).toFixed(2)+"%":"Unknown";
+function yesNo(value){
+if(value===null)return ["Unknown","neutral"];
+return value?["Yes","warn"]:["No","good"];
 }
 
-function addItem(title,description,type="muted"){
- const div=document.createElement("div");
- div.className="item";
- const strong=document.createElement("strong");
- strong.className=type;
- strong.textContent=title;
- const small=document.createElement("small");
- small.textContent=description;
- div.append(strong,small);
- return div;
+function displayValue(value){
+if(value===null||value===undefined||value==="")return "Not available";
+return String(value);
 }
 
-function addSection(title,description,type="muted"){
- document.getElementById("checks").append(addItem(title,description,type));
+function formatPercent(value){
+if(value===null||isNaN(Number(value)))return "Not available";
+return (Number(value)*100).toFixed(4)+"%";
 }
 
-function setGauge(score,level,className,explain){
- document.getElementById("riskLevel").className="risk-level "+className;
- document.getElementById("riskLevel").textContent=level;
- document.getElementById("riskScore").textContent="Risk score: "+score+" / 100";
- document.getElementById("riskExplain").textContent=explain;
- document.getElementById("scoreNumber").textContent=score+" / 100";
- document.getElementById("scoreFill").style.width=score+"%";
- document.getElementById("scoreFill").style.background=
-  className==="risk-low"?"#20d879":
-  className==="risk-medium"?"#299bff":
-  className==="risk-high"?"#ff9d24":"#ff414d";
- document.getElementById("needle").style.transform=
-  "rotate("+(-90+Math.min(100,score)*1.8)+"deg)";
+function setLimited(known){
+document.getElementById("score").textContent="—";
+document.getElementById("status").textContent="LIMITED DATA";
+document.getElementById("status").className="status limited";
+document.getElementById("needle").style.transform="rotate(-90deg)";
+document.getElementById("summary").textContent=
+"Only "+known+" of "+checks.length+
+" security checks returned usable data. A reliable risk score cannot be calculated.";
+}
+
+function renderTokenInfo(data){
+const box=document.getElementById("tokenInfo");
+box.innerHTML="";
+
+addItem(box,"Token name",displayValue(data.token_name));
+addItem(box,"Symbol",displayValue(data.token_symbol));
+addItem(box,"Contract",displayValue(data.token_address));
+addItem(box,"Total supply",displayValue(data.total_supply));
+addItem(box,"Holder count",displayValue(data.holder_count));
+
+const buyTax=getValue(data,"buy_tax");
+const sellTax=getValue(data,"sell_tax");
+
+addItem(box,"Buy tax",buyTax===null?"Not available":(Number(buyTax)*100).toFixed(2)+"%");
+addItem(box,"Sell tax",sellTax===null?"Not available":(Number(sellTax)*100).toFixed(2)+"%");
+
+const trust=yesNo(flag(data,"trust_list"));
+addItem(box,"GoPlus trust list",trust[0],trust[1]);
+
+const exchange=data.is_in_cex;
+if(exchange&&typeof exchange==="object"){
+addItem(box,"Listed on exchange",
+exchange.listed==="1"?"Yes":exchange.listed==="0"?"No":"Unknown",
+exchange.listed==="1"?"good":"neutral");
+
+if(Array.isArray(exchange.cex_list)){
+addItem(box,"Exchange names",exchange.cex_list.join(", ")||"Not available");
+}
+}
+
+addItem(box,"Creator address",displayValue(data.creator_address));
+addItem(box,"Creator balance",displayValue(data.creator_balance));
+addItem(box,"Creator token share",formatPercent(getValue(data,"creator_percent")));
+addItem(box,"Owner address",displayValue(data.owner_address));
+
+if(Array.isArray(data.holders)&&data.holders.length){
+const note=document.createElement("div");
+note.className="small";
+note.style.marginTop="12px";
+note.textContent="Largest holders returned by the API:";
+box.appendChild(note);
+
+data.holders.forEach((holder,index)=>{
+addItem(box,"Holder "+(index+1),
+(holder.address||"Unknown address")+" · "+formatPercent(holder.percent));
+});
+}
+}
+
+function renderAdmin(data){
+const box=document.getElementById("adminBox");
+box.innerHTML="";
+
+adminFields.forEach(field=>{
+const result=yesNo(flag(data,field[0]));
+addItem(box,field[1],result[0],result[1]);
+});
+}
+
+function renderChecks(data){
+const box=document.getElementById("checksBox");
+const coverage=document.getElementById("coverage");
+
+box.innerHTML="";
+coverage.innerHTML="";
+
+let known=0;
+let score=0;
+let critical=false;
+
+checks.forEach(item=>{
+const value=flag(data,item[0]);
+
+if(value===null){
+addItem(box,item[1],"Not enough data","neutral");
+return;
+}
+
+known++;
+
+if(value){
+score+=item[2];
+if(item[3])critical=true;
+addItem(box,item[1],"Risk detected","bad");
+}else{
+addItem(box,item[1],"No risk detected","good");
+}
+});
+
+score=Math.min(100,score);
+
+addItem(coverage,"Available security checks",known+" / "+checks.length);
+addItem(coverage,"Missing security checks",String(checks.length-known));
+addItem(coverage,"Data completeness",Math.round(known/checks.length*100)+"%");
+
+if(known<5){
+setLimited(known);
+return;
+}
+
+if(critical)score=Math.max(score,70);
+
+document.getElementById("score").textContent=String(score);
+document.getElementById("needle").style.transform=
+"rotate("+(-90+score*1.8)+"deg)";
+
+const status=document.getElementById("status");
+const summary=document.getElementById("summary");
+
+if(critical||score>=70){
+status.textContent="CRITICAL";
+status.className="status critical";
+summary.textContent="Serious risk indicators were detected. Exercise extreme caution.";
+}else if(score>=45){
+status.textContent="HIGH";
+status.className="status high";
+summary.textContent="Several risk indicators were detected. Review the findings carefully.";
+}else if(score>=20){
+status.textContent="MODERATE";
+status.className="status moderate";
+summary.textContent="Some risk indicators were detected. Further research is recommended.";
+}else{
+status.textContent="LOW";
+status.className="status low";
+summary.textContent="Few risk indicators were detected in the available data. This does not guarantee safety.";
+}
 }
 
 async function analyze(){
- const address=document.getElementById("address").value.trim();
- const chain=document.getElementById("network").value;
- const button=document.getElementById("scan");
- const result=document.getElementById("result");
- const token=document.getElementById("token");
- const checksBox=document.getElementById("checks");
- const coverage=document.getElementById("coverage");
+const address=document.getElementById("address").value.trim();
+const chain=document.getElementById("chain").value;
+const button=document.getElementById("scanButton");
+const loading=document.getElementById("loading");
+const result=document.getElementById("result");
 
- if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-  alert("Enter a valid 0x token contract address.");
-  return;
- }
+if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+alert("Please enter a valid EVM contract address.");
+return;
+}
 
- button.disabled=true;
- button.textContent="SCANNING...";
- result.style.display="block";
- token.textContent="";
- checksBox.textContent="";
- coverage.textContent="";
- document.getElementById("riskLevel").className="risk-level risk-incomplete";
- document.getElementById("riskLevel").textContent="SCANNING";
- document.getElementById("riskScore").textContent="Connecting to GoPlus...";
- document.getElementById("riskExplain").textContent="";
- document.getElementById("scoreNumber").textContent="—";
- document.getElementById("scoreFill").style.width="0%";
- document.getElementById("needle").style.transform="rotate(-90deg)";
+button.disabled=true;
+loading.classList.remove("hidden");
+result.classList.add("hidden");
 
- try{
-  const url="https://api.gopluslabs.io/api/v1/token_security/"+chain+
-   "?contract_addresses="+address.toLowerCase();
-  const response=await fetch(url);
-  if(!response.ok)throw new Error("API HTTP error: "+response.status);
+try{
+const url=
+"https://api.gopluslabs.io/api/v1/token_security/"+
+chain+"?contract_addresses="+encodeURIComponent(address);
 
-  const data=await response.json();
-  if(String(data.code)!=="1")throw new Error(data.message||"API returned an error.");
+const response=await fetch(url);
 
-  const info=data.result?.[address.toLowerCase()];
-  if(!info)throw new Error("No token information found for this address and network.");
+if(!response.ok){
+throw new Error("API request failed. HTTP "+response.status);
+}
 
-  const name=document.createElement("div");
-  name.className="token-name";
-  name.textContent=(info.token_name||"Unknown token")+" ("+(info.token_symbol||"N/A")+")";
+const json=await response.json();
 
-  const network=document.createElement("div");
-  network.className="network-name";
-  network.textContent="Network: "+document.getElementById("network").selectedOptions[0].text;
-  token.append(name,network);
+if(String(json.code)!=="1"){
+throw new Error(json.message||"Security API returned an error.");
+}
 
-  let score=0,known=0,riskCount=0,critical=false;
-  addSection("CONTRACT SECURITY","Risk indicators returned by GoPlus:");
+const resultData=json.result||{};
+const data=
+resultData[address.toLowerCase()]||
+resultData[address]||
+Object.values(resultData)[0];
 
-  checks.forEach(([field,title,description,weight])=>{
-   const value=flag(info[field]);
-   if(value===null)return;
-   known++;
-   if(value){
-    score+=weight;
-    riskCount++;
-    if(["is_honeypot","selfdestruct","is_airdrop_scam","cannot_buy"].includes(field))critical=true;
-    addSection("⚠ "+title,description+" Risk weight: "+weight+".","warn");
-   }else{
-    addSection("✓ "+title+" not detected","No issue reported by this specific check.","good");
-   }
-  });
+if(!data){
+throw new Error("No token data found for this contract and network.");
+}
 
-  score=Math.min(100,score);
+result.classList.remove("hidden");
+renderTokenInfo(data);
+renderAdmin(data);
+renderChecks(data);
 
-  if(known<5){
-   document.getElementById("riskLevel").className="risk-level risk-incomplete";
-   document.getElementById("riskLevel").textContent="LIMITED DATA";
-   document.getElementById("riskScore").textContent="Only "+known+" of "+checks.length+" risk checks returned.";
-   document.getElementById("riskExplain").textContent="Not enough security checks for a reliable risk level.";
-   document.getElementById("scoreNumber").textContent="Not enough data";
-   document.getElementById("scoreFill").style.width="0%";
-   document.getElementById("needle").style.transform="rotate(-90deg)";
-  }else if(critical||score>=50){
-   setGauge(score,"CRITICAL","risk-critical","Critical indicators require extreme caution.");
-  }else if(score>=25){
-   setGauge(score,"HIGH","risk-high","Multiple or significant risk indicators found.");
-  }else if(score>=10){
-   setGauge(score,"MEDIUM","risk-medium","Some risk indicators were reported.");
-  }else{
-   setGauge(score,"LOW","risk-low","Few listed risk indicators were reported. This is not a safety guarantee.");
-  }
+if(tg){
+tg.HapticFeedback?.notificationOccurred("success");
+}
 
-  addSection("ADDITIONAL CONTRACT DATA","Information returned outside the main risk checks:");
-
-  if(hasValue(info.is_open_source)){
-   const open=info.is_open_source==="1";
-   addSection("Source code",open?"GoPlus reports that source code is open-source.":"GoPlus reports that source code is not open-source.",open?"good":"warn");
-  }
-  if(hasValue(info.is_proxy)){
-   const proxy=info.is_proxy==="1";
-   addSection("Proxy contract",proxy?"Proxy detected. Investigate upgrade permissions.":"No proxy detected.",proxy?"warn":"good");
-  }
-  if(hasValue(info.trust_list)){
-   const trusted=info.trust_list==="1";
-   addSection("GoPlus trust list",trusted?"Token is included in the GoPlus trust list. This is not a safety guarantee.":"No GoPlus trust-list confirmation.",trusted?"good":"muted");
-  }
-  if(hasValue(info.holder_count)){
-   addSection("Token holders",Number(info.holder_count).toLocaleString("en-US")+" reported holders.");
-  }
-  if(Array.isArray(info.holders)&&info.holders.length){
-   const percentages=info.holders.map(h=>Number(h.percent)).filter(n=>Number.isFinite(n)&&n>=0);
-   if(percentages.length){
-    const top=percentages.reduce((a,b)=>a+b,0);
-    const largest=Math.max(...percentages);
-    addSection("Top reported holder concentration","Combined reported share: "+formatPercent(top)+". Largest reported holder: "+formatPercent(largest)+". Descriptive data, not proof of manipulation.");
-   }
-  }
-  if(hasValue(info.owner_address))addSection("Owner address",info.owner_address);
-  if(hasValue(info.creator_address))addSection("Creator address",info.creator_address);
-  if(hasValue(info.creator_percent))addSection("Creator token share",formatPercent(info.creator_percent));
-  if(hasValue(info.total_supply))addSection("Total supply",info.total_supply);
-
-  if(info.is_in_cex?.listed==="1"){
-   const exchanges=Array.isArray(info.is_in_cex.cex_list)?info.is_in_cex.cex_list.join(", "):"Exchange listing reported";
-   addSection("Centralized exchange listing","Reported exchanges: "+exchanges,"good");
-  }
-
-  if(hasValue(info.buy_tax)||hasValue(info.sell_tax)){
-   addSection("Buy tax: "+(hasValue(info.buy_tax)?formatPercent(info.buy_tax):"Unknown")+" | Sell tax: "+(hasValue(info.sell_tax)?formatPercent(info.sell_tax):"Unknown"),"GoPlus-reported values. Not an independent transaction simulation.");
-  }
-
-  if(hasValue(info.other_potential_risks))addSection("Other potential risks",displayValue(info.other_potential_risks),"warn");
-  if(hasValue(info.note))addSection("Provider note",displayValue(info.note));
-
-  const extraFields=["is_open_source","is_proxy","trust_list","holder_count","holders","owner_address","creator_address","creator_percent","total_supply","is_in_cex","buy_tax","sell_tax","other_potential_risks","note"];
-  const extraCount=extraFields.filter(k=>hasValue(info[k])).length;
-
-  coverage.textContent="Risk checks returned: "+known+" of "+checks.length+". Additional data fields returned: "+extraCount+". Risk indicators found: "+riskCount+". Missing data does not mean safe. Provider: GoPlus Security. Contract: "+address;
-
- }catch(error){
-  document.getElementById("riskLevel").className="risk-level risk-incomplete";
-  document.getElementById("riskLevel").textContent="SCAN FAILED";
-  document.getElementById("riskScore").textContent="Analysis could not be completed";
-  document.getElementById("riskExplain").textContent=error.message;
-  checksBox.append(addItem("Unable to retrieve security data",error.message,"bad"));
- }finally{
-  button.disabled=false;
-  button.textContent="SCAN TOKEN →";
- }
+}catch(error){
+alert("Scan failed: "+(error.message||"Unknown error"));
+if(tg){
+tg.HapticFeedback?.notificationOccurred("error");
+}
+}finally{
+button.disabled=false;
+loading.classList.add("hidden");
+}
 }
 </script>
 </body>
