@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>CRYPTALIS — Crypto Protection</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:22px 18px 35px}
+.app{max-width:480px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin:12px 0 35px}
+.logo{width:46px;height:46px;border:1px solid #20d9c2;border-radius:14px;display:grid;place-items:center;color:#20d9c2;font-size:25px;font-weight:bold}
+.brand{font-size:21px;font-weight:800;letter-spacing:2px}
+.tagline{font-size:10px;color:#8b9bb5;margin-top:4px;letter-spacing:1px}
+.pill{margin-left:auto;border:1px solid #174b4b;color:#37ddc5;padding:7px 10px;border-radius:20px;font-size:10px}
+h1{font-size:30px;line-height:1.15;margin:0 0 12px}
+h1 span{color:#24d9c1}
+.sub{color:#91a0b7;font-size:14px;line-height:1.6;margin-bottom:27px}
+.panel{background:#101a2b;border:1px solid #1c2b40;border-radius:18px;padding:19px;margin-bottom:17px}
+.label{font-size:11px;color:#91a0b7;letter-spacing:1px;margin-bottom:10px}
+select,input{width:100%;background:#0a1322;border:1px solid #263850;border-radius:11px;padding:15px;color:white;font-size:14px;outline:none}
+input{margin-top:10px}
+button{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#16bda9,#26e0c3);color:#06131b;font-size:15px;font-weight:800;margin-top:15px}
+button:active{opacity:.8}
+.note{font-size:11px;color:#7789a3;line-height:1.5;margin-top:12px}
+.result{display:none}
+.score{font-size:48px;font-weight:800;color:#25d9bd;margin:10px 0}
+.status{color:#f3c66b;font-size:13px;font-weight:bold}
+.line{height:1px;background:#25354a;margin:16px 0}
+.demo{background:#302817;color:#f3c66b;border-radius:9px;padding:10px;font-size:11px;line-height:1.5}
+footer{text-align:center;color:#61718b;font-size:11px;margin-top:30px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">C</div>
+<div>
+<div class="brand">CRYPTALIS</div>
+<div class="tagline">INTELLIGENT PROTECTION FOR CRYPTO</div>
+</div>
+<div class="pill">BETA</div>
+</header>
+
+<h1>Protect your <span>crypto.</span><br>Know the risk.</h1>
+<p class="sub">Explore crypto security with an intelligent risk-analysis interface.</p>
+
+<div class="panel">
+<div class="label">SELECT NETWORK</div>
+<select id="network">
+<option>Ethereum</option>
+<option>BNB Chain</option>
+<option>Polygon</option>
+<option>Arbitrum</option>
+</select>
+
+<div class="label" style="margin-top:20px">WALLET OR TOKEN ADDRESS</div>
+<input id="address" placeholder="Enter a public address (0x...)">
+<button onclick="analyze()">ANALYZE ADDRESS →</button>
+<div class="note">Never enter your seed phrase or private key. CRYPTALIS will never ask for them.</div>
+</div>
+
+<div class="panel result" id="result">
+<div class="label">DEMO ANALYSIS RESULT</div>
+<div class="score" id="score">--/100</div>
+<div class="status">Illustrative demo score</div>
+<div class="line"></div>
+<p id="details" style="font-size:13px;line-height:1.6;color:#b8c5d8"></p>
+<div class="demo">DEMO MODE: This is a simulated result, not a real blockchain security check. No live threat data has been analyzed.</div>
+</div>
+
+<div class="panel">
+<div class="label">ABOUT CRYPTALIS</div>
+<p style="font-size:13px;color:#aab8cd;line-height:1.7;margin-bottom:0">
+Our mission is to make crypto security easier to understand. Real blockchain analysis will be added in a future version.
+</p>
+</div>
+
+<footer>
+CRYPTALIS © 2026<br>
+Intelligent Protection for Crypto.
+</footer>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function analyze(){
+ const address=document.getElementById('address').value.trim();
+ const result=document.getElementById('result');
+ if(!address){
+  alert('Please enter an address.');
+  return;
+ }
+ if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+  alert('Please enter a valid Ethereum-style address.');
+  return;
+ }
+ const score=65;
+ document.getElementById('score').textContent=score+'/100';
+ document.getElementById('details').textContent=
+ 'Network: '+document.getElementById('network').value+
+ '. Address format: valid Ethereum-style format. This demo does not check ownership, transactions, token contracts or malicious activity.';
+ result.style.display='block';
+ result.scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
