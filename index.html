@@ -1518,11 +1518,17 @@ function analyzeToken(data,addressHistory={}){
   const ownerHistory=ownerAddress&&!ownerIsCreator?addressHistory[ownerAddress]||null:null;
   const addressRiskPoints=history=>{
     if(!history)return null;
+    const historyFlags=[
+      "honeypot_related_address","phishing_activities","stealing_attack",
+      "blackmail_activities","cybercrime","sanctioned","malicious_mining_activities",
+      "money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"
+    ].map(key=>parseFlag(history[key]));
+    const maliciousCount=parseNumber(history.number_of_malicious_contracts_created);
+    if(!historyFlags.some(value=>value!==null)&&maliciousCount===null)return null;
     let points=0;
     if(parseFlag(history.honeypot_related_address)===true)points+=35;
-    if(parseFlag(history.phishing_activities)===true||parseFlag(history.stealing_attack)===true||parseFlag(history.blackmail_activities)===true||parseFlag(history.cybercrime)===true)points+=25;
+    if(["phishing_activities","stealing_attack","blackmail_activities","cybercrime","malicious_mining_activities","money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"].some(key=>parseFlag(history[key])===true))points+=25;
     if(parseFlag(history.sanctioned)===true)points+=25;
-    const maliciousCount=parseNumber(history.number_of_malicious_contracts_created);
     if(maliciousCount!==null&&maliciousCount>0)points+=Math.min(30,10+Math.max(0,maliciousCount-1)*5);
     return Math.min(60,points);
   };
