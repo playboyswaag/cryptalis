@@ -28,7 +28,7 @@ const esc = v => String(v ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function signalText(name, lang) {
   if (SIGNALS[name]) return SIGNALS[name][lang] || name;
   let m;
-  if ((m=name.match(/^(Creator\\/owner|Creator|Owner) address linked to honeypot activity$/))) {
+  if ((m=name.match(/^(Creator\/owner|Creator|Owner) address linked to honeypot activity$/))) {
     return ({ru:"Адрес создателя/владельца связан с активностью Honeypot",es:"La dirección del creador/propietario está vinculada a actividad honeypot",de:"Ersteller-/Besitzeradresse ist mit Honeypot-Aktivität verbunden",fr:"L'adresse du créateur/propriétaire est liée à une activité honeypot",pt:"O endereço do criador/proprietário está ligado a atividade honeypot",tr:"Oluşturucu/sahip adresi honeypot etkinliğiyle bağlantılı",zh:"创建者/所有者地址与 Honeypot 活动有关",ar:"عنوان المنشئ/المالك مرتبط بنشاط Honeypot",hi:"निर्माता/मालिक का पता Honeypot गतिविधि से जुड़ा है"}[lang] || name);
   }
   if ((m=name.match(/^(Creator\/owner|Creator|Owner) address has malicious-activity indicators/))) {
