@@ -446,7 +446,7 @@ if(tg){
   tg.expand();
 }
 
-const notificationApiUrl=document.querySelector('meta[name="cryptalis-notification-api"]')?.content.trim().replace(/\\/$/,"")||"";
+const notificationApiUrl=document.querySelector('meta[name="cryptalis-notification-api"]')?.content.trim().replace(/\/$/,"")||"";
 async function syncNotificationLanguage(){
   if(!notificationApiUrl||!tg?.initData)return;
   try{
