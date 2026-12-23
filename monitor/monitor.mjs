@@ -73,7 +73,6 @@ async function check(item) {
 
   const fingerprint=signals.filter(x=>x[1]!=="INFO").map(x=>x[0]).sort().join("|");
   const shouldAlert=Boolean(fingerprint && fingerprint!== (prev.fingerprint??""));
-  state[key]={liquidity:liquidity??prev.liquidity??null,fingerprint,checkedAt:new Date().toISOString()};
   console.log("Checked "+label+" ("+chain+"); signals="+signals.length+"; liquidity="+(liquidity??"unknown"));
 
   if (shouldAlert) {
@@ -90,6 +89,8 @@ async function check(item) {
     ].join("\n");
     await sendTelegram(msg);
   }
+  // Persist the new alert fingerprint only after any required Telegram send succeeds.
+  state[key]={liquidity:liquidity??prev.liquidity??null,fingerprint,checkedAt:new Date().toISOString()};
 }
 
 if (!watchlist.tokens.length) console.log("Watchlist empty: add tokens to monitor/watchlist.json.");
