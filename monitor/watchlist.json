@@ -1,9 +1,10 @@
 {
+  "defaultLanguage": "ru",
   "tokens": [
     {
       "label": "DIAToken (base token of supplied DIA/WETH pool)",
       "chainId": "1",
-      "address": "0xC0e88378407003F65689DFb0F723bF7b2Ce151F1"
+      "address": "0xC0e88378407003F65689DFb0F723Bf7b2Ce151F1"
     }
   ]
 }
