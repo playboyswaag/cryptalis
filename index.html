@@ -1502,7 +1502,7 @@ function renderChecks(analysis){
     if(item.value===null){
       value.classList.add("unknown");
       value.textContent=t("unknown");
-    }else if(item.key==="mintable"||item.key==="blacklist"){
+    }else if(item.key==="mintable"||item.key==="blacklist"||item.key==="antiWhale"){
       value.classList.add("info");
       value.textContent=formatFlag(item.value);
     }else if(item.key==="buyTax"||item.key==="sellTax"||item.key==="transferTax"){
