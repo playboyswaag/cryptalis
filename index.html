@@ -1599,14 +1599,25 @@ function analyzeToken(data,addressHistory={}){
   const otherPotentialRisks=typeof data.other_potential_risks==="string"&&data.other_potential_risks.trim()?data.other_potential_risks.trim():null;
   const lpHolders=Array.isArray(data.lp_holders)?data.lp_holders:[];
   const lpTotalSupply=parseNumber(data.lp_total_supply);
+  const nowSeconds=Date.now()/1000;
   const lpLockRecords=lpHolders.map(holder=>{
     const locked=parseFlag(holder?.is_locked);
     const percent=parseNumber(holder?.percent);
     const details=Array.isArray(holder?.locked_detail)?holder.locked_detail:[];
-    const lockedAmounts=details.map(item=>parseNumber(item?.amount)).filter(value=>value!==null&&value>=0);
-    const detailAmount=lockedAmounts.length?lockedAmounts.reduce((sum,value)=>sum+value,0):null;
+    const detailRecords=details.map(item=>({
+      amount:parseNumber(item?.amount),
+      endTime:parseNumber(item?.end_time)
+    }));
+    const timedDetails=detailRecords.filter(item=>item.endTime!==null&&item.endTime>0);
+    const activeDetails=timedDetails.filter(item=>item.endTime>nowSeconds);
+    const detailAmount=timedDetails.length
+      ?activeDetails.reduce((sum,item)=>sum+(item.amount!==null&&item.amount>=0?item.amount:0),0)
+      :detailRecords.map(item=>item.amount).filter(value=>value!==null&&value>=0).reduce((sum,value)=>sum+value,0);
+    const hasExpiredOnly=timedDetails.length>0&&activeDetails.length===0;
+    const hasAmountData=detailRecords.some(item=>item.amount!==null&&item.amount>=0);
     const lockedShare=locked!==true?0:
-      detailAmount!==null&&lpTotalSupply!==null&&lpTotalSupply>0
+      hasExpiredOnly?0:
+      hasAmountData&&lpTotalSupply!==null&&lpTotalSupply>0
         ?detailAmount/lpTotalSupply
         :percent;
     return {locked,percent,lockedShare,details};
@@ -1615,7 +1626,7 @@ function analyzeToken(data,addressHistory={}){
   const lpLockedShare=lockedShareValues.length
     ?Math.min(1,lockedShareValues.reduce((sum,holder)=>sum+holder.lockedShare,0))
     :null;
-  const lpTagExcluded=/\\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|locker|staking|masterchef|farm|vesting)\\b/i;
+  const lpTagExcluded=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|locker|staking|masterchef|farm|vesting)\b/i;
   const unlockedLPHolders=lpHolders.filter(holder=>
     parseFlag(holder?.is_locked)===false&&!lpTagExcluded.test(String(holder?.tag||""))
   );
