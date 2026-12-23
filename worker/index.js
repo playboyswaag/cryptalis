@@ -62,8 +62,8 @@ async function verifyInitData(initData, token) {
   params.delete("hash");
   const check = [...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
   const enc = new TextEncoder();
-  const key0 = await crypto.subtle.importKey("raw",enc.encode("WebAppData"),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const secret = await crypto.subtle.sign("HMAC",key0,enc.encode(token));
+  const key0 = await crypto.subtle.importKey("raw",enc.encode(token),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const secret = await crypto.subtle.sign("HMAC",key0,enc.encode("WebAppData"));
   const key = await crypto.subtle.importKey("raw",secret,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const signed = new Uint8Array(await crypto.subtle.sign("HMAC",key,enc.encode(check)));
   const actual = [...signed].map(b=>b.toString(16).padStart(2,"0")).join("");
