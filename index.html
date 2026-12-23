@@ -6,217 +6,90 @@
 <meta name="theme-color" content="#080d18">
 <meta name="description" content="CRYPTALIS — Intelligent Protection for Crypto.">
 <title>CRYPTALIS — Scan & Protect</title>
-
 <style>
 :root{
-  --bg:#080d18;
-  --panel:#101a2b;
-  --panel2:#142138;
-  --border:#263750;
-  --text:#f2f6ff;
-  --muted:#91a1b9;
-  --blue:#299bff;
-  --green:#20d879;
-  --yellow:#ffbd45;
-  --orange:#ff7900;
-  --red:#ff414d;
+  --bg:#080d18;--panel:#101a2b;--border:#263750;
+  --text:#f2f6ff;--muted:#91a1b9;--blue:#299bff;
+  --green:#20d879;--yellow:#ffbd45;--orange:#ff7900;--red:#ff414d
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
+  margin:0;min-height:100vh;
   background:radial-gradient(ellipse at top,#14233c 0%,var(--bg) 58%);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);font-family:Arial,Helvetica,sans-serif
 }
 button,input,select{font:inherit}
-.app{
-  width:100%;
-  max-width:540px;
-  margin:auto;
-  padding:22px 18px 40px;
-}
+.app{width:100%;max-width:540px;margin:auto;padding:22px 18px 40px}
 header{text-align:center;padding:15px 0 25px}
-.logo{
-  font-size:29px;
-  font-weight:900;
-  letter-spacing:4px;
-  color:#fff;
-}
+.logo{font-size:29px;font-weight:900;letter-spacing:4px;color:#fff}
 .logo span{color:var(--blue)}
-.tagline{
-  margin-top:8px;
-  color:var(--muted);
-  font-size:12px;
-  letter-spacing:1.5px;
-}
-.topbar{
-  display:flex;
-  justify-content:flex-end;
-  margin-bottom:15px;
-}
+.tagline{margin-top:8px;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:15px}
 .language{
-  background:var(--panel);
-  border:1px solid var(--border);
-  color:var(--text);
-  padding:9px 12px;
-  border-radius:10px;
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--text);padding:9px 12px;border-radius:10px
 }
 .panel{
   background:linear-gradient(145deg,#121f34,#0d1728);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:19px;
-  margin-bottom:16px;
-  box-shadow:0 12px 35px #0003;
+  border:1px solid var(--border);border-radius:19px;
+  padding:19px;margin-bottom:16px;box-shadow:0 12px 35px #0003
 }
-.panel-title{
-  font-size:15px;
-  font-weight:700;
-  margin-bottom:15px;
-}
-label{
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-  margin:13px 0 7px;
-}
+.panel-title{font-size:15px;font-weight:700;margin-bottom:15px}
+label{display:block;color:var(--muted);font-size:12px;margin:13px 0 7px}
 input,select{
-  width:100%;
-  padding:14px;
-  color:var(--text);
-  background:#091321;
-  border:1px solid var(--border);
-  border-radius:11px;
-  outline:none;
+  width:100%;padding:14px;color:var(--text);background:#091321;
+  border:1px solid var(--border);border-radius:11px;outline:none
 }
 input:focus,select:focus{border-color:var(--blue)}
 .scan-button{
-  width:100%;
-  border:0;
-  border-radius:12px;
-  padding:15px;
-  margin-top:17px;
+  width:100%;border:0;border-radius:12px;padding:15px;margin-top:17px;
   background:linear-gradient(100deg,#1685ed,#36b5ff);
-  color:white;
-  font-weight:800;
-  cursor:pointer;
-  box-shadow:0 5px 20px #1685ed44;
+  color:white;font-weight:800;cursor:pointer;box-shadow:0 5px 20px #1685ed44
 }
 .scan-button:disabled{opacity:.55;cursor:wait}
-.hint{
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-  margin-top:12px;
-}
+.hint{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}
 .result{display:none}
 .result.visible{display:block}
-.gauge-wrap{
-  width:260px;
-  height:155px;
-  overflow:hidden;
-  margin:5px auto 0;
-  position:relative;
-}
+.gauge-wrap{width:260px;height:155px;overflow:hidden;margin:5px auto 0;position:relative}
 .gauge{
-  position:absolute;
-  width:260px;
-  height:260px;
-  left:0;
-  top:0;
-  border-radius:50%;
-  background:conic-gradient(
-    from 270deg,
-    var(--green) 0deg 45deg,
-    var(--blue) 45deg 90deg,
-    var(--yellow) 90deg 135deg,
-    var(--orange) 135deg 157deg,
-    var(--red) 157deg 180deg,
-    transparent 180deg 360deg
-  );
+  position:absolute;width:260px;height:260px;left:0;top:0;border-radius:50%;
+  background:conic-gradient(from 270deg,var(--green) 0deg 45deg,
+  var(--blue) 45deg 90deg,var(--yellow) 90deg 135deg,
+  var(--orange) 135deg 157deg,var(--red) 157deg 180deg,
+  transparent 180deg 360deg);
   -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);
-  mask:radial-gradient(circle,transparent 58%,#000 59%);
+  mask:radial-gradient(circle,transparent 58%,#000 59%)
 }
 .gauge-cover{
-  position:absolute;
-  width:190px;
-  height:190px;
-  border-radius:50%;
-  background:#101a2b;
-  left:35px;
-  top:35px;
+  position:absolute;width:190px;height:190px;border-radius:50%;
+  background:#101a2b;left:35px;top:35px
 }
 .needle{
-  position:absolute;
-  width:4px;
-  height:105px;
-  background:white;
-  left:128px;
-  top:25px;
-  transform-origin:bottom center;
-  transform:rotate(-90deg);
-  border-radius:5px;
-  z-index:2;
-  transition:transform .7s ease;
+  position:absolute;width:4px;height:105px;background:white;
+  left:128px;top:25px;transform-origin:bottom center;
+  transform:rotate(-90deg);border-radius:5px;z-index:2;
+  transition:transform .7s ease
 }
 .needle:after{
-  content:"";
-  position:absolute;
-  width:14px;
-  height:14px;
-  background:white;
-  border-radius:50%;
-  bottom:-7px;
-  left:-5px;
+  content:"";position:absolute;width:14px;height:14px;background:white;
+  border-radius:50%;bottom:-7px;left:-5px
 }
-.score{
-  text-align:center;
-  margin-top:-1px;
-  font-size:43px;
-  font-weight:900;
-}
+.score{text-align:center;margin-top:-1px;font-size:43px;font-weight:900}
 .score small{font-size:15px;color:var(--muted)}
-.status{
-  text-align:center;
-  font-weight:800;
-  font-size:16px;
-  margin-top:5px;
-}
+.status{text-align:center;font-weight:800;font-size:16px;margin-top:5px}
 .status.low{color:var(--green)}
 .status.medium{color:var(--yellow)}
 .status.high{color:var(--red)}
 .status.limited{color:var(--blue)}
-.result-note{
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-  margin:12px 0 4px;
-}
-.metrics{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-top:17px;
-}
-.metric{
-  background:#0a1423;
-  border:1px solid var(--border);
-  padding:13px;
-  border-radius:12px;
-}
+.result-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.metric{background:#0a1423;border:1px solid var(--border);padding:13px;border-radius:12px}
 .metric-name{font-size:11px;color:var(--muted)}
 .metric-value{font-size:17px;font-weight:800;margin-top:7px}
 .checks{margin-top:15px}
 .check-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  padding:12px 0;
-  border-bottom:1px solid #26375088;
-  font-size:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 0;border-bottom:1px solid #26375088;font-size:12px
 }
 .check-row:last-child{border-bottom:0}
 .check-name{color:#dce7f8}
@@ -227,31 +100,31 @@ input:focus,select:focus{border-color:var(--blue)}
 .info{color:var(--blue)}
 .unknown{color:var(--yellow)}
 .notice{
-  padding:12px;
-  border-radius:10px;
-  background:#17263a;
-  color:#bdcbe0;
-  font-size:11px;
-  line-height:1.5;
-  margin-top:14px;
+  padding:12px;border-radius:10px;background:#17263a;color:#bdcbe0;
+  font-size:11px;line-height:1.5;margin-top:14px
 }
 .error{
-  display:none;
-  background:#351923;
-  border:1px solid #813544;
-  color:#ffb6bd;
-  padding:12px;
-  border-radius:10px;
-  font-size:12px;
-  margin-top:14px;
+  display:none;background:#351923;border:1px solid #813544;color:#ffb6bd;
+  padding:12px;border-radius:10px;font-size:12px;margin-top:14px
 }
 .error.visible{display:block}
-footer{
-  text-align:center;
-  color:#64758d;
-  font-size:10px;
-  line-height:1.6;
-  padding:14px 5px;
+footer{text-align:center;color:#64758d;font-size:10px;line-height:1.6;padding:14px 5px}
+.language-overlay{
+  display:none;position:fixed;inset:0;z-index:20;
+  background:#050a14dd;align-items:center;justify-content:center;padding:22px
+}
+.language-overlay.visible{display:flex}
+.language-dialog{
+  width:100%;max-width:390px;background:#101a2b;
+  border:1px solid var(--border);border-radius:20px;padding:22px;
+  box-shadow:0 20px 60px #0009
+}
+.language-dialog h2{font-size:20px;margin:0 0 9px}
+.language-dialog p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.language-dialog button{
+  width:100%;border:0;border-radius:11px;padding:14px;margin-top:14px;
+  color:#fff;background:linear-gradient(100deg,#1685ed,#36b5ff);
+  font-weight:800
 }
 @media(max-width:360px){
   .app{padding:15px 12px 30px}
@@ -259,10 +132,8 @@ footer{
 }
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
   <div class="logo">CRYPT<span>ALIS</span></div>
   <div class="tagline" data-i18n="tagline">INTELLIGENT PROTECTION FOR CRYPTO</div>
@@ -285,7 +156,6 @@ footer{
 
 <section class="panel">
   <div class="panel-title" data-i18n="scanTitle">Token Security Scanner</div>
-
   <label for="network" data-i18n="network">Blockchain network</label>
   <select id="network">
     <option value="1">Ethereum</option>
@@ -300,32 +170,23 @@ footer{
   </select>
 
   <label for="contract" data-i18n="contract">Token contract address</label>
-  <input id="contract" type="text" autocomplete="off"
-    placeholder="0x..." spellcheck="false">
+  <input id="contract" type="text" autocomplete="off" placeholder="0x..." spellcheck="false">
 
-  <button class="scan-button" id="scanButton" type="button"
-    data-i18n="scanButton">SCAN & PROTECT</button>
-
-  <div class="hint" data-i18n="hint">
-    Enter a token contract address to check available security indicators.
-  </div>
-
-  <div class="error" id="error"></div>
+  <button class="scan-button" id="scanButton" type="button" data-i18n="scanButton">SCAN & PROTECT</button>
+  <div class="hint" data-i18n="hint">Enter a token contract address to check available security indicators.</div>
+  <div class="error" id="error" role="alert"></div>
 </section>
 
 <section class="panel result" id="result">
   <div class="panel-title" data-i18n="resultTitle">Security Analysis</div>
-
   <div class="gauge-wrap">
     <div class="gauge"></div>
     <div class="gauge-cover"></div>
     <div class="needle" id="needle"></div>
   </div>
-
   <div class="score"><span id="score">—</span><small>/100</small></div>
   <div class="status limited" id="status">LIMITED DATA</div>
   <div class="result-note" id="resultNote"></div>
-
   <div class="metrics">
     <div class="metric">
       <div class="metric-name" data-i18n="coverage">Data coverage</div>
@@ -336,877 +197,970 @@ footer{
       <div class="metric-value" id="networkName">—</div>
     </div>
   </div>
-
   <div class="checks" id="checks"></div>
-
   <div class="notice" data-i18n="disclaimer">
-    This analysis is based on available third-party security data. It is not a guarantee of safety and is not financial advice.
+    This analysis uses available third-party data. It is not a guarantee of safety or financial advice.
   </div>
 </section>
-
-<footer>
-  CRYPTALIS · Intelligent Protection for Crypto
-</footer>
-
+<footer>CRYPTALIS · Intelligent Protection for Crypto</footer>
 </div>
+
+<div class="language-overlay" id="languageOverlay">
+  <div class="language-dialog">
+    <h2 data-i18n="welcomeTitle">Welcome to CRYPTALIS</h2>
+    <p data-i18n="welcomeText">Choose your preferred language. You can change it anytime.</p>
+    <select id="firstLanguage" aria-label="Choose language">
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="pt">Português</option>
+      <option value="tr">Türkçe</option>
+      <option value="zh">中文</option>
+      <option value="ar">العربية</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <button id="confirmLanguage" type="button" data-i18n="continue">CONTINUE</button>
+  </div>
+</div>
+
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+const translations={
+en:{
+tagline:"INTELLIGENT PROTECTION FOR CRYPTO",
+scanTitle:"Token Security Scanner",
+network:"Blockchain network",
+contract:"Token contract address",
+scanButton:"SCAN & PROTECT",
+scanning:"SCANNING...",
+hint:"Enter a token contract address to check available security indicators.",
+resultTitle:"Security Analysis",
+coverage:"Data coverage",
+networkLabel:"Network",
+limited:"LIMITED DATA",
+low:"LOW RISK",
+medium:"MEDIUM RISK",
+high:"HIGH RISK",
+resultLimited:"Not enough verified data for a reliable risk assessment.",
+resultLow:"No major risks were detected in the available data. This does not guarantee safety.",
+resultMedium:"Some potentially risky indicators were detected.",
+resultHigh:"Serious risk indicators were detected. Be very careful.",
+good:"No risk detected",
+bad:"Risk detected",
+unknown:"Unknown",
+yes:"Yes",
+no:"No",
+disclaimer:"This analysis uses available third-party data. It is not a guarantee of safety or financial advice.",
+welcomeTitle:"Welcome to CRYPTALIS",
+welcomeText:"Choose your preferred language. You can change it anytime.",
+continue:"CONTINUE",
+invalidAddress:"Enter a valid token contract address.",
+requestError:"Could not retrieve token security data. Please try again later.",
+noData:"No security data was returned for this token.",
+honeypot:"Honeypot",
+cannotBuy:"Buying restricted",
+cannotSell:"Selling restricted",
+openSource:"Verified source code",
+proxy:"Proxy contract",
+mintable:"Mintable token",
+blacklist:"Blacklist function",
+hiddenOwner:"Hidden owner",
+taxes:"Buy / sell tax",
+taxUnknown:"Tax data unavailable",
+buyTax:"Buy tax",
+sellTax:"Sell tax",
+coverageText:"known indicators",
+riskScore:"Risk score",
+taxHigh:"High tax detected",
+taxMedium:"Elevated tax detected",
+taxNormal:"No high tax detected"
+},
+ru:{
+tagline:"ИНТЕЛЛЕКТУАЛЬНАЯ ЗАЩИТА КРИПТОВАЛЮТ",
+scanTitle:"Проверка безопасности токена",
+network:"Блокчейн-сеть",
+contract:"Адрес контракта токена",
+scanButton:"СКАНИРОВАТЬ",
+scanning:"СКАНИРОВАНИЕ...",
+hint:"Введи адрес контракта токена, чтобы проверить доступные показатели безопасности.",
+resultTitle:"Анализ безопасности",
+coverage:"Покрытие данных",
+networkLabel:"Сеть",
+limited:"НЕДОСТАТОЧНО ДАННЫХ",
+low:"НИЗКИЙ РИСК",
+medium:"СРЕДНИЙ РИСК",
+high:"ВЫСОКИЙ РИСК",
+resultLimited:"Недостаточно проверенных данных для надёжной оценки риска.",
+resultLow:"В доступных данных серьёзных рисков не обнаружено. Это не гарантирует безопасность.",
+resultMedium:"Обнаружены потенциально рискованные показатели.",
+resultHigh:"Обнаружены серьёзные признаки риска. Будь осторожен.",
+good:"Риск не обнаружен",
+bad:"Обнаружен риск",
+unknown:"Неизвестно",
+yes:"Да",
+no:"Нет",
+disclaimer:"Анализ основан на доступных данных стороннего сервиса. Он не гарантирует безопасность и не является финансовой рекомендацией.",
+welcomeTitle:"Добро пожаловать в CRYPTALIS",
+welcomeText:"Выбери удобный язык. Его можно изменить в любое время.",
+continue:"ПРОДОЛЖИТЬ",
+invalidAddress:"Введи корректный адрес контракта токена.",
+requestError:"Не удалось получить данные безопасности. Попробуй позже.",
+noData:"Для этого токена не получены данные безопасности.",
+honeypot:"Honeypot — ловушка",
+cannotBuy:"Ограничение покупки",
+cannotSell:"Ограничение продажи",
+openSource:"Открытый исходный код",
+proxy:"Прокси-контракт",
+mintable:"Возможность выпуска токенов",
+blacklist:"Функция чёрного списка",
+hiddenOwner:"Скрытый владелец",
+taxes:"Налог на покупку / продажу",
+taxUnknown:"Данные о налогах недоступны",
+buyTax:"Налог на покупку",
+sellTax:"Налог на продажу",
+coverageText:"известных показателей",
+riskScore:"Оценка риска",
+taxHigh:"Обнаружен очень высокий налог",
+taxMedium:"Обнаружен повышенный налог",
+taxNormal:"Высокий налог не обнаружен"
+},
+es:{
+tagline:"PROTECCIÓN INTELIGENTE PARA CRIPTOMONEDAS",
+scanTitle:"Escáner de seguridad de tokens",
+network:"Red blockchain",
+contract:"Dirección del contrato",
+scanButton:"ESCANEAR Y PROTEGER",
+scanning:"ESCANEANDO...",
+hint:"Introduce la dirección del contrato para comprobar los indicadores disponibles.",
+resultTitle:"Análisis de seguridad",
+coverage:"Cobertura de datos",
+networkLabel:"Red",
+limited:"DATOS LIMITADOS",
+low:"RIESGO BAJO",
+medium:"RIESGO MEDIO",
+high:"RIESGO ALTO",
+resultLimited:"No hay suficientes datos verificados para evaluar el riesgo.",
+resultLow:"No se detectaron riesgos importantes en los datos disponibles. Esto no garantiza seguridad.",
+resultMedium:"Se detectaron algunos indicadores potencialmente peligrosos.",
+resultHigh:"Se detectaron indicadores de riesgo graves. Ten mucho cuidado.",
+good:"No se detectó riesgo",
+bad:"Riesgo detectado",
+unknown:"Desconocido",
+yes:"Sí",
+no:"No",
+disclaimer:"Este análisis utiliza datos disponibles de terceros. No garantiza seguridad ni constituye asesoramiento financiero.",
+welcomeTitle:"Bienvenido a CRYPTALIS",
+welcomeText:"Elige tu idioma preferido. Puedes cambiarlo cuando quieras.",
+continue:"CONTINUAR",
+invalidAddress:"Introduce una dirección de contrato válida.",
+requestError:"No se pudieron obtener los datos. Inténtalo más tarde.",
+noData:"No se recibieron datos de seguridad para este token.",
+honeypot:"Honeypot",
+cannotBuy:"Compra restringida",
+cannotSell:"Venta restringida",
+openSource:"Código fuente abierto",
+proxy:"Contrato proxy",
+mintable:"Token minteable",
+blacklist:"Función de lista negra",
+hiddenOwner:"Propietario oculto",
+taxes:"Impuesto de compra / venta",
+taxUnknown:"Datos de impuestos no disponibles",
+buyTax:"Impuesto de compra",
+sellTax:"Impuesto de venta",
+coverageText:"indicadores conocidos",
+riskScore:"Puntuación de riesgo",
+taxHigh:"Impuesto muy alto detectado",
+taxMedium:"Impuesto elevado detectado",
+taxNormal:"No se detectó un impuesto alto"
+},
+de:{
+tagline:"INTELLIGENTER SCHUTZ FÜR KRYPTO",
+scanTitle:"Token-Sicherheitsscanner",
+network:"Blockchain-Netzwerk",
+contract:"Token-Vertragsadresse",
+scanButton:"SCANNEN & SCHÜTZEN",
+scanning:"SCANNT...",
+hint:"Gib eine Token-Vertragsadresse ein, um verfügbare Sicherheitsindikatoren zu prüfen.",
+resultTitle:"Sicherheitsanalyse",
+coverage:"Datenabdeckung",
+networkLabel:"Netzwerk",
+limited:"BEGRENZTE DATEN",
+low:"NIEDRIGES RISIKO",
+medium:"MITTLERES RISIKO",
+high:"HOHES RISIKO",
+resultLimited:"Nicht genügend verifizierte Daten für eine zuverlässige Risikobewertung.",
+resultLow:"In den verfügbaren Daten wurden keine größeren Risiken erkannt. Das garantiert keine Sicherheit.",
+resultMedium:"Einige potenziell riskante Indikatoren wurden erkannt.",
+resultHigh:"Es wurden ernsthafte Risikoindikatoren erkannt. Sei vorsichtig.",
+good:"Kein Risiko erkannt",
+bad:"Risiko erkannt",
+unknown:"Unbekannt",
+yes:"Ja",
+no:"Nein",
+disclaimer:"Diese Analyse verwendet verfügbare Daten Dritter. Sie garantiert keine Sicherheit und ist keine Finanzberatung.",
+welcomeTitle:"Willkommen bei CRYPTALIS",
+welcomeText:"Wähle deine bevorzugte Sprache. Du kannst sie jederzeit ändern.",
+continue:"WEITER",
+invalidAddress:"Gib eine gültige Token-Vertragsadresse ein.",
+requestError:"Sicherheitsdaten konnten nicht abgerufen werden. Versuche es später erneut.",
+noData:"Für diesen Token wurden keine Sicherheitsdaten zurückgegeben.",
+honeypot:"Honeypot",
+cannotBuy:"Kauf eingeschränkt",
+cannotSell:"Verkauf eingeschränkt",
+openSource:"Offener Quellcode",
+proxy:"Proxy-Vertrag",
+mintable:"Token-Ausgabe möglich",
+blacklist:"Blacklist-Funktion",
+hiddenOwner:"Verborgener Eigentümer",
+taxes:"Kauf- / Verkaufssteuer",
+taxUnknown:"Steuerdaten nicht verfügbar",
+buyTax:"Kaufsteuer",
+sellTax:"Verkaufssteuer",
+coverageText:"bekannte Indikatoren",
+riskScore:"Risikowert",
+taxHigh:"Sehr hohe Steuer erkannt",
+taxMedium:"Erhöhte Steuer erkannt",
+taxNormal:"Keine hohe Steuer erkannt"
+},
+fr:{
+tagline:"PROTECTION INTELLIGENTE POUR LES CRYPTOMONNAIES",
+scanTitle:"Scanner de sécurité des jetons",
+network:"Réseau blockchain",
+contract:"Adresse du contrat du jeton",
+scanButton:"ANALYSER ET PROTÉGER",
+scanning:"ANALYSE...",
+hint:"Saisissez une adresse de contrat pour vérifier les indicateurs disponibles.",
+resultTitle:"Analyse de sécurité",
+coverage:"Couverture des données",
+networkLabel:"Réseau",
+limited:"DONNÉES LIMITÉES",
+low:"RISQUE FAIBLE",
+medium:"RISQUE MOYEN",
+high:"RISQUE ÉLEVÉ",
+resultLimited:"Données vérifiées insuffisantes pour une évaluation fiable du risque.",
+resultLow:"Aucun risque majeur détecté dans les données disponibles. Cela ne garantit pas la sécurité.",
+resultMedium:"Certains indicateurs potentiellement risqués ont été détectés.",
+resultHigh:"Des indicateurs de risque sérieux ont été détectés. Soyez prudent.",
+good:"Aucun risque détecté",
+bad:"Risque détecté",
+unknown:"Inconnu",
+yes:"Oui",
+no:"Non",
+disclaimer:"Cette analyse utilise des données tierces disponibles. Elle ne garantit pas la sécurité et ne constitue pas un conseil financier.",
+welcomeTitle:"Bienvenue sur CRYPTALIS",
+welcomeText:"Choisissez votre langue. Vous pourrez la modifier à tout moment.",
+continue:"CONTINUER",
+invalidAddress:"Saisissez une adresse de contrat valide.",
+requestError:"Impossible de récupérer les données de sécurité. Réessayez plus tard.",
+noData:"Aucune donnée de sécurité reçue pour ce jeton.",
+honeypot:"Honeypot",
+cannotBuy:"Achat restreint",
+cannotSell:"Vente restreinte",
+openSource:"Code source ouvert",
+proxy:"Contrat proxy",
+mintable:"Création de jetons possible",
+blacklist:"Fonction de liste noire",
+hiddenOwner:"Propriétaire caché",
+taxes:"Taxe d'achat / vente",
+taxUnknown:"Données fiscales indisponibles",
+buyTax:"Taxe d'achat",
+sellTax:"Taxe de vente",
+coverageText:"indicateurs connus",
+riskScore:"Score de risque",
+taxHigh:"Taxe très élevée détectée",
+taxMedium:"Taxe élevée détectée",
+taxNormal:"Aucune taxe élevée détectée"
+},
+pt:{
+tagline:"PROTEÇÃO INTELIGENTE PARA CRIPTOMOEDAS",
+scanTitle:"Verificador de segurança de tokens",
+network:"Rede blockchain",
+contract:"Endereço do contrato do token",
+scanButton:"ANALISAR E PROTEGER",
+scanning:"ANALISANDO...",
+hint:"Insira o endereço do contrato para verificar os indicadores disponíveis.",
+resultTitle:"Análise de segurança",
+coverage:"Cobertura de dados",
+networkLabel:"Rede",
+limited:"DADOS LIMITADOS",
+low:"RISCO BAIXO",
+medium:"RISCO MÉDIO",
+high:"RISCO ALTO",
+resultLimited:"Não há dados verificados suficientes para avaliar o risco.",
+resultLow:"Nenhum risco importante foi detectado nos dados disponíveis. Isso não garante segurança.",
+resultMedium:"Foram detectados alguns indicadores potencialmente arriscados.",
+resultHigh:"Foram detectados indicadores graves de risco. Tenha cuidado.",
+good:"Nenhum risco detectado",
+bad:"Risco detectado",
+unknown:"Desconhecido",
+yes:"Sim",
+no:"Não",
+disclaimer:"Esta análise utiliza dados de terceiros disponíveis. Não garante segurança nem constitui aconselhamento financeiro.",
+welcomeTitle:"Bem-vindo ao CRYPTALIS",
+welcomeText:"Escolha seu idioma preferido. Você pode alterá-lo a qualquer momento.",
+continue:"CONTINUAR",
+invalidAddress:"Insira um endereço de contrato válido.",
+requestError:"Não foi possível obter os dados de segurança. Tente novamente mais tarde.",
+noData:"Nenhum dado de segurança foi retornado para este token.",
+honeypot:"Honeypot",
+cannotBuy:"Compra restrita",
+cannotSell:"Venda restrita",
+openSource:"Código-fonte aberto",
+proxy:"Contrato proxy",
+mintable:"Token pode ser emitido",
+blacklist:"Função de lista negra",
+hiddenOwner:"Proprietário oculto",
+taxes:"Imposto de compra / venda",
+taxUnknown:"Dados de impostos indisponíveis",
+buyTax:"Imposto de compra",
+sellTax:"Imposto de venda",
+coverageText:"indicadores conhecidos",
+riskScore:"Pontuação de risco",
+taxHigh:"Imposto muito alto detectado",
+taxMedium:"Imposto elevado detectado",
+taxNormal:"Nenhum imposto alto detectado"
+},
+tr:{
+tagline:"KRİPTO İÇİN AKILLI KORUMA",
+scanTitle:"Token Güvenlik Tarayıcısı",
+network:"Blockchain ağı",
+contract:"Token sözleşme adresi",
+scanButton:"TARA VE KORU",
+scanning:"TARANIYOR...",
+hint:"Mevcut güvenlik göstergelerini kontrol etmek için token sözleşme adresini girin.",
+resultTitle:"Güvenlik Analizi",
+coverage:"Veri kapsamı",
+networkLabel:"Ağ",
+limited:"SINIRLI VERİ",
+low:"DÜŞÜK RİSK",
+medium:"ORTA RİSK",
+high:"YÜKSEK RİSK",
+resultLimited:"Güvenilir bir risk değerlendirmesi için yeterli doğrulanmış veri yok.",
+resultLow:"Mevcut verilerde önemli bir risk tespit edilmedi. Bu güvenliği garanti etmez.",
+resultMedium:"Potansiyel olarak riskli bazı göstergeler tespit edildi.",
+resultHigh:"Ciddi risk göstergeleri tespit edildi. Dikkatli olun.",
+good:"Risk tespit edilmedi",
+bad:"Risk tespit edildi",
+unknown:"Bilinmiyor",
+yes:"Evet",
+no:"Hayır",
+disclaimer:"Bu analiz mevcut üçüncü taraf verilerini kullanır. Güvenliği garanti etmez ve finansal tavsiye değildir.",
+welcomeTitle:"CRYPTALIS'e hoş geldiniz",
+welcomeText:"Tercih ettiğiniz dili seçin. Dili istediğiniz zaman değiştirebilirsiniz.",
+continue:"DEVAM ET",
+invalidAddress:"Geçerli bir token sözleşme adresi girin.",
+requestError:"Güvenlik verileri alınamadı. Lütfen daha sonra tekrar deneyin.",
+noData:"Bu token için güvenlik verisi alınamadı.",
+honeypot:"Honeypot",
+cannotBuy:"Satın alma kısıtlı",
+cannotSell:"Satış kısıtlı",
+openSource:"Açık kaynak kod",
+proxy:"Proxy sözleşmesi",
+mintable:"Token basılabilir",
+blacklist:"Kara liste işlevi",
+hiddenOwner:"Gizli sahip",
+taxes:"Alış / satış vergisi",
+taxUnknown:"Vergi verisi mevcut değil",
+buyTax:"Alış vergisi",
+sellTax:"Satış vergisi",
+coverageText:"bilinen gösterge",
+riskScore:"Risk puanı",
+taxHigh:"Çok yüksek vergi tespit edildi",
+taxMedium:"Yüksek vergi tespit edildi",
+taxNormal:"Yüksek vergi tespit edilmedi"
+},
+zh:{
+tagline:"智能加密货币安全保护",
+scanTitle:"代币安全扫描器",
+network:"区块链网络",
+contract:"代币合约地址",
+scanButton:"扫描并保护",
+scanning:"正在扫描...",
+hint:"输入代币合约地址以检查可用的安全指标。",
+resultTitle:"安全分析",
+coverage:"数据覆盖率",
+networkLabel:"网络",
+limited:"数据有限",
+low:"低风险",
+medium:"中等风险",
+high:"高风险",
+resultLimited:"缺少足够的已验证数据，无法可靠评估风险。",
+resultLow:"现有数据未发现重大风险，但这并不保证安全。",
+resultMedium:"发现了一些潜在风险指标。",
+resultHigh:"发现严重风险指标，请谨慎操作。",
+good:"未发现风险",
+bad:"发现风险",
+unknown:"未知",
+yes:"是",
+no:"否",
+disclaimer:"本分析使用可用的第三方数据，不保证安全，也不构成投资建议。",
+welcomeTitle:"欢迎使用 CRYPTALIS",
+welcomeText:"请选择首选语言。您可以随时更改。",
+continue:"继续",
+invalidAddress:"请输入有效的代币合约地址。",
+requestError:"无法获取安全数据，请稍后重试。",
+noData:"未收到此代币的安全数据。",
+honeypot:"蜜罐风险",
+cannotBuy:"购买受限",
+cannotSell:"出售受限",
+openSource:"开源代码",
+proxy:"代理合约",
+mintable:"可增发代币",
+blacklist:"黑名单功能",
+hiddenOwner:"隐藏所有者",
+taxes:"买入 / 卖出税费",
+taxUnknown:"税费数据不可用",
+buyTax:"买入税费",
+sellTax:"卖出税费",
+coverageText:"个已知指标",
+riskScore:"风险评分",
+taxHigh:"检测到极高税费",
+taxMedium:"检测到较高税费",
+taxNormal:"未检测到高额税费"
+},
+ar:{
+tagline:"حماية ذكية للعملات المشفرة",
+scanTitle:"ماسح أمان الرموز",
+network:"شبكة البلوك تشين",
+contract:"عنوان عقد الرمز",
+scanButton:"افحص واحمِ",
+scanning:"جارٍ الفحص...",
+hint:"أدخل عنوان عقد الرمز للتحقق من مؤشرات الأمان المتاحة.",
+resultTitle:"تحليل الأمان",
+coverage:"تغطية البيانات",
+networkLabel:"الشبكة",
+limited:"بيانات محدودة",
+low:"مخاطر منخفضة",
+medium:"مخاطر متوسطة",
+high:"مخاطر عالية",
+resultLimited:"لا توجد بيانات موثقة كافية لتقييم المخاطر بشكل موثوق.",
+resultLow:"لم يتم اكتشاف مخاطر كبيرة في البيانات المتاحة. هذا لا يضمن الأمان.",
+resultMedium:"تم اكتشاف بعض مؤشرات المخاطر المحتملة.",
+resultHigh:"تم اكتشاف مؤشرات مخاطر خطيرة. توخ الحذر.",
+good:"لم يتم اكتشاف مخاطر",
+bad:"تم اكتشاف مخاطر",
+unknown:"غير معروف",
+yes:"نعم",
+no:"لا",
+disclaimer:"يستخدم هذا التحليل بيانات متاحة من جهات خارجية. لا يضمن الأمان ولا يُعد نصيحة مالية.",
+welcomeTitle:"مرحباً بك في CRYPTALIS",
+welcomeText:"اختر لغتك المفضلة. يمكنك تغييرها في أي وقت.",
+continue:"متابعة",
+invalidAddress:"أدخل عنوان عقد رمز صالحاً.",
+requestError:"تعذر الحصول على بيانات الأمان. حاول مرة أخرى لاحقاً.",
+noData:"لم يتم إرجاع بيانات أمان لهذا الرمز.",
+honeypot:"مصيدة احتيالية",
+cannotBuy:"الشراء مقيد",
+cannotSell:"البيع مقيد",
+openSource:"كود المصدر مفتوح",
+proxy:"عقد وكيل",
+mintable:"إمكانية إصدار رموز",
+blacklist:"وظيفة القائمة السوداء",
+hiddenOwner:"مالك مخفي",
+taxes:"ضريبة الشراء / البيع",
+taxUnknown:"بيانات الضرائب غير متاحة",
+buyTax:"ضريبة الشراء",
+sellTax:"ضريبة البيع",
+coverageText:"مؤشرات معروفة",
+riskScore:"درجة المخاطر",
+taxHigh:"تم اكتشاف ضريبة مرتفعة جداً",
+taxMedium:"تم اكتشاف ضريبة مرتفعة",
+taxNormal:"لم يتم اكتشاف ضريبة مرتفعة"
+},
+hi:{
+tagline:"क्रिप्टो के लिए स्मार्ट सुरक्षा",
+scanTitle:"टोकन सुरक्षा स्कैनर",
+network:"ब्लॉकचेन नेटवर्क",
+contract:"टोकन कॉन्ट्रैक्ट पता",
+scanButton:"स्कैन करें और सुरक्षित रहें",
+scanning:"स्कैन हो रहा है...",
+hint:"उपलब्ध सुरक्षा संकेतकों की जाँच के लिए टोकन कॉन्ट्रैक्ट पता दर्ज करें।",
+resultTitle:"सुरक्षा विश्लेषण",
+coverage:"डेटा कवरेज",
+networkLabel:"नेटवर्क",
+limited:"सीमित डेटा",
+low:"कम जोखिम",
+medium:"मध्यम जोखिम",
+high:"उच्च जोखिम",
+resultLimited:"विश्वसनीय जोखिम मूल्यांकन के लिए पर्याप्त सत्यापित डेटा नहीं है।",
+resultLow:"उपलब्ध डेटा में कोई बड़ा जोखिम नहीं मिला। यह सुरक्षा की गारंटी नहीं है।",
+resultMedium:"कुछ संभावित जोखिम संकेतक मिले हैं।",
+resultHigh:"गंभीर जोखिम संकेतक मिले हैं। सावधान रहें।",
+good:"कोई जोखिम नहीं मिला",
+bad:"जोखिम मिला",
+unknown:"अज्ञात",
+yes:"हाँ",
+no:"नहीं",
+disclaimer:"यह विश्लेषण उपलब्ध तृतीय-पक्ष डेटा का उपयोग करता है। यह सुरक्षा की गारंटी या वित्तीय सलाह नहीं है।",
+welcomeTitle:"CRYPTALIS में आपका स्वागत है",
+welcomeText:"अपनी पसंदीदा भाषा चुनें। आप इसे कभी भी बदल सकते हैं।",
+continue:"जारी रखें",
+invalidAddress:"एक मान्य टोकन कॉन्ट्रैक्ट पता दर्ज करें।",
+requestError:"सुरक्षा डेटा प्राप्त नहीं हुआ। कृपया बाद में पुनः प्रयास करें।",
+noData:"इस टोकन के लिए सुरक्षा डेटा प्राप्त नहीं हुआ।",
+honeypot:"हनीपॉट",
+cannotBuy:"खरीद प्रतिबंधित",
+cannotSell:"बिक्री प्रतिबंधित",
+openSource:"ओपन सोर्स कोड",
+proxy:"प्रॉक्सी कॉन्ट्रैक्ट",
+mintable:"टोकन जारी किया जा सकता है",
+blacklist:"ब्लैकलिस्ट फ़ंक्शन",
+hiddenOwner:"छिपा हुआ मालिक",
+taxes:"खरीद / बिक्री टैक्स",
+taxUnknown:"टैक्स डेटा उपलब्ध नहीं",
+buyTax:"खरीद टैक्स",
+sellTax:"बिक्री टैक्स",
+coverageText:"ज्ञात संकेतक",
+riskScore:"जोखिम स्कोर",
+taxHigh:"बहुत अधिक टैक्स मिला",
+taxMedium:"बढ़ा हुआ टैक्स मिला",
+taxNormal:"अधिक टैक्स नहीं मिला"
 }
-
-const translations = {
-  en:{
-    tagline:"INTELLIGENT PROTECTION FOR CRYPTO",
-    scanTitle:"Token Security Scanner",
-    network:"Blockchain network",
-    contract:"Token contract address",
-    scanButton:"SCAN & PROTECT",
-    scanning:"ANALYZING...",
-    hint:"Enter a token contract address to check available security indicators.",
-    resultTitle:"Security Analysis",
-    coverage:"Data coverage",
-    networkLabel:"Network",
-    disclaimer:"This analysis is based on available third-party security data. It is not a guarantee of safety and is not financial advice.",
-    low:"LOW RISK",
-    medium:"MEDIUM RISK",
-    high:"HIGH RISK",
-    limited:"LIMITED DATA",
-    lowNote:"Few risk indicators were detected in the available data. This does not guarantee that the token is safe.",
-    mediumNote:"Some risk indicators were detected. Review the details before interacting with this token.",
-    highNote:"Multiple risk indicators were detected. Be cautious and investigate before interacting.",
-    limitedNote:"There is not enough verified information to provide a reliable risk assessment.",
-    errorAddress:"Please enter a valid contract address.",
-    errorNetwork:"Could not retrieve security data. Please try again later.",
-    noData:"No security information was returned for this contract.",
-    yes:"YES",
-    no:"NO",
-    unknown:"UNKNOWN",
-    honeypot:"Honeypot detected",
-    buyBlocked:"Buying may be restricted",
-    sellBlocked:"Selling all tokens may be restricted",
-    openSource:"Contract source verified",
-    proxy:"Proxy contract",
-    mint:"Owner can mint tokens",
-    blacklist:"Blacklist function detected",
-    hiddenOwner:"Hidden owner detected",
-    tax:"High transaction tax",
-    notDetected:"Not detected",
-    detected:"Detected",
-    unavailable:"Not available"
-  },
-
-  ru:{
-    tagline:"ИНТЕЛЛЕКТУАЛЬНАЯ ЗАЩИТА КРИПТОВАЛЮТ",
-    scanTitle:"Сканер безопасности токенов",
-    network:"Блокчейн-сеть",
-    contract:"Адрес контракта токена",
-    scanButton:"СКАНИРОВАТЬ И ЗАЩИТИТЬ",
-    scanning:"АНАЛИЗ...",
-    hint:"Введи адрес контракта, чтобы проверить доступные показатели безопасности.",
-    resultTitle:"Анализ безопасности",
-    coverage:"Полнота данных",
-    networkLabel:"Сеть",
-    disclaimer:"Анализ основан на доступных данных стороннего сервиса. Он не гарантирует безопасность и не является финансовой рекомендацией.",
-    low:"НИЗКИЙ РИСК",
-    medium:"СРЕДНИЙ РИСК",
-    high:"ВЫСОКИЙ РИСК",
-    limited:"МАЛО ДАННЫХ",
-    lowNote:"В доступных данных обнаружено мало признаков риска. Это не гарантирует безопасность токена.",
-    mediumNote:"Обнаружены некоторые признаки риска. Изучи подробности перед взаимодействием с токеном.",
-    highNote:"Обнаружено несколько признаков риска. Будь осторожен и проведи дополнительную проверку.",
-    limitedNote:"Недостаточно проверенной информации для надёжной оценки риска.",
-    errorAddress:"Введи корректный адрес контракта.",
-    errorNetwork:"Не удалось получить данные безопасности. Попробуй позже.",
-    noData:"Для этого контракта не получено информации о безопасности.",
-    yes:"ДА",
-    no:"НЕТ",
-    unknown:"НЕИЗВЕСТНО",
-    honeypot:"Обнаружен honeypot",
-    buyBlocked:"Покупка может быть ограничена",
-    sellBlocked:"Продажа всех токенов может быть ограничена",
-    openSource:"Исходный код подтверждён",
-    proxy:"Прокси-контракт",
-    mint:"Владелец может выпускать токены",
-    blacklist:"Обнаружена функция чёрного списка",
-    hiddenOwner:"Обнаружен скрытый владелец",
-    tax:"Высокий налог на транзакции",
-    notDetected:"Не обнаружено",
-    detected:"Обнаружено",
-    unavailable:"Нет данных"
-  },
-
-  es:{
-    tagline:"PROTECCIÓN INTELIGENTE PARA CRIPTOMONEDAS",
-    scanTitle:"Escáner de seguridad de tokens",
-    network:"Red blockchain",
-    contract:"Dirección del contrato",
-    scanButton:"ESCANEAR Y PROTEGER",
-    scanning:"ANALIZANDO...",
-    hint:"Introduce una dirección de contrato para comprobar los indicadores disponibles.",
-    resultTitle:"Análisis de seguridad",
-    coverage:"Cobertura de datos",
-    networkLabel:"Red",
-    disclaimer:"Este análisis utiliza datos de terceros disponibles. No garantiza seguridad ni constituye asesoramiento financiero.",
-    low:"RIESGO BAJO",
-    medium:"RIESGO MEDIO",
-    high:"RIESGO ALTO",
-    limited:"DATOS LIMITADOS",
-    lowNote:"Se detectaron pocos indicadores de riesgo. Esto no garantiza que el token sea seguro.",
-    mediumNote:"Se detectaron algunos indicadores de riesgo. Revisa los detalles antes de interactuar.",
-    highNote:"Se detectaron varios indicadores de riesgo. Ten precaución.",
-    limitedNote:"No hay información verificada suficiente para evaluar el riesgo.",
-    errorAddress:"Introduce una dirección válida.",
-    errorNetwork:"No se pudieron obtener los datos. Inténtalo más tarde.",
-    noData:"No se encontraron datos de seguridad para este contrato.",
-    yes:"SÍ",no:"NO",unknown:"DESCONOCIDO",
-    honeypot:"Honeypot detectado",
-    buyBlocked:"La compra puede estar restringida",
-    sellBlocked:"La venta total puede estar restringida",
-    openSource:"Código fuente verificado",
-    proxy:"Contrato proxy",
-    mint:"El propietario puede emitir tokens",
-    blacklist:"Función de lista negra detectada",
-    hiddenOwner:"Propietario oculto detectado",
-    tax:"Impuesto de transacción alto",
-    notDetected:"No detectado",
-    detected:"Detectado",
-    unavailable:"No disponible"
-  },
-
-  de:{
-    tagline:"INTELLIGENTER SCHUTZ FÜR KRYPTO",
-    scanTitle:"Token-Sicherheitsscanner",
-    network:"Blockchain-Netzwerk",
-    contract:"Token-Vertragsadresse",
-    scanButton:"SCANNEN UND SCHÜTZEN",
-    scanning:"ANALYSE...",
-    hint:"Gib eine Vertragsadresse ein, um verfügbare Sicherheitsindikatoren zu prüfen.",
-    resultTitle:"Sicherheitsanalyse",
-    coverage:"Datenabdeckung",
-    networkLabel:"Netzwerk",
-    disclaimer:"Diese Analyse basiert auf verfügbaren Daten Dritter. Sie garantiert keine Sicherheit und ist keine Finanzberatung.",
-    low:"NIEDRIGES RISIKO",
-    medium:"MITTLERES RISIKO",
-    high:"HOHES RISIKO",
-    limited:"BEGRENZTE DATEN",
-    lowNote:"Es wurden wenige Risikohinweise gefunden. Das garantiert keine Sicherheit.",
-    mediumNote:"Einige Risikohinweise wurden gefunden. Prüfe die Details sorgfältig.",
-    highNote:"Mehrere Risikohinweise wurden gefunden. Sei vorsichtig.",
-    limitedNote:"Es liegen nicht genügend verifizierte Informationen vor.",
-    errorAddress:"Bitte gib eine gültige Vertragsadresse ein.",
-    errorNetwork:"Sicherheitsdaten konnten nicht abgerufen werden.",
-    noData:"Für diesen Vertrag wurden keine Sicherheitsdaten gefunden.",
-    yes:"JA",no:"NEIN",unknown:"UNBEKANNT",
-    honeypot:"Honeypot erkannt",
-    buyBlocked:"Kauf möglicherweise eingeschränkt",
-    sellBlocked:"Verkauf aller Token möglicherweise eingeschränkt",
-    openSource:"Quellcode verifiziert",
-    proxy:"Proxy-Vertrag",
-    mint:"Eigentümer kann Token prägen",
-    blacklist:"Blacklist-Funktion erkannt",
-    hiddenOwner:"Versteckter Eigentümer erkannt",
-    tax:"Hohe Transaktionssteuer",
-    notDetected:"Nicht erkannt",
-    detected:"Erkannt",
-    unavailable:"Nicht verfügbar"
-  },
-
-  fr:{
-    tagline:"PROTECTION INTELLIGENTE DES CRYPTOMONNAIES",
-    scanTitle:"Scanner de sécurité des tokens",
-    network:"Réseau blockchain",
-    contract:"Adresse du contrat",
-    scanButton:"ANALYSER ET PROTÉGER",
-    scanning:"ANALYSE...",
-    hint:"Saisissez une adresse de contrat pour vérifier les indicateurs disponibles.",
-    resultTitle:"Analyse de sécurité",
-    coverage:"Couverture des données",
-    networkLabel:"Réseau",
-    disclaimer:"Cette analyse repose sur des données tierces disponibles. Elle ne garantit pas la sécurité et ne constitue pas un conseil financier.",
-    low:"RISQUE FAIBLE",
-    medium:"RISQUE MOYEN",
-    high:"RISQUE ÉLEVÉ",
-    limited:"DONNÉES LIMITÉES",
-    lowNote:"Peu d'indicateurs de risque ont été détectés. Cela ne garantit pas la sécurité.",
-    mediumNote:"Certains indicateurs de risque ont été détectés. Examinez les détails.",
-    highNote:"Plusieurs indicateurs de risque ont été détectés. Soyez prudent.",
-    limitedNote:"Les informations vérifiées sont insuffisantes pour évaluer le risque.",
-    errorAddress:"Veuillez saisir une adresse valide.",
-    errorNetwork:"Impossible de récupérer les données de sécurité.",
-    noData:"Aucune donnée de sécurité trouvée pour ce contrat.",
-    yes:"OUI",no:"NON",unknown:"INCONNU",
-    honeypot:"Honeypot détecté",
-    buyBlocked:"Achat potentiellement limité",
-    sellBlocked:"Vente totale potentiellement limitée",
-    openSource:"Code source vérifié",
-    proxy:"Contrat proxy",
-    mint:"Le propriétaire peut créer des tokens",
-    blacklist:"Fonction de liste noire détectée",
-    hiddenOwner:"Propriétaire caché détecté",
-    tax:"Taxe de transaction élevée",
-    notDetected:"Non détecté",
-    detected:"Détecté",
-    unavailable:"Indisponible"
-  },
-
-  pt:{
-    tagline:"PROTEÇÃO INTELIGENTE PARA CRIPTOMOEDAS",
-    scanTitle:"Scanner de segurança de tokens",
-    network:"Rede blockchain",
-    contract:"Endereço do contrato",
-    scanButton:"ANALISAR E PROTEGER",
-    scanning:"ANALISANDO...",
-    hint:"Insira um endereço de contrato para verificar os indicadores disponíveis.",
-    resultTitle:"Análise de segurança",
-    coverage:"Cobertura de dados",
-    networkLabel:"Rede",
-    disclaimer:"Esta análise utiliza dados de terceiros disponíveis. Não garante segurança nem constitui aconselhamento financeiro.",
-    low:"RISCO BAIXO",
-    medium:"RISCO MÉDIO",
-    high:"RISCO ALTO",
-    limited:"DADOS LIMITADOS",
-    lowNote:"Poucos indicadores de risco foram detectados. Isso não garante segurança.",
-    mediumNote:"Alguns indicadores de risco foram detectados. Verifique os detalhes.",
-    highNote:"Vários indicadores de risco foram detectados. Tenha cuidado.",
-    limitedNote:"Não há informações verificadas suficientes para avaliar o risco.",
-    errorAddress:"Insira um endereço válido.",
-    errorNetwork:"Não foi possível obter os dados de segurança.",
-    noData:"Nenhum dado de segurança foi encontrado.",
-    yes:"SIM",no:"NÃO",unknown:"DESCONHECIDO",
-    honeypot:"Honeypot detectado",
-    buyBlocked:"A compra pode estar restrita",
-    sellBlocked:"A venda total pode estar restrita",
-    openSource:"Código-fonte verificado",
-    proxy:"Contrato proxy",
-    mint:"O proprietário pode emitir tokens",
-    blacklist:"Função de lista negra detectada",
-    hiddenOwner:"Proprietário oculto detectado",
-    tax:"Imposto de transação alto",
-    notDetected:"Não detectado",
-    detected:"Detectado",
-    unavailable:"Indisponível"
-  },
-
-  tr:{
-    tagline:"KRİPTO İÇİN AKILLI KORUMA",
-    scanTitle:"Token Güvenlik Tarayıcısı",
-    network:"Blockchain ağı",
-    contract:"Token sözleşme adresi",
-    scanButton:"TARA VE KORU",
-    scanning:"ANALİZ EDİLİYOR...",
-    hint:"Mevcut güvenlik göstergelerini kontrol etmek için sözleşme adresini gir.",
-    resultTitle:"Güvenlik Analizi",
-    coverage:"Veri kapsamı",
-    networkLabel:"Ağ",
-    disclaimer:"Bu analiz mevcut üçüncü taraf verilerine dayanır. Güvenliği garanti etmez ve finansal tavsiye değildir.",
-    low:"DÜŞÜK RİSK",
-    medium:"ORTA RİSK",
-    high:"YÜKSEK RİSK",
-    limited:"SINIRLI VERİ",
-    lowNote:"Az sayıda risk göstergesi tespit edildi. Bu, tokenın güvenli olduğunu garanti etmez.",
-    mediumNote:"Bazı risk göstergeleri tespit edildi. Ayrıntıları incele.",
-    highNote:"Birden fazla risk göstergesi tespit edildi. Dikkatli ol.",
-    limitedNote:"Güvenilir risk değerlendirmesi için yeterli doğrulanmış bilgi yok.",
-    errorAddress:"Geçerli bir adres gir.",
-    errorNetwork:"Güvenlik verileri alınamadı.",
-    noData:"Bu sözleşme için güvenlik bilgisi bulunamadı.",
-    yes:"EVET",no:"HAYIR",unknown:"BİLİNMİYOR",
-    honeypot:"Honeypot tespit edildi",
-    buyBlocked:"Alım kısıtlanmış olabilir",
-    sellBlocked:"Tüm tokenların satışı kısıtlanmış olabilir",
-    openSource:"Kaynak kod doğrulandı",
-    proxy:"Proxy sözleşmesi",
-    mint:"Sahip token basabilir",
-    blacklist:"Kara liste işlevi tespit edildi",
-    hiddenOwner:"Gizli sahip tespit edildi",
-    tax:"Yüksek işlem vergisi",
-    notDetected:"Tespit edilmedi",
-    detected:"Tespit edildi",
-    unavailable:"Mevcut değil"
-  },
-
-  zh:{
-    tagline:"智能加密货币保护",
-    scanTitle:"代币安全扫描器",
-    network:"区块链网络",
-    contract:"代币合约地址",
-    scanButton:"扫描并保护",
-    scanning:"正在分析...",
-    hint:"输入合约地址以检查可用的安全指标。",
-    resultTitle:"安全分析",
-    coverage:"数据覆盖率",
-    networkLabel:"网络",
-    disclaimer:"分析基于可用的第三方数据，不保证安全，也不构成投资建议。",
-    low:"低风险",
-    medium:"中等风险",
-    high:"高风险",
-    limited:"数据有限",
-    lowNote:"发现的风险指标较少，但这并不保证代币安全。",
-    mediumNote:"发现了一些风险指标，请查看详情。",
-    highNote:"发现多个风险指标，请谨慎操作。",
-    limitedNote:"没有足够的已验证信息来可靠评估风险。",
-    errorAddress:"请输入有效的合约地址。",
-    errorNetwork:"无法获取安全数据。",
-    noData:"未找到此合约的安全信息。",
-    yes:"是",no:"否",unknown:"未知",
-    honeypot:"检测到 Honeypot",
-    buyBlocked:"购买可能受限",
-    sellBlocked:"全部出售可能受限",
-    openSource:"源代码已验证",
-    proxy:"代理合约",
-    mint:"所有者可以铸造代币",
-    blacklist:"检测到黑名单功能",
-    hiddenOwner:"检测到隐藏所有者",
-    tax:"交易税较高",
-    notDetected:"未检测到",
-    detected:"已检测到",
-    unavailable:"不可用"
-  },
-
-  ar:{
-    tagline:"حماية ذكية للعملات المشفرة",
-    scanTitle:"ماسح أمان الرموز",
-    network:"شبكة البلوكشين",
-    contract:"عنوان عقد الرمز",
-    scanButton:"افحص واحمِ",
-    scanning:"جارٍ التحليل...",
-    hint:"أدخل عنوان العقد للتحقق من مؤشرات الأمان المتاحة.",
-    resultTitle:"تحليل الأمان",
-    coverage:"تغطية البيانات",
-    networkLabel:"الشبكة",
-    disclaimer:"يعتمد هذا التحليل على بيانات خارجية متاحة. لا يضمن الأمان ولا يُعد نصيحة مالية.",
-    low:"مخاطر منخفضة",
-    medium:"مخاطر متوسطة",
-    high:"مخاطر مرتفعة",
-    limited:"بيانات محدودة",
-    lowNote:"تم اكتشاف مؤشرات مخاطر قليلة. هذا لا يضمن سلامة الرمز.",
-    mediumNote:"تم اكتشاف بعض مؤشرات المخاطر. راجع التفاصيل.",
-    highNote:"تم اكتشاف عدة مؤشرات مخاطر. توخ الحذر.",
-    limitedNote:"لا توجد معلومات موثقة كافية لتقييم المخاطر.",
-    errorAddress:"أدخل عنوان عقد صالحاً.",
-    errorNetwork:"تعذر الحصول على بيانات الأمان.",
-    noData:"لم يتم العثور على بيانات أمان لهذا العقد.",
-    yes:"نعم",no:"لا",unknown:"غير معروف",
-    honeypot:"تم اكتشاف Honeypot",
-    buyBlocked:"قد يكون الشراء مقيداً",
-    sellBlocked:"قد يكون بيع جميع الرموز مقيداً",
-    openSource:"تم التحقق من المصدر",
-    proxy:"عقد وكيل",
-    mint:"يمكن للمالك إصدار الرموز",
-    blacklist:"تم اكتشاف وظيفة القائمة السوداء",
-    hiddenOwner:"تم اكتشاف مالك مخفي",
-    tax:"ضريبة معاملات مرتفعة",
-    notDetected:"لم يتم اكتشافه",
-    detected:"تم اكتشافه",
-    unavailable:"غير متاح"
-  },
-
-  hi:{
-    tagline:"क्रिप्टो के लिए बुद्धिमान सुरक्षा",
-    scanTitle:"टोकन सुरक्षा स्कैनर",
-    network:"ब्लॉकचेन नेटवर्क",
-    contract:"टोकन कॉन्ट्रैक्ट पता",
-    scanButton:"स्कैन करें और सुरक्षित रहें",
-    scanning:"विश्लेषण जारी है...",
-    hint:"उपलब्ध सुरक्षा संकेतकों की जाँच के लिए कॉन्ट्रैक्ट पता दर्ज करें।",
-    resultTitle:"सुरक्षा विश्लेषण",
-    coverage:"डेटा कवरेज",
-    networkLabel:"नेटवर्क",
-    disclaimer:"यह विश्लेषण उपलब्ध तृतीय-पक्ष डेटा पर आधारित है। यह सुरक्षा की गारंटी या वित्तीय सलाह नहीं है।",
-    low:"कम जोखिम",
-    medium:"मध्यम जोखिम",
-    high:"उच्च जोखिम",
-    limited:"सीमित डेटा",
-    lowNote:"कम जोखिम संकेतक मिले। यह टोकन की सुरक्षा की गारंटी नहीं है।",
-    mediumNote:"कुछ जोखिम संकेतक मिले। विवरण की जाँच करें।",
-    highNote:"कई जोखिम संकेतक मिले। सावधानी बरतें।",
-    limitedNote:"विश्वसनीय जोखिम मूल्यांकन के लिए पर्याप्त सत्यापित जानकारी नहीं है।",
-    errorAddress:"कृपया सही कॉन्ट्रैक्ट पता दर्ज करें।",
-    errorNetwork:"सुरक्षा डेटा प्राप्त नहीं हो सका।",
-    noData:"इस कॉन्ट्रैक्ट के लिए सुरक्षा जानकारी नहीं मिली।",
-    yes:"हाँ",no:"नहीं",unknown:"अज्ञात",
-    honeypot:"Honeypot मिला",
-    buyBlocked:"खरीद सीमित हो सकती है",
-    sellBlocked:"सभी टोकन की बिक्री सीमित हो सकती है",
-    openSource:"सोर्स कोड सत्यापित",
-    proxy:"प्रॉक्सी कॉन्ट्रैक्ट",
-    mint:"मालिक टोकन बना सकता है",
-    blacklist:"ब्लैकलिस्ट फ़ंक्शन मिला",
-    hiddenOwner:"छिपा हुआ मालिक मिला",
-    tax:"उच्च लेनदेन कर",
-    notDetected:"नहीं मिला",
-    detected:"मिला",
-    unavailable:"उपलब्ध नहीं"
-  }
-};
-const networkNames = {
-  "1":"Ethereum",
-  "56":"BNB Chain",
-  "137":"Polygon",
-  "42161":"Arbitrum",
-  "8453":"Base",
-  "10":"Optimism",
-  "43114":"Avalanche",
-  "324":"zkSync Era",
-  "59144":"Linea"
 };
 
-const languageSelect = document.getElementById("language");
-const networkSelect = document.getElementById("network");
-const contractInput = document.getElementById("contract");
-const scanButton = document.getElementById("scanButton");
-const errorBox = document.getElementById("error");
-const resultBox = document.getElementById("result");
+const networkNames={
+"1":"Ethereum",
+"56":"BNB Chain",
+"137":"Polygon",
+"42161":"Arbitrum",
+"8453":"Base",
+"10":"Optimism",
+"43114":"Avalanche",
+"324":"zkSync Era",
+"59144":"Linea"
+};
 
-let currentLanguage = "en";
+const languageSelect=document.getElementById("language");
+const firstLanguage=document.getElementById("firstLanguage");
+const languageOverlay=document.getElementById("languageOverlay");
+const confirmLanguage=document.getElementById("confirmLanguage");
+const networkSelect=document.getElementById("network");
+const contractInput=document.getElementById("contract");
+const scanButton=document.getElementById("scanButton");
+const errorBox=document.getElementById("error");
+const resultBox=document.getElementById("result");
+const scoreElement=document.getElementById("score");
+const statusElement=document.getElementById("status");
+const resultNote=document.getElementById("resultNote");
+const coverageElement=document.getElementById("coverage");
+const networkNameElement=document.getElementById("networkName");
+const checksElement=document.getElementById("checks");
+const needle=document.getElementById("needle");
+
+const supportedLanguages=["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
+let currentLanguage="en";
+let lastAnalysis=null;
 
 function t(key){
-  return translations[currentLanguage]?.[key] ??
-         translations.en[key] ??
-         key;
+  return translations[currentLanguage]?.[key]??translations.en[key]??key;
+}
+function detectLanguage(){
+  let saved=null;
+
+  try{
+    saved=localStorage.getItem("cryptalis_language");
+  }catch(e){}
+
+  if(supportedLanguages.includes(saved))return saved;
+
+  const browserLanguage=(navigator.language||"en").slice(0,2).toLowerCase();
+
+  return supportedLanguages.includes(browserLanguage)
+    ?browserLanguage
+    :"en";
 }
 
-function applyLanguage(language){
-  currentLanguage = translations[language] ? language : "en";
-  languageSelect.value = currentLanguage;
+function saveLanguage(language){
+  if(!supportedLanguages.includes(language))return;
 
-  document.documentElement.lang = currentLanguage;
-  document.documentElement.dir =
-    currentLanguage === "ar" ? "rtl" : "ltr";
+  currentLanguage=language;
+
+  try{
+    localStorage.setItem("cryptalis_language",language);
+  }catch(e){}
+
+  applyLanguage();
+}
+
+function applyLanguage(){
+  document.documentElement.lang=currentLanguage;
+  document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
 
   document.querySelectorAll("[data-i18n]").forEach(element=>{
-    const key = element.dataset.i18n;
-    if(t(key)) element.textContent = t(key);
+    const key=element.dataset.i18n;
+    if(translations[currentLanguage]?.[key]){
+      element.textContent=t(key);
+    }
   });
 
-  scanButton.textContent = scanButton.disabled
-    ? t("scanning")
-    : t("scanButton");
+  languageSelect.value=currentLanguage;
+  firstLanguage.value=currentLanguage;
 
-  if(resultBox.classList.contains("visible")){
-    const currentStatus = document.getElementById("status");
-    const level = ["low","medium","high","limited"].find(
-      item=>currentStatus.classList.contains(item)
-    );
-
-    if(level){
-      currentStatus.textContent = t(level);
-
-      const notes = {
-        low:"lowNote",
-        medium:"mediumNote",
-        high:"highNote",
-        limited:"limitedNote"
-      };
-
-      document.getElementById("resultNote").textContent =
-        t(notes[level]);
-    }
-
-    const rows = document.querySelectorAll(".check-row");
-
-    rows.forEach((row,index)=>{
-      const item = window.lastAnalysis?.indicators[index];
-      if(!item) return;
-
-      const value = displayValue(item);
-      row.querySelector(".check-name").textContent = t(item.key);
-
-      const result = row.querySelector(".check-value");
-      result.textContent = value.text;
-      result.className = "check-value " + value.className;
-    });
+  if(lastAnalysis){
+    renderAnalysis(lastAnalysis);
   }
 }
-
-function detectLanguage(){
-  let saved = null;
-
-  try{
-    saved = localStorage.getItem("cryptalis_language");
-  }catch(error){
-    console.warn("CRYPTALIS language storage unavailable.");
-  }
-
-  if(saved && translations[saved]) return saved;
-
-  const browserLanguage =
-    (navigator.language || "en").slice(0,2).toLowerCase();
-
-  return translations[browserLanguage] ? browserLanguage : "en";
-}
-
-languageSelect.addEventListener("change",()=>{
-  const selected = languageSelect.value;
-
-  try{
-    localStorage.setItem("cryptalis_language",selected);
-  }catch(error){
-    console.warn("CRYPTALIS could not save language preference.");
-  }
-
-  applyLanguage(selected);
-});
-
-applyLanguage(detectLanguage());
 
 function parseFlag(value){
-  if(value === true || value === 1 || value === "1") return true;
-  if(value === false || value === 0 || value === "0") return false;
+  if(value===true||value===1||value==="1")return true;
+  if(value===false||value===0||value==="0")return false;
 
-  if(typeof value === "string"){
-    const normalized = value.trim().toLowerCase();
+  if(typeof value==="string"){
+    const normalized=value.trim().toLowerCase();
 
-    if(normalized === "true") return true;
-    if(normalized === "false") return false;
+    if(["true","yes"].includes(normalized))return true;
+    if(["false","no"].includes(normalized))return false;
   }
 
   return null;
 }
 
 function parseNumber(value){
-  if(value === undefined || value === null || value === ""){
-    return null;
-  }
+  if(value===null||value===undefined||value==="")return null;
 
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
+  const number=Number(value);
+
+  return Number.isFinite(number)?number:null;
 }
 
 function parseTax(value){
-  const number = parseNumber(value);
+  const number=parseNumber(value);
 
-  if(number === null || number < 0 || number > 1){
-    return null;
-  }
+  if(number===null||number<0||number>1)return null;
 
   return number;
 }
 
-function getRiskIndicators(data){
-  return [
-    {
-      key:"honeypot",
-      field:"is_honeypot",
-      type:"danger",
-      weight:60
-    },
-    {
-      key:"buyBlocked",
-      field:"cannot_buy",
-      type:"danger",
-      weight:35
-    },
-    {
-      key:"sellBlocked",
-      field:"cannot_sell_all",
-      type:"danger",
-      weight:35
-    },
-    {
-      key:"openSource",
-      field:"is_open_source",
-      type:"inverse",
-      weight:0
-    },
-    {
-      key:"proxy",
-      field:"is_proxy",
-      type:"info",
-      weight:0
-    },
-    {
-      key:"mint",
-      field:"is_mintable",
-      type:"warning",
-      weight:10
-    },
-    {
-      key:"blacklist",
-      field:"is_blacklisted",
-      type:"warning",
-      weight:20
-    },
-    {
-      key:"hiddenOwner",
-      field:"hidden_owner",
-      type:"warning",
-      weight:20
-    }
-  ].map(item=>({
-    ...item,
-    value:parseFlag(data[item.field])
-  }));
+function formatTax(value){
+  if(value===null)return t("unknown");
+
+  return (value*100).toFixed(2).replace(/\.?0+$/,"")+"%";
 }
 
-function getTaxRisk(data){
-  const buyTax = parseTax(data.buy_tax);
-  const sellTax = parseTax(data.sell_tax);
+function formatFlag(value){
+  if(value===null)return t("unknown");
 
-  const knownTaxes = [buyTax,sellTax].filter(
-    value=>value !== null
-  );
-
-  let value = null;
-
-  if(knownTaxes.length > 0){
-    value = Math.max(...knownTaxes) >= 0.10;
-  }
-
-  return {
-    key:"tax",
-    type:"warning",
-    weight:20,
-    value
-  };
+  return value?t("yes"):t("no");
 }
 
-function calculateAnalysis(data){
-  const indicators = getRiskIndicators(data);
-  indicators.push(getTaxRisk(data));
+function makeIndicator(key,value,weight=0,detail=""){
+  return {key,value,weight,detail};
+}
 
-  const known = indicators.filter(
-    item=>item.value !== null
-  );
+function analyzeToken(data){
+  const indicators=[];
 
-  const coverage = Math.round(
-    known.length / indicators.length * 100
-  );
+  const honeypot=parseFlag(data.is_honeypot);
+  const cannotBuy=parseFlag(data.cannot_buy);
+  const cannotSell=parseFlag(data.cannot_sell_all);
+  const openSource=parseFlag(data.is_open_source);
+  const proxy=parseFlag(data.is_proxy);
+  const mintable=parseFlag(data.is_mintable);
+  const blacklist=parseFlag(data.is_blacklisted);
+  const hiddenOwner=parseFlag(data.hidden_owner);
 
-  let riskPoints = 0;
+  indicators.push(makeIndicator(
+    "honeypot",honeypot,honeypot===true?60:0
+  ));
 
-  indicators.forEach(item=>{
-    if(item.value === true){
-      riskPoints += item.weight;
+  indicators.push(makeIndicator(
+    "cannotBuy",cannotBuy,cannotBuy===true?35:0
+  ));
+
+  indicators.push(makeIndicator(
+    "cannotSell",cannotSell,cannotSell===true?35:0
+  ));
+
+  indicators.push(makeIndicator(
+    "openSource",openSource,openSource===false?10:0
+  ));
+
+  indicators.push(makeIndicator(
+    "proxy",proxy,0
+  ));
+
+  indicators.push(makeIndicator(
+    "mintable",mintable,mintable===true?10:0
+  ));
+
+  indicators.push(makeIndicator(
+    "blacklist",blacklist,blacklist===true?20:0
+  ));
+
+  indicators.push(makeIndicator(
+    "hiddenOwner",hiddenOwner,hiddenOwner===true?15:0
+  ));
+
+  const buyTax=parseTax(data.buy_tax);
+  const sellTax=parseTax(data.sell_tax);
+
+  let taxValue=null;
+  let taxWeight=0;
+  let taxDetail="";
+
+  if(buyTax!==null&&sellTax!==null){
+    taxValue=Math.max(buyTax,sellTax);
+
+    if(taxValue>=0.9){
+      taxWeight=80;
+    }else if(taxValue>=0.5){
+      taxWeight=50;
+    }else if(taxValue>=0.1){
+      taxWeight=20;
     }
-  });
 
-  const score = Math.min(100,riskPoints);
-
-  let level = "limited";
-
-  if(coverage >= 60){
-    if(score >= 50){
-      level = "high";
-    }else if(score >= 20){
-      level = "medium";
-    }else{
-      level = "low";
-    }
+    taxDetail=
+      t("buyTax")+": "+formatTax(buyTax)+
+      " · "+t("sellTax")+": "+formatTax(sellTax);
   }
+
+  indicators.push(makeIndicator(
+    "taxes",
+    taxValue,
+    taxWeight,
+    taxDetail
+  ));
+
+  const known=indicators.filter(item=>item.value!==null).length;
+
+  const coverage=Math.round((known/indicators.length)*100);
+
+  const rawScore=indicators.reduce(
+    (total,item)=>total+item.weight,0
+  );
+
+  const score=Math.min(100,rawScore);
 
   return {
     indicators,
+    known,
+    total:indicators.length,
     coverage,
     score,
-    level,
-    known:known.length
+    buyTax,
+    sellTax
   };
-}
-
-function displayValue(item){
-  if(item.value === null){
-    return {
-      text:t("unknown"),
-      className:"unknown"
-    };
-  }
-
-  if(item.type === "inverse"){
-    if(item.value === true){
-      return {
-        text:t("yes"),
-        className:"good"
-      };
-    }
-
-    return {
-      text:t("no"),
-      className:"warning"
-    };
-  }
-
-  if(item.type === "info"){
-    if(item.value === true){
-      return {
-        text:t("detected"),
-        className:"info"
-      };
-    }
-
-    return {
-      text:t("notDetected"),
-      className:"good"
-    };
-  }
-
-  if(item.value === true){
-    return {
-      text:t("detected"),
-      className:item.type === "danger" ? "bad" : "warning"
-    };
-  }
-
-  return {
-    text:t("notDetected"),
-    className:"good"
-  };
-}
-
-function renderChecks(indicators){
-  const container = document.getElementById("checks");
-  container.innerHTML = "";
-
-  indicators.forEach(item=>{
-    const value = displayValue(item);
-
-    const row = document.createElement("div");
-    row.className = "check-row";
-
-    const name = document.createElement("span");
-    name.className = "check-name";
-    name.textContent = t(item.key);
-
-    const result = document.createElement("span");
-    result.className = "check-value " + value.className;
-    result.textContent = value.text;
-
-    row.appendChild(name);
-    row.appendChild(result);
-    container.appendChild(row);
-  });
-}
-
-function renderAnalysis(analysis){
-  const scoreElement = document.getElementById("score");
-  const statusElement = document.getElementById("status");
-  const noteElement = document.getElementById("resultNote");
-  const needle = document.getElementById("needle");
-
-  resultBox.classList.add("visible");
-
-  window.lastAnalysis = analysis;
-
-  if(analysis.level === "limited"){
-    scoreElement.textContent = "—";
-    needle.style.transform = "rotate(-90deg)";
-  }else{
-    scoreElement.textContent = analysis.score;
-
-    const angle = -90 + (analysis.score / 100) * 180;
-    needle.style.transform = "rotate(" + angle + "deg)";
-  }
-
-  statusElement.className = "status " + analysis.level;
-  statusElement.textContent = t(analysis.level);
-
-  const notes = {
-    low:"lowNote",
-    medium:"mediumNote",
-    high:"highNote",
-    limited:"limitedNote"
-  };
-
-  noteElement.textContent = t(notes[analysis.level]);
-
-  document.getElementById("coverage").textContent =
-    analysis.coverage + "%";
-
-  document.getElementById("networkName").textContent =
-    networkNames[networkSelect.value] || "Unknown";
-
-  renderChecks(analysis.indicators);
 }
 
 function showError(message){
-  errorBox.textContent = message;
+  errorBox.textContent=message;
   errorBox.classList.add("visible");
 }
 
 function hideError(){
-  errorBox.textContent = "";
+  errorBox.textContent="";
   errorBox.classList.remove("visible");
 }
 
-async function scanToken(){
-  if(scanButton.disabled) return;
+function renderChecks(analysis){
+  checksElement.innerHTML="";
 
+  analysis.indicators.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="check-row";
+
+    const name=document.createElement("span");
+    name.className="check-name";
+    name.textContent=t(item.key);
+
+    const value=document.createElement("span");
+    value.className="check-value";
+
+    if(item.value===null){
+      value.classList.add("unknown");
+      value.textContent=t("unknown");
+    }else if(item.key==="proxy"){
+      value.classList.add("info");
+      value.textContent=formatFlag(item.value);
+    }else if(item.weight>0){
+      value.classList.add("bad");
+      value.textContent=t("bad");
+    }else{
+      value.classList.add("good");
+      value.textContent=t("good");
+    }
+
+    row.appendChild(name);
+    row.appendChild(value);
+
+    if(item.key==="taxes"&&item.detail){
+      const detail=document.createElement("div");
+      detail.className="hint";
+      detail.style.width="100%";
+      detail.textContent=item.detail;
+      row.style.flexWrap="wrap";
+      row.appendChild(detail);
+    }
+
+    checksElement.appendChild(row);
+  });
+}
+
+function renderAnalysis(analysis){
+  const limited=analysis.coverage<60;
+
+  resultBox.classList.add("visible");
+
+  coverageElement.textContent=
+    analysis.coverage+"% ("+
+    analysis.known+"/"+analysis.total+")";
+
+  if(limited){
+    scoreElement.textContent="—";
+    statusElement.textContent=t("limited");
+    statusElement.className="status limited";
+    resultNote.textContent=t("resultLimited");
+
+    needle.style.transform="rotate(-90deg)";
+  }else{
+    scoreElement.textContent=analysis.score;
+
+    if(analysis.score<=20){
+      statusElement.textContent=t("low");
+      statusElement.className="status low";
+      resultNote.textContent=t("resultLow");
+    }else if(analysis.score<=50){
+      statusElement.textContent=t("medium");
+      statusElement.className="status medium";
+      resultNote.textContent=t("resultMedium");
+    }else{
+      statusElement.textContent=t("high");
+      statusElement.className="status high";
+      resultNote.textContent=t("resultHigh");
+    }
+
+    const angle=-90+(analysis.score/100)*180;
+    needle.style.transform="rotate("+angle+"deg)";
+  }
+
+  renderChecks(analysis);
+}
+
+async function scanToken(){
   hideError();
 
-  const address = contractInput.value.trim();
-  const chain = networkSelect.value;
+  const address=contractInput.value.trim();
+  const chain=networkSelect.value;
 
   if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-    showError(t("errorAddress"));
+    showError(t("invalidAddress"));
     return;
   }
 
-  scanButton.disabled = true;
-  scanButton.textContent = t("scanning");
+  scanButton.disabled=true;
+  scanButton.textContent=t("scanning");
 
   resultBox.classList.remove("visible");
+  lastAnalysis=null;
+
+  let timeoutId=null;
 
   try{
-    const endpoint =
-      "https://api.gopluslabs.io/api/v1/token_security/" +
-      encodeURIComponent(chain) +
-      "?contract_addresses=" +
+    const controller=new AbortController();
+
+    timeoutId=window.setTimeout(()=>{
+      controller.abort();
+    },15000);
+
+    const endpoint=
+      "https://api.gopluslabs.io/api/v1/token_security/"+
+      encodeURIComponent(chain)+
+      "?contract_addresses="+
       encodeURIComponent(address.toLowerCase());
 
-    const response = await fetch(endpoint,{
+    const response=await fetch(endpoint,{
       method:"GET",
-      headers:{
-        "Accept":"application/json"
-      }
+      headers:{"Accept":"application/json"},
+      signal:controller.signal
     });
 
     if(!response.ok){
-      throw new Error("API_ERROR");
+      throw new Error("HTTP "+response.status);
     }
 
-    const json = await response.json();
+    const payload=await response.json();
 
-    if(!json || String(json.code) !== "1" || !json.result){
-      throw new Error("API_ERROR");
+    if(String(payload.code)!=="1"){
+      throw new Error(payload.message||"API error");
     }
 
-    const resultKey = Object.keys(json.result).find(key=>
-      key.toLowerCase() === address.toLowerCase()
-    );
+    const results=payload.result;
 
-    const data = resultKey ? json.result[resultKey] : null;
-
-    if(!data || Object.keys(data).length === 0){
-      throw new Error("NO_DATA");
+    if(!results||typeof results!=="object"){
+      throw new Error("No result");
     }
 
-    const analysis = calculateAnalysis(data);
+    const tokenData=
+      results[address.toLowerCase()]||
+      results[address]||
+      Object.values(results)[0];
+
+    if(!tokenData||typeof tokenData!=="object"){
+      throw new Error("No token data");
+    }
+
+    const analysis=analyzeToken(tokenData);
+
+    lastAnalysis=analysis;
+
+    networkNameElement.textContent=
+      networkNames[chain]||chain;
+
     renderAnalysis(analysis);
 
   }catch(error){
     console.error("CRYPTALIS scan error:",error);
 
-    if(error.message === "NO_DATA"){
-      showError(t("noData"));
+    if(error.name==="AbortError"){
+      showError(t("requestError"));
     }else{
-      showError(t("errorNetwork"));
+      showError(t("requestError"));
     }
 
   }finally{
-    scanButton.disabled = false;
-    scanButton.textContent = t("scanButton");
+    if(timeoutId!==null){
+      window.clearTimeout(timeoutId);
+    }
+
+    scanButton.disabled=false;
+    scanButton.textContent=t("scanButton");
   }
 }
+
+languageSelect.addEventListener("change",()=>{
+  saveLanguage(languageSelect.value);
+});
+
+confirmLanguage.addEventListener("click",()=>{
+  saveLanguage(firstLanguage.value);
+  languageOverlay.classList.remove("visible");
+});
 
 scanButton.addEventListener("click",scanToken);
 
 contractInput.addEventListener("keydown",event=>{
-  if(event.key === "Enter"){
+  if(event.key==="Enter"){
     scanToken();
   }
 });
+
+currentLanguage=detectLanguage();
+
+applyLanguage();
+
+let savedLanguage=null;
+
+try{
+  savedLanguage=localStorage.getItem("cryptalis_language");
+}catch(e){}
+
+if(!supportedLanguages.includes(savedLanguage)){
+  firstLanguage.value=currentLanguage;
+  languageOverlay.classList.add("visible");
+}
 </script>
 </body>
 </html>
