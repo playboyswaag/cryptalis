@@ -1004,7 +1004,17 @@ selfdestructDetail:"The contract may be able to destroy itself. This is a seriou
 externalCallDetail:"Contract execution can depend on external contracts. This is a review signal, not proof of malicious behavior.",
 noDexDetail:"GoPlus did not identify a qualifying mainstream-token DEX pair. This does not prove the token is a scam.",
 concentrationDetail:"Based on GoPlus top-holder data. Recognizable DEX-pool, burn, lock and vesting tags are excluded where identifiable; other labels may affect the figure.",
-liquidityDetail:"Sum of USD liquidity values reported for recognized DEX pools. Provider coverage may be incomplete."
+liquidityDetail:"Sum of USD liquidity values reported for recognized DEX pools. Provider coverage may be incomplete.",
+antiWhale:"Anti-whale limits",
+antiWhaleModifiable:"Anti-whale limits modifiable",
+tradingCooldown:"Trading cooldown",
+personalSlippage:"Address-specific tax control",
+fakeToken:"Counterfeit of a mainstream token",
+antiWhaleDetail:"The contract can limit the maximum transaction or wallet balance. This may be a legitimate token rule.",
+antiWhaleModifiableDetail:"The maximum transaction or wallet balance may be changeable. Very restrictive settings can block trading.",
+cooldownDetail:"The contract can enforce a minimum delay between transactions. This may affect trading flexibility.",
+personalSlippageDetail:"The owner may set different tax rates for selected addresses, potentially restricting specific holders.",
+fakeTokenDetail:"GoPlus identifies this token as a counterfeit of a mainstream asset. Compare the authentic contract address before interacting."
 },
 ru:{
 selfdestruct:"Возможность самоуничтожения",externalCall:"Вызовы внешних контрактов",transferTax:"Налог на перевод",isInDex:"Обнаружена DEX-пара",holderConcentration:"Концентрация держателей / владельца",dexLiquidity:"Указанная ликвидность DEX",
@@ -1012,7 +1022,17 @@ selfdestructDetail:"Контракт может иметь возможност�
 externalCallDetail:"Выполнение контракта может зависеть от внешних контрактов. Это повод для проверки, но не доказательство вредоносности.",
 noDexDetail:"GoPlus не обнаружил подходящую торговую пару с основным токеном. Это само по себе не доказывает мошенничество.",
 concentrationDetail:"Расчёт по данным крупнейших держателей GoPlus. Распознаваемые DEX-пулы, сжигаемые, заблокированные и вестинговые кошельки исключаются, если их можно определить; другие метки могут влиять на показатель.",
-liquidityDetail:"Сумма ликвидности в USD по DEX-пулам, которые вернул GoPlus. Данные провайдера могут быть неполными."
+liquidityDetail:"Сумма ликвидности в USD по DEX-пулам, которые вернул GoPlus. Данные провайдера могут быть неполными.",
+antiWhale:"Ограничения Anti-Whale",
+antiWhaleModifiable:"Изменяемые Anti-Whale ограничения",
+tradingCooldown:"Задержка между сделками",
+personalSlippage:"Индивидуальный налог для адресов",
+fakeToken:"Подделка известного токена",
+antiWhaleDetail:"Контракт может ограничивать максимальный размер сделки или баланс одного кошелька. Такое правило может быть легитимным.",
+antiWhaleModifiableDetail:"Максимальный размер сделки или баланс кошелька могут изменяться. Слишком жёсткие настройки способны блокировать торговлю.",
+cooldownDetail:"Контракт может устанавливать минимальную паузу между транзакциями. Это ограничивает свободу торговли.",
+personalSlippageDetail:"Владелец может устанавливать разные налоги для отдельных адресов, потенциально ограничивая конкретных держателей.",
+fakeTokenDetail:"GoPlus распознал токен как подделку известного актива. Перед взаимодействием сравните адрес с настоящим контрактом."
 },
 es:{
 selfdestruct:"Capacidad de autodestrucción",externalCall:"Llamadas a contratos externos",transferTax:"Impuesto de transferencia",isInDex:"Par DEX reconocido",holderConcentration:"Concentración de titulares / propietario",dexLiquidity:"Liquidez DEX indicada",
@@ -1020,7 +1040,17 @@ selfdestructDetail:"El contrato podría autodestruirse. Esto supone un riesgo gr
 externalCallDetail:"La ejecución puede depender de contratos externos. Es una señal para revisar, no una prueba de actividad maliciosa.",
 noDexDetail:"GoPlus no identificó un par DEX válido con un token principal. Esto no demuestra por sí solo que sea una estafa.",
 concentrationDetail:"Calculado con los principales titulares de GoPlus. Se excluyen etiquetas reconocibles de pools DEX, tokens quemados, bloqueados y vesting cuando es posible; otras etiquetas pueden influir.",
-liquidityDetail:"Suma de la liquidez en USD comunicada para los pools DEX reconocidos. La cobertura puede ser incompleta."
+liquidityDetail:"Suma de la liquidez en USD comunicada para los pools DEX reconocidos. La cobertura puede ser incompleta.",
+antiWhale:"Límites anti-ballenas",
+antiWhaleModifiable:"Límites anti-ballenas modificables",
+tradingCooldown:"Espera entre operaciones",
+personalSlippage:"Impuesto específico por dirección",
+fakeToken:"Falsificación de un token conocido",
+antiWhaleDetail:"El contrato puede limitar el tamaño máximo de una operación o el saldo de una cartera. Puede ser una regla legítima.",
+antiWhaleModifiableDetail:"El límite de operación o saldo puede modificarse. Los ajustes demasiado restrictivos pueden bloquear el comercio.",
+cooldownDetail:"El contrato puede imponer una espera mínima entre transacciones.",
+personalSlippageDetail:"El propietario puede establecer impuestos diferentes para direcciones concretas, limitando potencialmente a ciertos titulares.",
+fakeTokenDetail:"GoPlus identifica este token como una falsificación de un activo conocido. Comprueba la dirección del contrato auténtico antes de interactuar."
 },
 de:{
 selfdestruct:"Selbstzerstörungsfunktion",externalCall:"Aufrufe externer Verträge",transferTax:"Transfersteuer",isInDex:"Erkanntes DEX-Paar",holderConcentration:"Konzentration von Haltern / Eigentümer",dexLiquidity:"Gemeldete DEX-Liquidität",
@@ -1028,7 +1058,17 @@ selfdestructDetail:"Der Vertrag kann sich möglicherweise selbst zerstören. Die
 externalCallDetail:"Die Ausführung kann von externen Verträgen abhängen. Dies ist ein Prüfsignal, kein Beweis für bösartiges Verhalten.",
 noDexDetail:"GoPlus hat kein passendes DEX-Paar mit einem etablierten Token erkannt. Das beweist allein keinen Betrug.",
 concentrationDetail:"Berechnet anhand der größten von GoPlus gemeldeten Halter. Erkennbare DEX-Pools sowie Burn-, Lock- und Vesting-Adressen werden nach Möglichkeit ausgeschlossen; andere Markierungen können den Wert beeinflussen.",
-liquidityDetail:"Summe der gemeldeten USD-Liquidität erkannter DEX-Pools. Die Datenabdeckung kann unvollständig sein."
+liquidityDetail:"Summe der gemeldeten USD-Liquidität erkannter DEX-Pools. Die Datenabdeckung kann unvollständig sein.",
+antiWhale:"Anti-Whale-Limits",
+antiWhaleModifiable:"Änderbare Anti-Whale-Limits",
+tradingCooldown:"Handelspause",
+personalSlippage:"Adressspezifische Steuer",
+fakeToken:"Fälschung eines bekannten Tokens",
+antiWhaleDetail:"Der Vertrag kann die maximale Transaktionsgröße oder das Wallet-Guthaben begrenzen. Dies kann eine legitime Token-Regel sein.",
+antiWhaleModifiableDetail:"Das Transaktions- oder Guthabenlimit kann geändert werden. Sehr restriktive Einstellungen können den Handel blockieren.",
+cooldownDetail:"Der Vertrag kann eine Mindestwartezeit zwischen Transaktionen erzwingen.",
+personalSlippageDetail:"Der Eigentümer kann für bestimmte Adressen unterschiedliche Steuersätze festlegen und dadurch einzelne Halter einschränken.",
+fakeTokenDetail:"GoPlus erkennt diesen Token als Fälschung eines bekannten Assets. Vergleiche vor einer Interaktion die echte Vertragsadresse."
 },
 fr:{
 selfdestruct:"Capacité d’autodestruction",externalCall:"Appels à des contrats externes",transferTax:"Taxe de transfert",isInDex:"Paire DEX reconnue",holderConcentration:"Concentration des détenteurs / propriétaire",dexLiquidity:"Liquidité DEX déclarée",
@@ -1036,7 +1076,17 @@ selfdestructDetail:"Le contrat pourrait s’autodétruire. Cela présente un ris
 externalCallDetail:"L’exécution peut dépendre de contrats externes. C’est un signal à examiner, pas une preuve de comportement malveillant.",
 noDexDetail:"GoPlus n’a pas identifié de paire DEX admissible avec un jeton majeur. Cela ne prouve pas à lui seul une fraude.",
 concentrationDetail:"Calcul basé sur les principaux détenteurs renvoyés par GoPlus. Les pools DEX, jetons brûlés, verrouillés et vesting identifiables sont exclus lorsque possible ; d’autres étiquettes peuvent influencer le résultat.",
-liquidityDetail:"Somme des liquidités en USD déclarées pour les pools DEX reconnus. La couverture du fournisseur peut être incomplète."
+liquidityDetail:"Somme des liquidités en USD déclarées pour les pools DEX reconnus. La couverture du fournisseur peut être incomplète.",
+antiWhale:"Limites anti-baleines",
+antiWhaleModifiable:"Limites anti-baleines modifiables",
+tradingCooldown:"Délai entre transactions",
+personalSlippage:"Taxe spécifique à une adresse",
+fakeToken:"Contrefaçon d’un jeton connu",
+antiWhaleDetail:"Le contrat peut limiter le montant maximal d’une transaction ou le solde d’un portefeuille. Cette règle peut être légitime.",
+antiWhaleModifiableDetail:"La limite de transaction ou de solde peut être modifiée. Des réglages trop stricts peuvent bloquer les échanges.",
+cooldownDetail:"Le contrat peut imposer un délai minimal entre les transactions.",
+personalSlippageDetail:"Le propriétaire peut définir des taxes différentes pour certaines adresses et potentiellement restreindre certains détenteurs.",
+fakeTokenDetail:"GoPlus identifie ce jeton comme une contrefaçon d’un actif connu. Vérifiez l’adresse du contrat authentique avant toute interaction."
 },
 pt:{
 selfdestruct:"Capacidade de autodestruição",externalCall:"Chamadas a contratos externos",transferTax:"Taxa de transferência",isInDex:"Par DEX reconhecido",holderConcentration:"Concentração de detentores / proprietário",dexLiquidity:"Liquidez DEX informada",
@@ -1044,7 +1094,17 @@ selfdestructDetail:"O contrato pode conseguir se autodestruir. Isso representa u
 externalCallDetail:"A execução pode depender de contratos externos. É um sinal para análise, não uma prova de comportamento malicioso.",
 noDexDetail:"O GoPlus não identificou um par DEX qualificado com um token principal. Isso, por si só, não prova fraude.",
 concentrationDetail:"Calculado com os maiores detentores retornados pelo GoPlus. Pools DEX, tokens queimados, bloqueados e vesting identificáveis são excluídos quando possível; outras etiquetas podem influenciar o valor.",
-liquidityDetail:"Soma da liquidez em USD informada para pools DEX reconhecidos. A cobertura pode estar incompleta."
+liquidityDetail:"Soma da liquidez em USD informada para pools DEX reconhecidos. A cobertura pode estar incompleta.",
+antiWhale:"Limites anti-baleias",
+antiWhaleModifiable:"Limites anti-baleias modificáveis",
+tradingCooldown:"Intervalo entre operações",
+personalSlippage:"Taxa específica por endereço",
+fakeToken:"Falsificação de token conhecido",
+antiWhaleDetail:"O contrato pode limitar o tamanho máximo de uma operação ou o saldo de uma carteira. Isso pode ser uma regra legítima.",
+antiWhaleModifiableDetail:"O limite de operação ou saldo pode ser alterado. Configurações muito restritivas podem bloquear negociações.",
+cooldownDetail:"O contrato pode impor um intervalo mínimo entre transações.",
+personalSlippageDetail:"O proprietário pode definir taxas diferentes para endereços específicos, restringindo potencialmente certos detentores.",
+fakeTokenDetail:"O GoPlus identifica este token como falsificação de um ativo conhecido. Compare o endereço do contrato autêntico antes de interagir."
 },
 tr:{
 selfdestruct:"Kendini imha etme yeteneği",externalCall:"Harici sözleşme çağrıları",transferTax:"Transfer vergisi",isInDex:"Tanınan DEX işlem çifti",holderConcentration:"Sahip / büyük yatırımcı yoğunluğu",dexLiquidity:"Bildirilen DEX likiditesi",
@@ -1052,7 +1112,17 @@ selfdestructDetail:"Sözleşme kendini imha edebilir. Bu, kullanılabilirlik ve 
 externalCallDetail:"Sözleşmenin çalışması harici sözleşmelere bağlı olabilir. Bu bir inceleme sinyalidir, kötü niyet kanıtı değildir.",
 noDexDetail:"GoPlus, yaygın bir token ile uygun bir DEX çifti bulamadı. Bu tek başına dolandırıcılık kanıtı değildir.",
 concentrationDetail:"GoPlus tarafından döndürülen en büyük sahiplerin verilerine dayanır. Tanınabilen DEX havuzları, yakılmış, kilitli ve vesting adresleri mümkün olduğunda hariç tutulur; diğer etiketler sonucu etkileyebilir.",
-liquidityDetail:"Tanınan DEX havuzları için bildirilen USD likiditesinin toplamı. Sağlayıcı verileri eksik olabilir."
+liquidityDetail:"Tanınan DEX havuzları için bildirilen USD likiditesinin toplamı. Sağlayıcı verileri eksik olabilir.",
+antiWhale:"Anti-whale sınırları",
+antiWhaleModifiable:"Değiştirilebilir anti-whale sınırları",
+tradingCooldown:"İşlem bekleme süresi",
+personalSlippage:"Adrese özel vergi kontrolü",
+fakeToken:"Bilinen bir tokenin sahtesi",
+antiWhaleDetail:"Sözleşme işlem miktarını veya tek bir cüzdanın bakiyesini sınırlayabilir. Bu meşru bir token kuralı olabilir.",
+antiWhaleModifiableDetail:"İşlem veya bakiye sınırı değiştirilebilir. Çok kısıtlayıcı ayarlar işlemleri engelleyebilir.",
+cooldownDetail:"Sözleşme işlemler arasında asgari bekleme süresi uygulayabilir.",
+personalSlippageDetail:"Sahip belirli adresler için farklı vergi oranları belirleyerek bazı sahiplerin işlemlerini kısıtlayabilir.",
+fakeTokenDetail:"GoPlus bu tokeni bilinen bir varlığın sahtesi olarak tanımlıyor. Etkileşimden önce gerçek sözleşme adresini karşılaştırın."
 },
 zh:{
 selfdestruct:"自毁能力",externalCall:"外部合约调用",transferTax:"转账税",isInDex:"已识别的 DEX 交易对",holderConcentration:"持有人 / 所有者集中度",dexLiquidity:"报告的 DEX 流动性",
@@ -1060,7 +1130,17 @@ selfdestructDetail:"合约可能具有自毁能力，这会严重影响合约可
 externalCallDetail:"合约执行可能依赖外部合约。这是需要审查的信号，并不代表恶意行为已得到证实。",
 noDexDetail:"GoPlus 未识别到符合条件的主流代币 DEX 交易对。这本身不能证明代币是骗局。",
 concentrationDetail:"根据 GoPlus 返回的大户数据计算。可识别的 DEX 池、销毁、锁定和归属钱包会尽可能排除；其他标签可能影响数值。",
-liquidityDetail:"已识别 DEX 池所报告的美元流动性总和。数据覆盖可能不完整。"
+liquidityDetail:"已识别 DEX 池所报告的美元流动性总和。数据覆盖可能不完整。",
+antiWhale:"反巨鲸限制",
+antiWhaleModifiable:"可修改的反巨鲸限制",
+tradingCooldown:"交易冷却时间",
+personalSlippage:"地址级税率控制",
+fakeToken:"知名代币仿冒品",
+antiWhaleDetail:"合约可以限制单笔交易上限或单个钱包持仓。此类规则也可能是正常设计。",
+antiWhaleModifiableDetail:"交易或持仓上限可能被修改。过于严格的设置可能阻止交易。",
+cooldownDetail:"合约可以强制要求两笔交易之间存在最短等待时间。",
+personalSlippageDetail:"所有者可以为特定地址设置不同税率，可能限制某些持有者交易。",
+fakeTokenDetail:"GoPlus 将此代币识别为知名资产的仿冒品。交互前请核对真实合约地址。"
 },
 ar:{
 selfdestruct:"إمكانية التدمير الذاتي",externalCall:"استدعاءات العقود الخارجية",transferTax:"ضريبة التحويل",isInDex:"زوج DEX معروف",holderConcentration:"تركيز الحائزين / المالك",dexLiquidity:"سيولة DEX المُبلغ عنها",
@@ -1068,7 +1148,17 @@ selfdestructDetail:"قد يتمكن العقد من تدمير نفسه. يشك�
 externalCallDetail:"قد يعتمد تنفيذ العقد على عقود خارجية. هذه إشارة تستحق المراجعة وليست دليلاً على سلوك ضار.",
 noDexDetail:"لم يتعرف GoPlus على زوج DEX مؤهل مع رمز رئيسي. هذا لا يثبت وحده وجود احتيال.",
 concentrationDetail:"محسوب من بيانات كبار الحائزين التي أعادها GoPlus. تُستبعد مجمعات DEX وعناوين الحرق والقفل والاستحقاق المعروفة متى أمكن؛ وقد تؤثر التسميات الأخرى في النسبة.",
-liquidityDetail:"مجموع السيولة بالدولار التي أبلغت عنها مجمعات DEX المعروفة. قد تكون تغطية البيانات غير مكتملة."
+liquidityDetail:"مجموع السيولة بالدولار التي أبلغت عنها مجمعات DEX المعروفة. قد تكون تغطية البيانات غير مكتملة.",
+antiWhale:"قيود مكافحة الحيتان",
+antiWhaleModifiable:"قيود مكافحة الحيتان القابلة للتعديل",
+tradingCooldown:"فترة انتظار التداول",
+personalSlippage:"ضريبة مخصصة لكل عنوان",
+fakeToken:"رمز مقلد لأصل معروف",
+antiWhaleDetail:"يمكن للعقد تحديد الحد الأقصى للصفقة أو رصيد المحفظة. وقد تكون هذه قاعدة مشروعة للرمز.",
+antiWhaleModifiableDetail:"يمكن تعديل حد الصفقة أو الرصيد. وقد تؤدي الإعدادات شديدة التقييد إلى منع التداول.",
+cooldownDetail:"يمكن للعقد فرض حد أدنى للانتظار بين المعاملات.",
+personalSlippageDetail:"يمكن للمالك تحديد ضرائب مختلفة لعناوين معينة، مما قد يقيّد بعض الحائزين.",
+fakeTokenDetail:"يتعرف GoPlus على هذا الرمز باعتباره نسخة مقلدة من أصل معروف. تحقق من عنوان العقد الأصلي قبل التفاعل."
 },
 hi:{
 selfdestruct:"स्वयं नष्ट करने की क्षमता",externalCall:"बाहरी कॉन्ट्रैक्ट कॉल",transferTax:"ट्रांसफर टैक्स",isInDex:"पहचाना गया DEX जोड़ा",holderConcentration:"धारक / मालिक का संकेंद्रण",dexLiquidity:"रिपोर्ट की गई DEX लिक्विडिटी",
@@ -1076,7 +1166,17 @@ selfdestructDetail:"कॉन्ट्रैक्ट स्वयं को न
 externalCallDetail:"कॉन्ट्रैक्ट का निष्पादन बाहरी कॉन्ट्रैक्ट पर निर्भर हो सकता है। यह जांच का संकेत है, दुर्भावना का प्रमाण नहीं।",
 noDexDetail:"GoPlus को किसी प्रमुख टोकन के साथ योग्य DEX जोड़ा नहीं मिला। यह अपने आप में धोखाधड़ी का प्रमाण नहीं है।",
 concentrationDetail:"GoPlus के बड़े धारकों के डेटा पर आधारित। पहचाने जा सकने वाले DEX पूल, बर्न, लॉक और वेस्टिंग पते संभव होने पर हटाए जाते हैं; अन्य टैग आंकड़े को प्रभावित कर सकते हैं।",
-liquidityDetail:"पहचाने गए DEX पूल की रिपोर्ट की गई USD लिक्विडिटी का योग। डेटा कवरेज अधूरा हो सकता है।"
+liquidityDetail:"पहचाने गए DEX पूल की रिपोर्ट की गई USD लिक्विडिटी का योग। डेटा कवरेज अधूरा हो सकता है।",
+antiWhale:"एंटी-व्हेल सीमाएँ",
+antiWhaleModifiable:"बदली जा सकने वाली एंटी-व्हेल सीमाएँ",
+tradingCooldown:"ट्रेडिंग कूलडाउन",
+personalSlippage:"पते के अनुसार टैक्स नियंत्रण",
+fakeToken:"प्रसिद्ध टोकन की नकली प्रति",
+antiWhaleDetail:"कॉन्ट्रैक्ट अधिकतम लेनदेन या वॉलेट बैलेंस सीमित कर सकता है। यह वैध टोकन नियम भी हो सकता है।",
+antiWhaleModifiableDetail:"लेनदेन या बैलेंस सीमा बदली जा सकती है। बहुत सख्त सेटिंग ट्रेडिंग रोक सकती है।",
+cooldownDetail:"कॉन्ट्रैक्ट लेनदेन के बीच न्यूनतम प्रतीक्षा समय लागू कर सकता है।",
+personalSlippageDetail:"मालिक चुनिंदा पतों के लिए अलग टैक्स दरें तय कर सकता है, जिससे कुछ धारकों की ट्रेडिंग सीमित हो सकती है।",
+fakeTokenDetail:"GoPlus इस टोकन को किसी प्रसिद्ध एसेट की नकली प्रति के रूप में पहचानता है। लेनदेन से पहले असली कॉन्ट्रैक्ट पता जांचें।"
 }
 };
 
@@ -1244,6 +1344,11 @@ function analyzeToken(data){
   const selfdestruct=parseFlag(data.selfdestruct);
   const externalCall=parseFlag(data.external_call);
   const isInDex=parseFlag(data.is_in_dex);
+  const antiWhale=parseFlag(data.is_anti_whale);
+  const antiWhaleModifiable=parseFlag(data.anti_whale_modifiable);
+  const tradingCooldown=parseFlag(data.trading_cooldown);
+  const personalSlippage=parseFlag(data.personal_slippage_modifiable);
+  const fakeToken=parseFlag(data.fake_token?.value??data.fake_token);
 
   const buyTax=parseTax(data.buy_tax);
   const sellTax=parseTax(data.sell_tax);
@@ -1312,6 +1417,11 @@ function analyzeToken(data){
   indicators.push(makeIndicator("isInDex",isInDex,0,isInDex===false?t("noDexDetail"):""));
   indicators.push(makeIndicator("holderConcentration",holderConcentration,concentrationRisk(holderConcentration),holderConcentration!==null?t("concentrationDetail"):""));
   indicators.push(makeIndicator("dexLiquidity",dexLiquidity,liquidityRisk(dexLiquidity),dexLiquidity!==null?t("liquidityDetail"):(isInDex===false?t("noDexDetail"):"")));
+  indicators.push(makeIndicator("antiWhale",antiWhale,0,antiWhale===true?t("antiWhaleDetail"):""));
+  indicators.push(makeIndicator("antiWhaleModifiable",antiWhaleModifiable,antiWhaleModifiable===true?10:0,antiWhaleModifiable===true?t("antiWhaleModifiableDetail"):""));
+  indicators.push(makeIndicator("tradingCooldown",tradingCooldown,tradingCooldown===true?5:0,tradingCooldown===true?t("cooldownDetail"):""));
+  indicators.push(makeIndicator("personalSlippage",personalSlippage,personalSlippage===true?20:0,personalSlippage===true?t("personalSlippageDetail"):""));
+  indicators.push(makeIndicator("fakeToken",fakeToken,fakeToken===true?50:0,fakeToken===true?t("fakeTokenDetail"):""));
 
   const notApplicable=new Set(
     isInDex===false
