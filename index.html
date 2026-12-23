@@ -1440,6 +1440,7 @@ let currentLanguage="en";
 let lastAnalysis=null;
 let animationFrame=null;
 let monitoring=false;
+let scanInProgress=false;
 let monitorTimer=null;
 let monitoredToken=null;
 const MONITOR_INTERVAL=15*60*1000;
@@ -1538,6 +1539,7 @@ function applyLanguage(){
   if(lastAnalysis){
     renderAnalysis(lastAnalysis,true);
   }
+  if(typeof monitorButton!=="undefined")updateMonitorUi();
 }
 
 function parseFlag(value){
@@ -2164,6 +2166,8 @@ async function scanToken(options={}){
     if(!silent)showError(t("invalidAddress"));
     return false;
   }
+  if(scanInProgress)return false;
+  scanInProgress=true;
 
   scanButton.disabled=true;
   scanButton.textContent=t("scanning");
@@ -2215,6 +2219,7 @@ async function scanToken(options={}){
       showError(t("requestError"));
     }
   }finally{
+    scanInProgress=false;
     scanButton.disabled=false;
     scanButton.textContent=t("scanButton");
   }
