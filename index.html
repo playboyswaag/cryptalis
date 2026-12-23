@@ -223,6 +223,8 @@ input:focus,select:focus{border-color:var(--blue)}
 .check-value{font-weight:700;text-align:right}
 .good{color:var(--green)}
 .bad{color:var(--red)}
+.warning{color:var(--yellow)}
+.info{color:var(--blue)}
 .unknown{color:var(--yellow)}
 .notice{
   padding:12px;
@@ -383,7 +385,7 @@ const translations = {
     unknown:"UNKNOWN",
     honeypot:"Honeypot detected",
     buyBlocked:"Buying may be restricted",
-    sellBlocked:"Selling may be restricted",
+    sellBlocked:"Selling all tokens may be restricted",
     openSource:"Contract source verified",
     proxy:"Proxy contract",
     mint:"Owner can mint tokens",
@@ -423,7 +425,7 @@ const translations = {
     unknown:"НЕИЗВЕСТНО",
     honeypot:"Обнаружен honeypot",
     buyBlocked:"Покупка может быть ограничена",
-    sellBlocked:"Продажа может быть ограничена",
+    sellBlocked:"Продажа всех токенов может быть ограничена",
     openSource:"Исходный код подтверждён",
     proxy:"Прокси-контракт",
     mint:"Владелец может выпускать токены",
@@ -461,7 +463,7 @@ const translations = {
     yes:"SÍ",no:"NO",unknown:"DESCONOCIDO",
     honeypot:"Honeypot detectado",
     buyBlocked:"La compra puede estar restringida",
-    sellBlocked:"La venta puede estar restringida",
+    sellBlocked:"La venta total puede estar restringida",
     openSource:"Código fuente verificado",
     proxy:"Contrato proxy",
     mint:"El propietario puede emitir tokens",
@@ -499,7 +501,7 @@ const translations = {
     yes:"JA",no:"NEIN",unknown:"UNBEKANNT",
     honeypot:"Honeypot erkannt",
     buyBlocked:"Kauf möglicherweise eingeschränkt",
-    sellBlocked:"Verkauf möglicherweise eingeschränkt",
+    sellBlocked:"Verkauf aller Token möglicherweise eingeschränkt",
     openSource:"Quellcode verifiziert",
     proxy:"Proxy-Vertrag",
     mint:"Eigentümer kann Token prägen",
@@ -537,7 +539,7 @@ const translations = {
     yes:"OUI",no:"NON",unknown:"INCONNU",
     honeypot:"Honeypot détecté",
     buyBlocked:"Achat potentiellement limité",
-    sellBlocked:"Vente potentiellement limitée",
+    sellBlocked:"Vente totale potentiellement limitée",
     openSource:"Code source vérifié",
     proxy:"Contrat proxy",
     mint:"Le propriétaire peut créer des tokens",
@@ -575,7 +577,7 @@ const translations = {
     yes:"SIM",no:"NÃO",unknown:"DESCONHECIDO",
     honeypot:"Honeypot detectado",
     buyBlocked:"A compra pode estar restrita",
-    sellBlocked:"A venda pode estar restrita",
+    sellBlocked:"A venda total pode estar restrita",
     openSource:"Código-fonte verificado",
     proxy:"Contrato proxy",
     mint:"O proprietário pode emitir tokens",
@@ -613,7 +615,7 @@ const translations = {
     yes:"EVET",no:"HAYIR",unknown:"BİLİNMİYOR",
     honeypot:"Honeypot tespit edildi",
     buyBlocked:"Alım kısıtlanmış olabilir",
-    sellBlocked:"Satış kısıtlanmış olabilir",
+    sellBlocked:"Tüm tokenların satışı kısıtlanmış olabilir",
     openSource:"Kaynak kod doğrulandı",
     proxy:"Proxy sözleşmesi",
     mint:"Sahip token basabilir",
@@ -651,7 +653,7 @@ const translations = {
     yes:"是",no:"否",unknown:"未知",
     honeypot:"检测到 Honeypot",
     buyBlocked:"购买可能受限",
-    sellBlocked:"出售可能受限",
+    sellBlocked:"全部出售可能受限",
     openSource:"源代码已验证",
     proxy:"代理合约",
     mint:"所有者可以铸造代币",
@@ -689,7 +691,7 @@ const translations = {
     yes:"نعم",no:"لا",unknown:"غير معروف",
     honeypot:"تم اكتشاف Honeypot",
     buyBlocked:"قد يكون الشراء مقيداً",
-    sellBlocked:"قد يكون البيع مقيداً",
+    sellBlocked:"قد يكون بيع جميع الرموز مقيداً",
     openSource:"تم التحقق من المصدر",
     proxy:"عقد وكيل",
     mint:"يمكن للمالك إصدار الرموز",
@@ -727,7 +729,7 @@ const translations = {
     yes:"हाँ",no:"नहीं",unknown:"अज्ञात",
     honeypot:"Honeypot मिला",
     buyBlocked:"खरीद सीमित हो सकती है",
-    sellBlocked:"बिक्री सीमित हो सकती है",
+    sellBlocked:"सभी टोकन की बिक्री सीमित हो सकती है",
     openSource:"सोर्स कोड सत्यापित",
     proxy:"प्रॉक्सी कॉन्ट्रैक्ट",
     mint:"मालिक टोकन बना सकता है",
@@ -779,15 +781,54 @@ function applyLanguage(language){
     if(t(key)) element.textContent = t(key);
   });
 
-  if(scanButton.disabled){
-    scanButton.textContent = t("scanning");
-  }else{
-    scanButton.textContent = t("scanButton");
+  scanButton.textContent = scanButton.disabled
+    ? t("scanning")
+    : t("scanButton");
+
+  if(resultBox.classList.contains("visible")){
+    const currentStatus = document.getElementById("status");
+    const level = ["low","medium","high","limited"].find(
+      item=>currentStatus.classList.contains(item)
+    );
+
+    if(level){
+      currentStatus.textContent = t(level);
+
+      const notes = {
+        low:"lowNote",
+        medium:"mediumNote",
+        high:"highNote",
+        limited:"limitedNote"
+      };
+
+      document.getElementById("resultNote").textContent =
+        t(notes[level]);
+    }
+
+    const rows = document.querySelectorAll(".check-row");
+
+    rows.forEach((row,index)=>{
+      const item = window.lastAnalysis?.indicators[index];
+      if(!item) return;
+
+      const value = displayValue(item);
+      row.querySelector(".check-name").textContent = t(item.key);
+
+      const result = row.querySelector(".check-value");
+      result.textContent = value.text;
+      result.className = "check-value " + value.className;
+    });
   }
 }
 
 function detectLanguage(){
-  const saved = localStorage.getItem("cryptalis_language");
+  let saved = null;
+
+  try{
+    saved = localStorage.getItem("cryptalis_language");
+  }catch(error){
+    console.warn("CRYPTALIS language storage unavailable.");
+  }
 
   if(saved && translations[saved]) return saved;
 
@@ -799,24 +840,34 @@ function detectLanguage(){
 
 languageSelect.addEventListener("change",()=>{
   const selected = languageSelect.value;
-  localStorage.setItem("cryptalis_language",selected);
+
+  try{
+    localStorage.setItem("cryptalis_language",selected);
+  }catch(error){
+    console.warn("CRYPTALIS could not save language preference.");
+  }
+
   applyLanguage(selected);
 });
 
 applyLanguage(detectLanguage());
 
 function parseFlag(value){
-  if(value === true || value === 1 || value === "1" ||
-     value === "true") return true;
+  if(value === true || value === 1 || value === "1") return true;
+  if(value === false || value === 0 || value === "0") return false;
 
-  if(value === false || value === 0 || value === "0" ||
-     value === "false") return false;
+  if(typeof value === "string"){
+    const normalized = value.trim().toLowerCase();
+
+    if(normalized === "true") return true;
+    if(normalized === "false") return false;
+  }
 
   return null;
 }
 
 function parseNumber(value){
-  if(value === undefined || value === null || value === "") {
+  if(value === undefined || value === null || value === ""){
     return null;
   }
 
@@ -824,73 +875,90 @@ function parseNumber(value){
   return Number.isFinite(number) ? number : null;
 }
 
+function parseTax(value){
+  const number = parseNumber(value);
+
+  if(number === null || number < 0 || number > 1){
+    return null;
+  }
+
+  return number;
+}
+
 function getRiskIndicators(data){
-  const checks = [
+  return [
     {
       key:"honeypot",
       field:"is_honeypot",
-      type:"danger"
+      type:"danger",
+      weight:60
     },
     {
       key:"buyBlocked",
       field:"cannot_buy",
-      type:"danger"
+      type:"danger",
+      weight:35
     },
     {
       key:"sellBlocked",
-      field:"cannot_sell",
-      type:"danger"
+      field:"cannot_sell_all",
+      type:"danger",
+      weight:35
     },
     {
       key:"openSource",
       field:"is_open_source",
-      type:"inverse"
+      type:"inverse",
+      weight:0
     },
     {
       key:"proxy",
       field:"is_proxy",
-      type:"warning"
+      type:"info",
+      weight:0
     },
     {
       key:"mint",
       field:"is_mintable",
-      type:"warning"
+      type:"warning",
+      weight:10
     },
     {
       key:"blacklist",
       field:"is_blacklisted",
-      type:"warning"
+      type:"warning",
+      weight:20
     },
     {
       key:"hiddenOwner",
       field:"hidden_owner",
-      type:"warning"
+      type:"warning",
+      weight:20
     }
-  ];
-
-  return checks.map(item=>{
-    const value = parseFlag(data[item.field]);
-
-    return {
-      ...item,
-      value
-    };
-  });
+  ].map(item=>({
+    ...item,
+    value:parseFlag(data[item.field])
+  }));
 }
 
 function getTaxRisk(data){
-  const buyTax = parseNumber(data.buy_tax);
-  const sellTax = parseNumber(data.sell_tax);
+  const buyTax = parseTax(data.buy_tax);
+  const sellTax = parseTax(data.sell_tax);
+
+  const knownTaxes = [buyTax,sellTax].filter(
+    value=>value !== null
+  );
 
   let value = null;
 
-  if(buyTax !== null || sellTax !== null){
-    value = Math.max(buyTax ?? 0,sellTax ?? 0) >= 10;
+  if(knownTaxes.length > 0){
+    value = Math.max(...knownTaxes) >= 0.10;
   }
 
   return {
     key:"tax",
     type:"warning",
+    weight:20,
     value
   };
 }
@@ -899,7 +967,10 @@ function calculateAnalysis(data){
   const indicators = getRiskIndicators(data);
   indicators.push(getTaxRisk(data));
 
-  const known = indicators.filter(item=>item.value !== null);
+  const known = indicators.filter(
+    item=>item.value !== null
+  );
+
   const coverage = Math.round(
     known.length / indicators.length * 100
   );
@@ -907,16 +978,8 @@ function calculateAnalysis(data){
   let riskPoints = 0;
 
   indicators.forEach(item=>{
-    if(item.value !== true) return;
-
-    if(item.key === "honeypot" ||
-       item.key === "buyBlocked" ||
-       item.key === "sellBlocked"){
-      riskPoints += 35;
-    }else if(item.key === "tax"){
-      riskPoints += 12;
-    }else{
-      riskPoints += 8;
+    if(item.value === true){
+      riskPoints += item.weight;
     }
   });
 
@@ -925,9 +988,13 @@ function calculateAnalysis(data){
   let level = "limited";
 
   if(coverage >= 60){
-    if(score >= 50) level = "high";
-    else if(score >= 20) level = "medium";
-    else level = "low";
+    if(score >= 50){
+      level = "high";
+    }else if(score >= 20){
+      level = "medium";
+    }else{
+      level = "low";
+    }
   }
 
   return {
@@ -947,8 +1014,8 @@ function displayValue(item){
     };
   }
 
-  if(item.value === true){
-    if(item.type === "inverse"){
+  if(item.type === "inverse"){
+    if(item.value === true){
       return {
         text:t("yes"),
         className:"good"
@@ -956,15 +1023,29 @@ function displayValue(item){
     }
 
     return {
-      text:t("detected"),
-      className:"bad"
+      text:t("no"),
+      className:"warning"
     };
   }
 
-  if(item.type === "inverse"){
+  if(item.type === "info"){
+    if(item.value === true){
+      return {
+        text:t("detected"),
+        className:"info"
+      };
+    }
+
     return {
-      text:t("no"),
-      className:"unknown"
+      text:t("notDetected"),
+      className:"good"
+    };
+  }
+
+  if(item.value === true){
+    return {
+      text:t("detected"),
+      className:item.type === "danger" ? "bad" : "warning"
     };
   }
 
@@ -1006,7 +1087,17 @@ function renderAnalysis(analysis){
 
   resultBox.classList.add("visible");
 
-  scoreElement.textContent = analysis.score;
+  window.lastAnalysis = analysis;
+
+  if(analysis.level === "limited"){
+    scoreElement.textContent = "—";
+    needle.style.transform = "rotate(-90deg)";
+  }else{
+    scoreElement.textContent = analysis.score;
+
+    const angle = -90 + (analysis.score / 100) * 180;
+    needle.style.transform = "rotate(" + angle + "deg)";
+  }
 
   statusElement.className = "status " + analysis.level;
   statusElement.textContent = t(analysis.level);
@@ -1026,9 +1117,6 @@ function renderAnalysis(analysis){
   document.getElementById("networkName").textContent =
     networkNames[networkSelect.value] || "Unknown";
 
-  const angle = -90 + (analysis.score / 100) * 180;
-  needle.style.transform = "rotate(" + angle + "deg)";
-
   renderChecks(analysis.indicators);
 }
 
@@ -1043,6 +1131,8 @@ function hideError(){
 }
 
 async function scanToken(){
+  if(scanButton.disabled) return;
+
   hideError();
 
   const address = contractInput.value.trim();
@@ -1063,7 +1153,7 @@ async function scanToken(){
       "https://api.gopluslabs.io/api/v1/token_security/" +
       encodeURIComponent(chain) +
       "?contract_addresses=" +
-      encodeURIComponent(address);
+      encodeURIComponent(address.toLowerCase());
 
     const response = await fetch(endpoint,{
       method:"GET",
@@ -1078,8 +1168,8 @@ async function scanToken(){
 
     const json = await response.json();
 
-    if(!json || !json.result){
-      throw new Error("NO_DATA");
+    if(!json || String(json.code) !== "1" || !json.result){
+      throw new Error("API_ERROR");
     }
 
     const resultKey = Object.keys(json.result).find(key=>
@@ -1093,7 +1183,6 @@ async function scanToken(){
     }
 
     const analysis = calculateAnalysis(data);
-
     renderAnalysis(analysis);
 
   }catch(error){
