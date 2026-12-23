@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
 <meta name="description" content="CRYPTALIS — Intelligent Protection for Crypto.">
+<meta name="cryptalis-notification-api" content="">
 <title>CRYPTALIS — Scan & Protect</title>
 <style>
 :root{
@@ -443,6 +444,26 @@ const tg=window.Telegram?.WebApp;
 if(tg){
   tg.ready();
   tg.expand();
+}
+
+const notificationApiUrl=document.querySelector('meta[name="cryptalis-notification-api"]')?.content.trim().replace(/\\/$/,"")||"";
+async function syncNotificationLanguage(){
+  if(!notificationApiUrl||!tg?.initData)return;
+  try{
+    const response=await fetch(notificationApiUrl+"/register",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({initData:tg.initData,language:currentLanguage})
+    });
+    if(!response.ok){
+      const detail=await response.json().catch(()=>({}));
+      console.warn("CRYPTALIS notification language sync failed:",detail.error||response.status);
+      return;
+    }
+    console.info("CRYPTALIS Telegram notification language synchronized.");
+  }catch(error){
+    console.warn("CRYPTALIS notification service is unavailable:",error);
+  }
 }
 
 const translations={
@@ -1509,6 +1530,7 @@ function saveLanguage(language){
   }catch(error){}
 
   applyLanguage();
+  syncNotificationLanguage();
 try{
   const savedMonitor=JSON.parse(localStorage.getItem("cryptalis_monitoring_v1")||"null");
   if(savedMonitor?.enabled&&/^0x[a-fA-F0-9]{40}$/.test(savedMonitor.address)&&networkNames[savedMonitor.chain]){
@@ -2291,6 +2313,7 @@ contractInput.addEventListener("keydown",event=>{
 currentLanguage=detectLanguage();
 
 applyLanguage();
+syncNotificationLanguage();
 
 let savedLanguage=null;
 
