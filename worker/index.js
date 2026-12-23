@@ -13,6 +13,7 @@ const TEXT = {
 };
 const SIGNALS = {
   "Honeypot detected":{ru:"Honeypot обнаружен — возможна ловушка",es:"Honeypot detectado — posible trampa",de:"Honeypot erkannt — mögliche Falle",fr:"Honeypot détecté — piège possible",pt:"Honeypot detectado — possível armadilha",tr:"Honeypot tespit edildi — olası tuzak",zh:"检测到 Honeypot — 可能是陷阱",ar:"تم اكتشاف Honeypot — فخ محتمل",hi:"Honeypot मिला — संभावित जाल"},
+  "Minting capability detected":{ru:"Обнаружена возможность выпуска токенов",es:"Se detectó capacidad de emisión de tokens",de:"Token-Ausgabefunktion erkannt",fr:"Capacité de création de jetons détectée",pt:"Capacidade de emissão de tokens detectada",tr:"Token basma özelliği tespit edildi",zh:"检测到代币增发能力",ar:"تم اكتشاف إمكانية إصدار الرموز",hi:"टोकन जारी करने की क्षमता मिली"},
   "Airdrop scam indicator":{ru:"Признак мошеннического airdrop",es:"Indicador de estafa de airdrop",de:"Hinweis auf Airdrop-Betrug",fr:"Indicateur d'arnaque airdrop",pt:"Indicador de golpe de airdrop",tr:"Airdrop dolandırıcılığı göstergesi",zh:"空投诈骗指标",ar:"مؤشر احتيال إسقاط جوي",hi:"एयरड्रॉप घोटाले का संकेत"},
   "Possible fake token":{ru:"Возможен поддельный токен",es:"Posible token falso",de:"Möglicherweise gefälschter Token",fr:"Jeton potentiellement faux",pt:"Possível token falso",tr:"Sahte token olabilir",zh:"可能是假代币",ar:"رمز مزيف محتمل",hi:"संभावित नकली टोकन"},
   "Creator linked to honeypot tokens":{ru:"Создатель связан с honeypot-токенами",es:"Creador vinculado a tokens honeypot",de:"Ersteller mit Honeypot-Token verbunden",fr:"Créateur lié à des jetons honeypot",pt:"Criador associado a tokens honeypot",tr:"Oluşturucu honeypot tokenlarla bağlantılı",zh:"创建者与 Honeypot 代币有关联",ar:"المنشئ مرتبط برموز Honeypot",hi:"निर्माता Honeypot टोकन से जुड़ा है"},
@@ -27,6 +28,9 @@ const esc = v => String(v ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function signalText(name, lang) {
   if (SIGNALS[name]) return SIGNALS[name][lang] || name;
   let m;
+  if ((m=name.match(/^(Creator\\/owner|Creator|Owner) address linked to honeypot activity$/))) {
+    return ({ru:"Адрес создателя/владельца связан с активностью Honeypot",es:"La dirección del creador/propietario está vinculada a actividad honeypot",de:"Ersteller-/Besitzeradresse ist mit Honeypot-Aktivität verbunden",fr:"L'adresse du créateur/propriétaire est liée à une activité honeypot",pt:"O endereço do criador/proprietário está ligado a atividade honeypot",tr:"Oluşturucu/sahip adresi honeypot etkinliğiyle bağlantılı",zh:"创建者/所有者地址与 Honeypot 活动有关",ar:"عنوان المنشئ/المالك مرتبط بنشاط Honeypot",hi:"निर्माता/मालिक का पता Honeypot गतिविधि से जुड़ा है"}[lang] || name);
+  }
   if ((m=name.match(/^(Creator\/owner|Creator|Owner) address has malicious-activity indicators/))) {
     const role = lang==="ru" ? ({Creator:"Адрес создателя",Owner:"Адрес владельца","Creator/owner":"Адрес создателя/владельца"}[m[1]]) : ({es:"Dirección",de:"Adresse",fr:"Adresse",pt:"Endereço",tr:"Adres",zh:"地址",ar:"عنوان",hi:"पता"}[lang] || "Address");
     const suffix = ({ru:"имеет признаки вредоносной активности",es:"presenta indicadores de actividad maliciosa",de:"zeigt Hinweise auf bösartige Aktivitäten",fr:"présente des indicateurs d'activité malveillante",pt:"apresenta indicadores de atividade maliciosa",tr:"kötü amaçlı etkinlik göstergeleri içeriyor",zh:"存在恶意活动迹象",ar:"تظهر عليه مؤشرات نشاط ضار",hi:"में दुर्भावनापूर्ण गतिविधि के संकेत हैं"}[lang] || "has malicious-activity indicators");
