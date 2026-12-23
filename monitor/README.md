@@ -1,6 +1,6 @@
 # CRYPTALIS automated monitoring
 
-This GitHub Actions monitor checks the configured token watchlist against GoPlus and can send Telegram alerts.
+The GitHub Actions monitor checks the configured token watchlist against GoPlus every 15 minutes (subject to GitHub schedule delays). New risk-signal combinations are sent through the CRYPTALIS notification Worker, which delivers each message in each subscriber's Mini App language.
 
 ## Configuration
 
@@ -18,51 +18,46 @@ Edit `monitor/watchlist.json`:
 }
 ```
 
-Replace the example address with the real token contract. Supported chain IDs:
+Replace the example address with the real token contract. Supported chain IDs: Ethereum `1`, BNB Chain `56`, Polygon `137`, Arbitrum `42161`, Base `8453`, Optimism `10`, Avalanche `43114`, zkSync Era `324`, Linea `59144`.
 
-- Ethereum: `1`
-- BNB Chain: `56`
-- Polygon: `137`
-- Arbitrum: `42161`
-- Base: `8453`
-- Optimism: `10`
-- Avalanche: `43114`
-- zkSync Era: `324`
-- Linea: `59144`
+## Notification service setup
 
-## Required GitHub Actions secrets
+Follow **[worker/README.md](../worker/README.md)** to deploy the Cloudflare Worker, create its KV namespace, and connect the Mini App.
 
-In the repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+Add these GitHub Actions repository secrets under **Settings → Secrets and variables → Actions**:
 
-- `TELEGRAM_BOT_TOKEN`: the token issued by BotFather for `@CryptalisAI_bot`.
-- `TELEGRAM_CHAT_ID`: the numeric Telegram chat ID that should receive alerts.
+- `NOTIFICATION_API_URL`: deployed Worker URL, without a trailing slash.
+- `MONITOR_SECRET`: the same long random secret configured in the Worker.
 
-Never put either value in source code, the watchlist, an issue, or a chat message. Open the bot in Telegram and press **Start** before testing alerts.
+The Telegram bot token is stored as a secret in Cloudflare Worker settings. The old `TELEGRAM_CHAT_ID` secret is not used by this version.
+
+## Subscriber language
+
+- Each user must open `@CryptalisAI_bot` and press **Start**, then open the Mini App.
+- The Mini App sends Telegram's signed `initData` and the selected language to the Worker.
+- The Worker validates the signed data and stores that user's Telegram chat ID and language independently.
+- Changing the language in the Mini App updates the subscriber's notification language.
+- Supported languages: English, Russian, Spanish, German, French, Portuguese, Turkish, Chinese, Arabic, and Hindi.
+- The current monitor sends watchlist alerts to all registered subscribers. Per-user token watchlists and opt-out controls are not included yet.
 
 ## Run a Telegram delivery test
 
-After this workflow change is merged into the default branch:
+After the Worker is deployed, the Worker URL is configured in `index.html`, GitHub secrets are added, and at least one subscriber has opened the bot and Mini App:
 
 1. Open **GitHub → Actions → CRYPTALIS 24/7 Token Monitor**.
 2. Press **Run workflow**.
 3. Enable **Send a one-time Telegram delivery test**.
 4. Press **Run workflow** again.
 
-The run sends one clearly labelled test message before checking the watchlist. A failed Telegram API request makes the workflow fail. The test option is off by default and is never enabled by the 15-minute schedule.
-
-## Activation
-
-The scheduled workflow runs every 15 minutes after this workflow is present on the repository's default branch. A workflow added only to a feature branch does not activate the scheduled trigger on the default branch.
-
-GitHub may delay scheduled runs during high load. This is automated hosted monitoring, not a guaranteed exchange-grade real-time alert service.
+The test is localized separately for every registered subscriber. Zero registered recipients or a failed delivery causes the workflow to fail.
 
 ## Alert behavior and limitations
 
 - Checks the exact contract address returned by GoPlus; mismatched responses are rejected.
-- Sends a Telegram alert when a new supported risk-signal combination appears.
+- Sends an alert when a new supported risk-signal combination appears.
 - Compares DEX liquidity with the previous successful snapshot and flags a drop of 30% or more.
-- Persists the latest comparison state in `monitor/state.json`.
-- Logs returned risk indicators and whether an alert was sent.
+- Persists comparison state in `monitor/state.json`.
 - Missing GoPlus fields remain unknown; they are not treated as safe.
 - A signal is an indicator, not proof of fraud. No automated scan guarantees token safety.
-- GoPlus availability, API limits, and GitHub scheduled-run delays can affect coverage.
+- GoPlus availability, API limits, Telegram delivery, Cloudflare KV, and GitHub scheduled-run delays can affect coverage.
+- This is hosted scheduled monitoring, not guaranteed real-time or 24/7 delivery.
