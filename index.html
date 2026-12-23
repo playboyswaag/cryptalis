@@ -1434,6 +1434,21 @@ let currentLanguage="en";
 let lastAnalysis=null;
 let animationFrame=null;
 
+
+const liquidityHistoryTranslations={
+en:{liquidityTrend:"Observed liquidity change",liquidityTrendDetail:"Compared with an earlier scan on this device. This is a local observation, not complete on-chain TVL history. A sharp fall can have multiple causes and is not proof of a rug pull.",liquidityHistoryFirst:"Not enough local history yet"},
+ru:{liquidityTrend:"Изменение ликвидности по наблюдениям",liquidityTrendDetail:"Сравнение с предыдущим сканированием на этом устройстве. Это локальные наблюдения, а не полная история TVL в блокчейне. Резкое падение может иметь разные причины и само по себе не доказывает Rug Pull.",liquidityHistoryFirst:"Пока недостаточно локальной истории"},
+es:{liquidityTrend:"Cambio de liquidez observado",liquidityTrendDetail:"Comparación con un escaneo anterior en este dispositivo. Es una observación local, no un historial completo de TVL en cadena. Una caída brusca puede tener varias causas y no demuestra por sí sola un rug pull.",liquidityHistoryFirst:"Aún no hay suficiente historial local"},
+de:{liquidityTrend:"Beobachtete Liquiditätsänderung",liquidityTrendDetail:"Vergleich mit einem früheren Scan auf diesem Gerät. Dies ist eine lokale Beobachtung, keine vollständige On-Chain-TVL-Historie. Ein starker Rückgang kann mehrere Ursachen haben und beweist allein keinen Rug Pull.",liquidityHistoryFirst:"Noch nicht genügend lokale Historie"},
+fr:{liquidityTrend:"Évolution observée de la liquidité",liquidityTrendDetail:"Comparaison avec une analyse précédente sur cet appareil. Il s’agit d’une observation locale, pas d’un historique TVL complet sur la blockchain. Une forte baisse peut avoir plusieurs causes et ne prouve pas à elle seule un rug pull.",liquidityHistoryFirst:"Historique local encore insuffisant"},
+pt:{liquidityTrend:"Variação de liquidez observada",liquidityTrendDetail:"Comparação com uma análise anterior neste dispositivo. É uma observação local, não um histórico completo de TVL on-chain. Uma queda acentuada pode ter várias causas e não prova, por si só, um rug pull.",liquidityHistoryFirst:"Ainda não há histórico local suficiente"},
+tr:{liquidityTrend:"Gözlemlenen likidite değişimi",liquidityTrendDetail:"Bu cihazdaki önceki taramayla karşılaştırma. Bu yerel bir gözlemdir; zincir üzerindeki tam TVL geçmişi değildir. Keskin düşüşlerin birden fazla nedeni olabilir ve tek başına rug pull kanıtı değildir.",liquidityHistoryFirst:"Henüz yeterli yerel geçmiş yok"},
+zh:{liquidityTrend:"观察到的流动性变化",liquidityTrendDetail:"与此设备上的较早扫描进行比较。这是本地观察记录，并非完整的链上 TVL 历史。大幅下降可能有多种原因，不能单独证明发生了 Rug Pull。",liquidityHistoryFirst:"本地历史记录暂不足"},
+ar:{liquidityTrend:"تغير السيولة المرصود",liquidityTrendDetail:"مقارنة بفحص سابق على هذا الجهاز. هذه ملاحظة محلية وليست سجل TVL كاملاً على السلسلة. قد يكون للانخفاض الحاد أسباب متعددة ولا يثبت وحده حدوث سحب احتيالي للسيولة.",liquidityHistoryFirst:"لا يوجد سجل محلي كافٍ بعد"},
+hi:{liquidityTrend:"देखा गया लिक्विडिटी बदलाव",liquidityTrendDetail:"इस डिवाइस पर पिछले स्कैन से तुलना। यह स्थानीय अवलोकन है, पूरी ऑन-चेन TVL हिस्ट्री नहीं। तेज गिरावट के कई कारण हो सकते हैं और यह अकेले rug pull साबित नहीं करती।",liquidityHistoryFirst:"अभी पर्याप्त स्थानीय इतिहास नहीं"}
+};
+for(const language of Object.keys(liquidityHistoryTranslations))Object.assign(advancedTranslations[language],liquidityHistoryTranslations[language]);
+
 function t(key){
   return advancedTranslations[currentLanguage]?.[key]??
     translations[currentLanguage]?.[key]??
@@ -1546,7 +1561,7 @@ function taxRisk(value){
   return 0;
 }
 
-function analyzeToken(data,addressHistory={}){
+function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const indicators=[];
 
   const honeypot=parseFlag(data.is_honeypot);
@@ -1730,6 +1745,7 @@ function analyzeToken(data,addressHistory={}){
   indicators.push(makeIndicator("lpConcentration",isInDex===false?null:lpConcentration,lpConcentrationRisk(lpConcentration),lpConcentration!==null?t("lpConcentrationDetail"):""));
   indicators.push(makeIndicator("lpNextUnlock",isInDex===false?null:lpNextUnlock,0,lpNextUnlock!==null?t("lpUnlockDetail"):""));
   indicators.push(makeIndicator("lpPoolCount",isInDex===false?null:lpPoolCount,0,t("lpPoolCountDetail")));
+  indicators.push(makeIndicator("liquidityTrend",liquidityTrend?.dropPercent??null,liquidityTrend?.riskWeight??0,liquidityTrend?.dropPercent!==null&&liquidityTrend?.dropPercent!==undefined?t("liquidityTrendDetail"):t("liquidityHistoryFirst")));
 
   const notApplicable=new Set(
     isInDex===false
@@ -1848,6 +1864,20 @@ function renderChecks(analysis){
     }else if(item.key==="lpPoolCount"){
       value.classList.add("info");
       value.textContent=String(item.value);
+    }else if(item.key==="liquidityTrend"){
+      if(item.value===null){
+        value.classList.add("unknown");
+        value.textContent=t("unknown");
+      }else if(item.value>=50){
+        value.classList.add("bad");
+        value.textContent="-"+item.value.toFixed(1)+"%";
+      }else if(item.value>0){
+        value.classList.add("warning");
+        value.textContent="-"+item.value.toFixed(1)+"%";
+      }else{
+        value.classList.add("good");
+        value.textContent="0%";
+      }
     }else if(item.key==="otherPotentialRisks"){
       value.classList.add("warning");
       value.textContent=item.value;
@@ -2067,6 +2097,27 @@ async function requestTokenData(chain,address){
     window.clearTimeout(timeoutId);
   }
 }
+
+function recordLiquiditySnapshot(chain,address,liquidity){
+  if(liquidity===null||!Number.isFinite(liquidity)||liquidity<0)return null;
+  const key="cryptalis_liquidity_history_v1:"+chain+":"+address.toLowerCase();
+  const now=Date.now();
+  let snapshots=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(key)||"[]");
+    if(Array.isArray(stored))snapshots=stored.filter(item=>item&&Number.isFinite(item.timestamp)&&Number.isFinite(item.liquidity)&&item.liquidity>=0);
+  }catch(error){}
+  const previous=[...snapshots].reverse().find(item=>now-item.timestamp>=60*60*1000);
+  const trend=previous&&previous.liquidity>0
+    ?{dropPercent:Math.max(0,Math.min(100,(1-liquidity/previous.liquidity)*100)),riskWeight:0}
+    :{dropPercent:null,riskWeight:0};
+  if(trend.dropPercent!==null)trend.riskWeight=trend.dropPercent>=80?35:trend.dropPercent>=50?20:0;
+  snapshots.push({timestamp:now,liquidity});
+  snapshots=snapshots.slice(-60);
+  try{localStorage.setItem(key,JSON.stringify(snapshots));}catch(error){}
+  return trend;
+}
+
 async function scanToken(){
   hideError();
 
@@ -2096,7 +2147,14 @@ async function scanToken(){
     );
 
     const addressHistory=await requestTokenAddressHistory(chain,tokenData);
-    const analysis=analyzeToken(tokenData,addressHistory);
+    const currentDexLiquidity=(()=>{
+      if(parseFlag(tokenData.is_in_dex)===false)return null;
+      const pools=Array.isArray(tokenData.dex)?tokenData.dex:[];
+      const values=pools.map(pool=>parseNumber(pool?.liquidity)).filter(value=>value!==null&&value>=0);
+      return values.length?values.reduce((sum,value)=>sum+value,0):null;
+    })();
+    const liquidityTrend=recordLiquiditySnapshot(chain,address,currentDexLiquidity);
+    const analysis=analyzeToken(tokenData,addressHistory,liquidityTrend);
 
     lastAnalysis=analysis;
 
