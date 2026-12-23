@@ -18,7 +18,15 @@ Edit `monitor/watchlist.json`:
 }
 ```
 
-Replace the example address with the real token contract. Supported chain IDs:
+Replace the example address with the real token contract.
+
+### Telegram alert language
+
+Set `defaultLanguage` to one of `en`, `ru`, `es`, `de`, `fr`, `pt`, `tr`, `zh`, `ar`, or `hi`. The current default is Russian (`ru`). A token can override this with its own `"language": "en"` field. The manual Telegram test uses `defaultLanguage`.
+
+The Mini App's browser language preference is stored on the device; the scheduled GitHub Actions monitor runs separately and cannot read that local setting. Its language is therefore configured here, independently.
+
+Supported chain IDs:
 
 - Ethereum: `1`
 - BNB Chain: `56`
