@@ -37,9 +37,9 @@ async function check(item) {
   const r = await fetch(url,{headers:{accept:"application/json"},signal:AbortSignal.timeout(20000)});
   if (!r.ok) throw new Error("GoPlus HTTP " + r.status);
   const payload = await r.json();
-  if (String(payload.code) !== "1" || !payload.result) throw new Error("GoPlus returned no usable result");
+  if (String(payload.code) !== "1" || !payload.result) throw new Error("GoPlus returned no usable result (code=" + String(payload.code) + ", message=" + String(payload.message ?? "none") + ")");
   const pair = Object.entries(payload.result).find(([k])=>k.toLowerCase()===address.toLowerCase());
-  if (!pair) throw new Error("Exact contract address missing from GoPlus response");
+  if (!pair) throw new Error("Exact contract address missing from GoPlus response; returned result keys=" + Object.keys(payload.result).slice(0,10).join(",") + "; resultCount=" + Object.keys(payload.result).length + ". This address may be a pair/LP contract rather than a token contract.");
   const d = pair[1];
 
   const signals = [];
@@ -94,8 +94,15 @@ async function check(item) {
 }
 
 if (!watchlist.tokens.length) console.log("Watchlist empty: add tokens to monitor/watchlist.json.");
+let failedChecks = 0;
 for (const item of watchlist.tokens) {
   try { await check(item); }
-  catch (e) { console.error("Monitor error for "+(item?.label??item?.address??"unknown")+": "+e.message); }
+  catch (e) { failedChecks++; console.error("Monitor error for "+(item?.label??item?.address??"unknown")+": "+e.message); }
 }
 await fs.writeFile(STATE_PATH,JSON.stringify(state,null,2)+"\n");
+if (failedChecks > 0) {
+  console.error("CRYPTALIS monitor finished with " + failedChecks + " failed token check(s); workflow will be marked failed so the issue is not hidden.");
+  process.exitCode = 1;
+} else {
+  console.log("CRYPTALIS monitor completed: all watchlist entries checked.");
+}
