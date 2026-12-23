@@ -43,10 +43,7 @@ function translateSignal(text,lang) {
     const role=roleMatch[1]==="Creator/owner"?m.creatorOwner:roleMatch[1]==="Creator"?m.creator:m.owner;
     const tail=roleMatch[2];
     if(tail.startsWith("linked to honeypot activity")) return role+" — "+m.addrHoney;
-    if(tail.startsWith("has malicious-activity indicators")) {
-      const flags=tail.match(/\((.*)\)$/)?.[1]??"";
-      return role+" — "+m.addrMal+" ("+flags+")";
-    }
+    if(tail.startsWith("has malicious-activity indicators")) return role+" — "+m.addrMal;
     if(tail.startsWith("is marked as sanctioned")) return role+" — "+m.sanctioned;
     const created=tail.match(/^created (\d+) contract\(s\) flagged as malicious$/);
     if(created) return role+" — "+m.created+" "+created[1]+" "+m.contracts;
