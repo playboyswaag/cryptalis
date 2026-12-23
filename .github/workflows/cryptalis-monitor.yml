@@ -34,8 +34,8 @@ jobs:
           node-version: "22"
       - name: Run CRYPTALIS monitor
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NOTIFICATION_API_URL: ${{ secrets.NOTIFICATION_API_URL }}
+          MONITOR_SECRET: ${{ secrets.MONITOR_SECRET }}
           SEND_TELEGRAM_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_message || false }}
         run: node monitor/monitor.mjs
       - name: Save monitoring state
