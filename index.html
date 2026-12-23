@@ -1752,6 +1752,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
       ?["buyTax","sellTax","transferTax","dexLiquidity","lpLockedShare","lpConcentration","lpNextUnlock","lpPoolCount"]
       :[]
   );
+  if(!liquidityTrend||liquidityTrend.dropPercent===null)notApplicable.add("liquidityTrend");
   const applicableIndicators=indicators.filter(item=>!notApplicable.has(item.key));
   const known=applicableIndicators.filter(item=>item.value!==null).length;
   const total=applicableIndicators.length;
@@ -2107,7 +2108,7 @@ function recordLiquiditySnapshot(chain,address,liquidity){
     const stored=JSON.parse(localStorage.getItem(key)||"[]");
     if(Array.isArray(stored))snapshots=stored.filter(item=>item&&Number.isFinite(item.timestamp)&&Number.isFinite(item.liquidity)&&item.liquidity>=0);
   }catch(error){}
-  const previous=[...snapshots].reverse().find(item=>now-item.timestamp>=60*60*1000);
+  const previous=[...snapshots].reverse().find(item=>now-item.timestamp>=60*60*1000&&now-item.timestamp<=30*24*60*60*1000);
   const trend=previous&&previous.liquidity>0
     ?{dropPercent:Math.max(0,Math.min(100,(1-liquidity/previous.liquidity)*100)),riskWeight:0}
     :{dropPercent:null,riskWeight:0};
