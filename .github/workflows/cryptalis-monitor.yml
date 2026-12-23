@@ -32,6 +32,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate monitor script and watchlist
+        run: |
+          node --check monitor/monitor.mjs
+          node --input-type=module -e 'import fs from "node:fs"; const data=JSON.parse(fs.readFileSync("monitor/watchlist.json","utf8")); if (!Array.isArray(data.tokens) || data.tokens.length === 0) throw new Error("watchlist.tokens must be a non-empty array"); const chains = new Set(["1","56","137","42161","8453","10","43114","324","59144"]); for (const token of data.tokens) { if (!chains.has(String(token.chainId))) throw new Error("Unsupported chainId for " + (token.label || token.address)); if (!/^0x[a-fA-F0-9]{40}$/.test(String(token.address || ""))) throw new Error("Invalid EVM contract address for " + (token.label || "unnamed token")); } console.log("Monitor syntax and watchlist validation passed.");'
       - name: Run CRYPTALIS monitor
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
