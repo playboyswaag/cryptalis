@@ -27,6 +27,23 @@ async function sendTelegram(text) {
   if (!r.ok || j.ok !== true) throw new Error("Telegram send failed: " + JSON.stringify(j));
 }
 
+async function fetchAddressSecurity(chain, address) {
+  if (!/^0x[a-fA-F0-9]{40}$/.test(String(address ?? ""))) return null;
+  const url = `https://api.gopluslabs.io/api/v1/address_security/${encodeURIComponent(address)}?chain_id=${encodeURIComponent(chain)}`;
+  try {
+    const response = await fetch(url, {headers:{accept:"application/json"},signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const payload = await response.json();
+    if (String(payload.code) !== "1" || !payload.result || typeof payload.result !== "object") {
+      throw new Error("GoPlus address-security response was unusable (code=" + String(payload.code) + ")");
+    }
+    return payload.result;
+  } catch (error) {
+    console.warn("Address-security data unavailable for " + address + ": " + error.message + "; address risk remains unknown.");
+    return null;
+  }
+}
+
 if (process.env.SEND_TELEGRAM_TEST === "true") {
   const testMessage = [
     "🛡️ <b>CRYPTALIS — TELEGRAM TEST</b>",
@@ -57,6 +74,28 @@ async function check(item) {
   const d = pair[1];
 
   const signals = [];
+  const creatorAddress = String(d.creator_address ?? "").trim();
+  const ownerAddress = String(d.owner_address ?? "").trim();
+  const addressList = [...new Set([creatorAddress, ownerAddress].filter(a => /^0x[a-fA-F0-9]{40}$/.test(a)).map(a => a.toLowerCase()))];
+  const addressResults = await Promise.all(addressList.map(async address => [address, await fetchAddressSecurity(chain, address)]));
+  for (const [address, security] of addressResults) {
+    if (!security) continue;
+    const role = address === creatorAddress.toLowerCase() && address === ownerAddress.toLowerCase()
+      ? "Creator/owner" : address === creatorAddress.toLowerCase() ? "Creator" : "Owner";
+    if (flag(security.honeypot_related_address)) signals.push([role + " address linked to honeypot activity", "HIGH"]);
+    const maliciousFlags = [
+      "phishing_activities", "stealing_attack", "blackmail_activities", "cybercrime",
+      "malicious_mining_activities", "money_laundering", "financial_crime",
+      "darkweb_transactions", "blacklist_doubt"
+    ];
+    const activeFlags = maliciousFlags.filter(key => flag(security[key]));
+    if (activeFlags.length) signals.push([role + " address has malicious-activity indicators (" + activeFlags.join(", ") + ")", "HIGH"]);
+    if (flag(security.sanctioned)) signals.push([role + " address is marked as sanctioned", "HIGH"]);
+    const maliciousCount = num(security.number_of_malicious_contracts_created);
+    if (maliciousCount !== null && maliciousCount > 0) {
+      signals.push([role + " address created " + maliciousCount + " contract(s) flagged as malicious", maliciousCount >= 3 ? "HIGH" : "MEDIUM"]);
+    }
+  }
   if (flag(d.is_honeypot)) signals.push(["Honeypot detected","CRITICAL"]);
   if (flag(d.is_airdrop_scam)) signals.push(["Airdrop scam indicator","HIGH"]);
   if (flag(d.fake_token?.value ?? d.fake_token)) signals.push(["Possible fake token","HIGH"]);
