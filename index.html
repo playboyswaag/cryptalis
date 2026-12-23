@@ -1132,6 +1132,7 @@ function makeIndicator(key,value,weight=0,detail=""){
 }
 function taxRisk(value){
   if(value===null)return 0;
+  if(value>=0.99)return 50;
   if(value>=0.9)return 30;
   if(value>=0.5)return 20;
   if(value>=0.25)return 12;
@@ -1168,7 +1169,7 @@ function analyzeToken(data){
   indicators.push(makeIndicator(
     "cannotBuy",
     cannotBuy,
-    cannotBuy===true?35:0
+    cannotBuy===true?25:0
   ));
 
   indicators.push(makeIndicator(
@@ -1258,7 +1259,7 @@ function analyzeToken(data){
     (sum,item)=>sum+item.weight,0
   );
 
-  const critical=honeypot===true||cannotBuy===true;
+  const critical=honeypot===true;
   const score=Math.min(100,critical?Math.max(60,rawScore):rawScore);
 
   return {
