@@ -367,6 +367,10 @@ footer{
   <button class="scan-button" id="scanButton" type="button"
     data-i18n="scanButton">SCAN & PROTECT</button>
 
+  <button class="scan-button" id="monitorButton" type="button"
+    style="margin-top:10px;background:#1b2940" data-i18n="monitorStart">START AUTO MONITORING</button>
+  <div class="hint" id="monitorStatus" aria-live="polite" data-i18n="monitorOff">Automatic monitoring is off.</div>
+
   <div class="hint" data-i18n="hint">
     Enter a token contract address to check available security indicators.
   </div>
@@ -1419,6 +1423,8 @@ const confirmLanguage=document.getElementById("confirmLanguage");
 const networkSelect=document.getElementById("network");
 const contractInput=document.getElementById("contract");
 const scanButton=document.getElementById("scanButton");
+const monitorButton=document.getElementById("monitorButton");
+const monitorStatus=document.getElementById("monitorStatus");
 const errorBox=document.getElementById("error");
 const resultBox=document.getElementById("result");
 const scoreElement=document.getElementById("score");
@@ -1433,6 +1439,10 @@ const supportedLanguages=["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 let currentLanguage="en";
 let lastAnalysis=null;
 let animationFrame=null;
+let monitoring=false;
+let monitorTimer=null;
+let monitoredToken=null;
+const MONITOR_INTERVAL=15*60*1000;
 
 
 const liquidityHistoryTranslations={
@@ -1448,6 +1458,21 @@ ar:{liquidityTrend:"تغير السيولة المرصود",liquidityTrendDetail
 hi:{liquidityTrend:"देखा गया लिक्विडिटी बदलाव",liquidityTrendDetail:"इस डिवाइस पर पिछले स्कैन से तुलना। यह स्थानीय अवलोकन है, पूरी ऑन-चेन TVL हिस्ट्री नहीं। तेज गिरावट के कई कारण हो सकते हैं और यह अकेले rug pull साबित नहीं करती।",liquidityHistoryFirst:"अभी पर्याप्त स्थानीय इतिहास नहीं"}
 };
 for(const language of Object.keys(liquidityHistoryTranslations))Object.assign(advancedTranslations[language],liquidityHistoryTranslations[language]);
+
+
+const monitorTranslations={
+en:{monitorStart:"START AUTO MONITORING",monitorStop:"STOP AUTO MONITORING",monitorOff:"Automatic monitoring is off.",monitorOn:"Monitoring this token every 15 minutes while this page is open.",monitorPaused:"Monitoring paused while this page is in the background.",monitorNeedScan:"Scan a token first to start monitoring.",monitorUpdated:"Automatic check completed."},
+ru:{monitorStart:"ВКЛЮЧИТЬ МОНИТОРИНГ",monitorStop:"ОСТАНОВИТЬ МОНИТОРИНГ",monitorOff:"Автоматический мониторинг выключен.",monitorOn:"Проверка этого токена каждые 15 минут, пока страница открыта.",monitorPaused:"Мониторинг приостановлен, пока страница работает в фоне.",monitorNeedScan:"Сначала проверь токен, чтобы включить мониторинг.",monitorUpdated:"Автоматическая проверка завершена."},
+es:{monitorStart:"INICIAR MONITORIZACIÓN",monitorStop:"DETENER MONITORIZACIÓN",monitorOff:"La monitorización automática está desactivada.",monitorOn:"Este token se comprueba cada 15 minutos mientras la página está abierta.",monitorPaused:"La monitorización se pausa cuando la página está en segundo plano.",monitorNeedScan:"Primero analiza un token para iniciar la monitorización.",monitorUpdated:"Comprobación automática completada."},
+de:{monitorStart:"AUTOMATISCHE ÜBERWACHUNG STARTEN",monitorStop:"ÜBERWACHUNG STOPPEN",monitorOff:"Die automatische Überwachung ist ausgeschaltet.",monitorOn:"Dieser Token wird alle 15 Minuten geprüft, solange die Seite geöffnet ist.",monitorPaused:"Die Überwachung pausiert, solange die Seite im Hintergrund ist.",monitorNeedScan:"Scanne zuerst einen Token, um die Überwachung zu starten.",monitorUpdated:"Automatische Prüfung abgeschlossen."},
+fr:{monitorStart:"DÉMARRER LA SURVEILLANCE",monitorStop:"ARRÊTER LA SURVEILLANCE",monitorOff:"La surveillance automatique est désactivée.",monitorOn:"Ce token est vérifié toutes les 15 minutes tant que la page reste ouverte.",monitorPaused:"La surveillance est suspendue lorsque la page est en arrière-plan.",monitorNeedScan:"Analysez d’abord un token pour démarrer la surveillance.",monitorUpdated:"Vérification automatique terminée."},
+pt:{monitorStart:"INICIAR MONITORAMENTO",monitorStop:"PARAR MONITORAMENTO",monitorOff:"O monitoramento automático está desativado.",monitorOn:"Este token é verificado a cada 15 minutos enquanto a página estiver aberta.",monitorPaused:"O monitoramento pausa quando a página fica em segundo plano.",monitorNeedScan:"Analise um token primeiro para iniciar o monitoramento.",monitorUpdated:"Verificação automática concluída."},
+tr:{monitorStart:"OTOMATİK İZLEMEYİ BAŞLAT",monitorStop:"İZLEMEYİ DURDUR",monitorOff:"Otomatik izleme kapalı.",monitorOn:"Sayfa açıkken bu token her 15 dakikada bir kontrol edilir.",monitorPaused:"Sayfa arka plandayken izleme duraklatılır.",monitorNeedScan:"İzlemeyi başlatmak için önce bir token tarayın.",monitorUpdated:"Otomatik kontrol tamamlandı."},
+zh:{monitorStart:"开始自动监控",monitorStop:"停止监控",monitorOff:"自动监控已关闭。",monitorOn:"页面打开期间，每 15 分钟检查此代币。",monitorPaused:"页面处于后台时暂停监控。",monitorNeedScan:"请先扫描代币再开始监控。",monitorUpdated:"自动检查已完成。"},
+ar:{monitorStart:"بدء المراقبة التلقائية",monitorStop:"إيقاف المراقبة",monitorOff:"المراقبة التلقائية متوقفة.",monitorOn:"يتم فحص هذا الرمز كل 15 دقيقة ما دامت الصفحة مفتوحة.",monitorPaused:"تتوقف المراقبة مؤقتاً عندما تكون الصفحة في الخلفية.",monitorNeedScan:"افحص رمزاً أولاً لبدء المراقبة.",monitorUpdated:"اكتمل الفحص التلقائي."},
+hi:{monitorStart:"ऑटो मॉनिटरिंग शुरू करें",monitorStop:"मॉनिटरिंग रोकें",monitorOff:"ऑटो मॉनिटरिंग बंद है।",monitorOn:"पेज खुला रहने पर इस टोकन की हर 15 मिनट में जाँच होगी।",monitorPaused:"पेज बैकग्राउंड में होने पर मॉनिटरिंग रुकी रहती है।",monitorNeedScan:"मॉनिटरिंग शुरू करने से पहले टोकन स्कैन करें।",monitorUpdated:"ऑटो जाँच पूरी हुई।"}
+};
+for(const language of Object.keys(monitorTranslations))Object.assign(advancedTranslations[language],monitorTranslations[language]);
 
 function t(key){
   return advancedTranslations[currentLanguage]?.[key]??
@@ -1483,6 +1508,15 @@ function saveLanguage(language){
   }catch(error){}
 
   applyLanguage();
+try{
+  const savedMonitor=JSON.parse(localStorage.getItem("cryptalis_monitoring_v1")||"null");
+  if(savedMonitor?.enabled&&/^0x[a-fA-F0-9]{40}$/.test(savedMonitor.address)&&networkNames[savedMonitor.chain]){
+    monitoring=true;monitoredToken={address:savedMonitor.address,chain:savedMonitor.chain};
+  }
+}catch(error){}
+updateMonitorUi();
+if(monitoring)scheduleMonitor(5000);
+
 }
 
 function applyLanguage(){
@@ -2119,15 +2153,16 @@ function recordLiquiditySnapshot(chain,address,liquidity){
   return trend;
 }
 
-async function scanToken(){
-  hideError();
+async function scanToken(options={}){
+  const silent=options.silent===true;
+  if(!silent)hideError();
 
-  const address=contractInput.value.trim();
-  const chain=networkSelect.value;
+  const address=(options.address??contractInput.value).trim();
+  const chain=options.chain??networkSelect.value;
 
   if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-    showError(t("invalidAddress"));
-    return;
+    if(!silent)showError(t("invalidAddress"));
+    return false;
   }
 
   scanButton.disabled=true;
@@ -2163,9 +2198,11 @@ async function scanToken(){
       networkNames[chain]||chain;
 
     renderAnalysis(analysis);
+    return true;
   }catch(error){
     console.error("CRYPTALIS scan error:",error);
 
+    if(silent){console.warn("CRYPTALIS automatic monitoring check failed:",error);return false;}
     if(error.kind==="empty"){
       showError(t("noData"));
     }else if(error.kind==="api"){
@@ -2193,6 +2230,52 @@ confirmLanguage.addEventListener("click",()=>{
 });
 
 scanButton.addEventListener("click",scanToken);
+
+function updateMonitorUi(){
+  monitorButton.textContent=monitoring?t("monitorStop"):t("monitorStart");
+  monitorStatus.textContent=!monitoring?t("monitorOff"):
+    document.hidden?t("monitorPaused"):t("monitorOn");
+}
+function scheduleMonitor(delay=MONITOR_INTERVAL){
+  if(monitorTimer)clearTimeout(monitorTimer);
+  if(!monitoring||document.hidden)return;
+  monitorTimer=setTimeout(async()=>{
+    if(!monitoring||document.hidden)return;
+    const target=monitoredToken;
+    if(target){
+      await scanToken({silent:true,address:target.address,chain:target.chain});
+      if(monitoring)monitorStatus.textContent=t("monitorUpdated");
+    }
+    scheduleMonitor();
+  },delay);
+}
+function startMonitoring(){
+  const address=contractInput.value.trim();
+  const chain=networkSelect.value;
+  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+    monitorStatus.textContent=t("monitorNeedScan");return;
+  }
+  monitoring=true;monitoredToken={address,chain};
+  try{localStorage.setItem("cryptalis_monitoring_v1",JSON.stringify({enabled:true,address,chain}));}catch(error){}
+  updateMonitorUi();scheduleMonitor();
+}
+function stopMonitoring(){
+  monitoring=false;
+  if(monitorTimer)clearTimeout(monitorTimer);
+  monitorTimer=null;monitoredToken=null;
+  try{localStorage.removeItem("cryptalis_monitoring_v1");}catch(error){}
+  updateMonitorUi();
+}
+monitorButton.addEventListener("click",()=>{
+  if(monitoring)stopMonitoring();else startMonitoring();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!monitoring)return;
+  if(monitorTimer)clearTimeout(monitorTimer);
+  monitorTimer=null;updateMonitorUi();
+  if(!document.hidden)scheduleMonitor(1000);
+});
+
 
 contractInput.addEventListener("keydown",event=>{
   if(event.key==="Enter"){
