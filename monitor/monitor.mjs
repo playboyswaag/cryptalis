@@ -1,11 +1,8 @@
 import fs from "node:fs/promises";
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const WATCHLIST_PATH = "monitor/watchlist.json";
 const STATE_PATH = "monitor/state.json";
 
-if (!BOT_TOKEN || !CHAT_ID) throw new Error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID repository secrets.");
 
 const watchlist = JSON.parse(await fs.readFile(WATCHLIST_PATH, "utf8"));
 const state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
