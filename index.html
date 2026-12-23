@@ -18,6 +18,7 @@
   --yellow:#ffbd45;
   --orange:#ff7900;
   --red:#ff414d;
+  --risk-color:var(--blue);
 }
 *{box-sizing:border-box}
 body{
@@ -129,11 +130,7 @@ input:focus,select:focus{border-color:var(--blue)}
   border-radius:50%;
   background:conic-gradient(
     from 270deg,
-    var(--green) 0deg 45deg,
-    var(--blue) 45deg 90deg,
-    var(--yellow) 90deg 135deg,
-    var(--orange) 135deg 157deg,
-    var(--red) 157deg 180deg,
+    var(--risk-color) 0deg 180deg,
     transparent 180deg 360deg
   );
   -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);
@@ -152,7 +149,7 @@ input:focus,select:focus{border-color:var(--blue)}
   position:absolute;
   width:4px;
   height:105px;
-  background:white;
+  background:var(--risk-color);
   left:128px;
   top:25px;
   transform-origin:bottom center;
@@ -166,12 +163,13 @@ input:focus,select:focus{border-color:var(--blue)}
   position:absolute;
   width:14px;
   height:14px;
-  background:white;
+  background:var(--risk-color);
   border-radius:50%;
   bottom:-7px;
   left:-5px;
 }
 .score{
+  color:var(--risk-color);
   text-align:center;
   margin-top:-1px;
   font-size:43px;
@@ -188,10 +186,7 @@ input:focus,select:focus{border-color:var(--blue)}
   font-size:16px;
   margin-top:5px;
 }
-.status.low{color:var(--green)}
-.status.medium{color:var(--yellow)}
-.status.high{color:var(--red)}
-.status.limited{color:var(--blue)}
+.status.low,.status.medium,.status.high,.status.limited{color:var(--risk-color)}
 .result-note{
   text-align:center;
   color:var(--muted);
@@ -247,7 +242,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .bad{color:var(--red)}
 .warning{color:var(--yellow)}
 .info{color:var(--blue)}
-.unknown{color:var(--yellow)}
+.unknown{color:var(--blue)}
 .notice{
   padding:12px;
   border-radius:10px;
@@ -371,6 +366,10 @@ footer{
 
   <button class="scan-button" id="scanButton" type="button"
     data-i18n="scanButton">SCAN & PROTECT</button>
+
+  <button class="scan-button" id="monitorButton" type="button"
+    style="margin-top:10px;background:#1b2940" data-i18n="monitorStart">START AUTO MONITORING</button>
+  <div class="hint" id="monitorStatus" aria-live="polite" data-i18n="monitorOff">Automatic monitoring is off.</div>
 
   <div class="hint" data-i18n="hint">
     Enter a token contract address to check available security indicators.
@@ -676,7 +675,24 @@ pausable:"Transfers pausierbar",
 ownership:"Eigentum wiederherstellbar",
 balance:"Salden änderbar",
 riskDetails:"Risikodetails",
-mintDetail:"Der Vertrag kann neu
+mintDetail:"Der Vertrag kann neue Token ausgeben. Daraus geht nicht hervor, wer dazu berechtigt ist.",
+blacklistDetail:"Ein Blacklist-Mechanismus ist vorhanden. Das bedeutet nicht, dass deine Adresse gesperrt ist.",
+sellDetail:"Der Vertrag kann möglicherweise verhindern, dass der gesamte Bestand in einer Transaktion verkauft wird.",
+proxyDetail:"Eine Proxy-Architektur ist nicht automatisch bösartig; Änderungen an der Implementierung können jedoch relevant sein.",
+limitedDetail:"Einige Indikatoren wurden vom Datenanbieter nicht zurückgegeben.",
+taxUnknown:"Steuerdaten nicht verfügbar",
+coverageText:"bekannte Indikatoren",
+apiEmpty:"Für diese Adresse und dieses Netzwerk wurden keine Token-Daten zurückgegeben.",
+apiError:"Der Sicherheitsanbieter hat einen Fehler zurückgegeben.",
+httpError:"Der Sicherheitsanbieter konnte nicht erreicht werden.",
+timeoutError:"Zeitüberschreitung bei der Anfrage. Bitte versuche es erneut.",
+taxHigh:"Sehr hohe Steuer erkannt",
+taxMedium:"Erhöhte Steuer erkannt",
+taxNormal:"Keine hohe Steuer erkannt"
+},
+fr:{
+tagline:"PROTECTION INTELLIGENTE DES CRYPTOMONNAIES",scanTitle:"Scanner de sécurité des jetons",network:"Réseau blockchain",contract:"Adresse du contrat du jeton",scanButton:"ANALYSER ET PROTÉGER",scanning:"ANALYSE EN COURS...",hint:"Saisissez une adresse de contrat pour vérifier les indicateurs de sécurité disponibles.",resultTitle:"Analyse de sécurité",coverage:"Couverture des données",networkLabel:"Réseau",limited:"DONNÉES LIMITÉES",low:"RISQUE FAIBLE",medium:"RISQUE MODÉRÉ",high:"RISQUE ÉLEVÉ",resultLimited:"Données vérifiées insuffisantes pour une évaluation fiable du risque.",resultLow:"Aucun risque majeur détecté dans les données disponibles. Cela ne garantit pas la sécurité.",resultMedium:"Certains indicateurs potentiellement risqués ont été détectés.",resultHigh:"Des indicateurs de risque sérieux ont été détectés. Soyez très prudent.",good:"Aucun risque détecté",bad:"Risque détecté",unknown:"Inconnu",yes:"Oui",no:"Non",disclaimer:"Cette analyse utilise des données tierces disponibles. Elle ne garantit pas la sécurité et ne constitue pas un conseil financier.",welcomeTitle:"Bienvenue sur CRYPTALIS",welcomeText:"Choisissez votre langue préférée. Vous pourrez la modifier à tout moment.",continue:"CONTINUER",invalidAddress:"Saisissez une adresse de contrat valide.",requestError:"Impossible de récupérer les données de sécurité. Réessayez plus tard.",noData:"Aucune donnée de sécurité n'a été renvoyée pour ce jeton.",honeypot:"Honeypot — piège",cannotBuy:"Achat restreint",cannotSell:"Vente de la totalité des jetons restreinte",openSource:"Code source vérifié",proxy:"Contrat proxy",mintable:"Fonction de création de jetons",blacklist:"Fonction de liste noire",hiddenOwner:"Propriétaire dissimulé",buyTax:"Taxe à l'achat",sellTax:"Taxe à la vente",slippage:"Taxe de transaction modifiable",pausable:"Transferts pouvant être suspendus",ownership:"Propriété pouvant être récupérée",balance:"Solde des utilisateurs modifiable",riskDetails:"Détails des risques",mintDetail:"Le contrat permet de créer de nouveaux jetons. Cela ne précise pas à lui seul qui est autorisé à le faire.",blacklistDetail:"Un mécanisme de liste noire existe. Cela ne signifie pas que votre adresse est actuellement bloquée.",sellDetail:"Le contrat peut empêcher la vente de la totalité du solde en une seule transaction.",proxyDetail:"Une architecture proxy n'est pas malveillante en soi, mais les modifications de l'implémentation peuvent être importantes.",limitedDetail:"Certains indicateurs n'ont pas été fournis par le fournisseur de données.",taxUnknown:"Données de taxe indisponibles",coverageText:"indicateurs connus",apiEmpty:"Aucune donnée de jeton n'a été renvoyée pour cette adresse et ce réseau.",apiError:"Le fournisseur de sécurité a renvoyé une erreur.",httpError:"Impossible de joindre le fournisseur de sécurité.",timeoutError:"La requête a expiré. Veuillez réessayer.",taxHigh:"Taxe très élevée détectée",taxMedium:"Taxe élevée détectée",taxNormal:"Aucune taxe élevée détectée"
+},
 pt:{
 tagline:"PROTEÇÃO INTELIGENTE PARA CRIPTOMOEDAS",
 scanTitle:"Verificador de segurança de tokens",
@@ -984,6 +1000,410 @@ taxNormal:"अधिक टैक्स नहीं मिला"
 }
 };
 
+
+const advancedTranslations={
+en:{
+selfdestruct:"Self-destruct capability",externalCall:"External contract calls",transferTax:"Transfer tax",isInDex:"Recognized DEX pair",holderConcentration:"Holder / owner concentration",dexLiquidity:"Reported DEX liquidity",
+selfdestructDetail:"The contract may be able to destroy itself. This is a serious availability and asset-access risk.",
+externalCallDetail:"Contract execution can depend on external contracts. This is a review signal, not proof of malicious behavior.",
+noDexDetail:"GoPlus did not identify a qualifying mainstream-token DEX pair. This does not prove the token is a scam.",
+concentrationDetail:"Based on GoPlus top-holder data. Recognizable DEX-pool, burn, lock and vesting tags are excluded where identifiable; other labels may affect the figure.",
+liquidityDetail:"Sum of USD liquidity values reported for recognized DEX pools. Provider coverage may be incomplete.",
+antiWhale:"Anti-whale limits",
+antiWhaleModifiable:"Anti-whale limits modifiable",
+tradingCooldown:"Trading cooldown",
+personalSlippage:"Address-specific tax control",
+fakeToken:"Counterfeit of a mainstream token",
+antiWhaleDetail:"The contract can limit the maximum transaction or wallet balance. This may be a legitimate token rule.",
+antiWhaleModifiableDetail:"The maximum transaction or wallet balance may be changeable. Very restrictive settings can block trading.",
+cooldownDetail:"The contract can enforce a minimum delay between transactions. This may affect trading flexibility.",
+personalSlippageDetail:"The owner may set different tax rates for selected addresses, potentially restricting specific holders.",
+fakeTokenDetail:"GoPlus identifies this token as a counterfeit of a mainstream asset. Compare the authentic contract address before interacting.",
+airdropScam:"Airdrop scam detection",
+trustList:"GoPlus Trust List",
+otherPotentialRisks:"Additional provider warnings",
+lpLockedShare:"Reported locked LP share",
+airdropDetail:"GoPlus flagged this token as an airdrop scam. Treat unsolicited token claims and links as dangerous.",
+trustDetail:"Provider recognition is not a safety guarantee. Absence from the list does not mean the token is risky.",
+otherRiskDetail:"Additional warning text supplied by GoPlus. Review the specific issue; no invented numeric weight is assigned.",
+lpLockDetail:"Share reported locked among returned top 10 LP holders only. GoPlus supports known lock addresses; this does not prove all liquidity is locked.",
+lpConcentration:"Largest unlocked LP holder",
+lpNextUnlock:"Next reported LP unlock",
+lpPoolCount:"Recognized DEX pools",
+lpConcentrationDetail:"Largest share held by one unlocked, non-labelled LP holder among the returned top 10. Pool, locker and staking labels are excluded when identifiable.",
+lpUnlockDetail:"Earliest future unlock date found in the returned LP lock records. Missing records do not prove liquidity is unlocked.",
+lpPoolCountDetail:"Number of DEX pools returned by GoPlus for this token; provider coverage may be incomplete.",
+sameCreatorScam:"Creator linked to previous honeypots",
+gasAbuse:"Gas-abuse behavior",
+creatorHistory:"Creator address history",
+ownerHistory:"Owner address history",
+creatorHistoryDetail:"GoPlus reports this creator as related to honeypot tokens or previously created scam tokens.",
+ownerHistoryDetail:"GoPlus reports risky activity for this address. This is provider intelligence, not proof of the current token's behavior.",
+addressCheckUnavailable:"Address history unavailable",
+addressSameAsCreator:"Same address as creator; history is checked once."
+},
+ru:{
+selfdestruct:"Возможность самоуничтожения",externalCall:"Вызовы внешних контрактов",transferTax:"Налог на перевод",isInDex:"Обнаружена DEX-пара",holderConcentration:"Концентрация держателей / владельца",dexLiquidity:"Указанная ликвидность DEX",
+selfdestructDetail:"Контракт может иметь возможность самоуничтожения. Это серьёзный риск доступности контракта и активов.",
+externalCallDetail:"Выполнение контракта может зависеть от внешних контрактов. Это повод для проверки, но не доказательство вредоносности.",
+noDexDetail:"GoPlus не обнаружил подходящую торговую пару с основным токеном. Это само по себе не доказывает мошенничество.",
+concentrationDetail:"Расчёт по данным крупнейших держателей GoPlus. Распознаваемые DEX-пулы, сжигаемые, заблокированные и вестинговые кошельки исключаются, если их можно определить; другие метки могут влиять на показатель.",
+liquidityDetail:"Сумма ликвидности в USD по DEX-пулам, которые вернул GoPlus. Данные провайдера могут быть неполными.",
+antiWhale:"Ограничения Anti-Whale",
+antiWhaleModifiable:"Изменяемые Anti-Whale ограничения",
+tradingCooldown:"Задержка между сделками",
+personalSlippage:"Индивидуальный налог для адресов",
+fakeToken:"Подделка известного токена",
+antiWhaleDetail:"Контракт может ограничивать максимальный размер сделки или баланс одного кошелька. Такое правило может быть легитимным.",
+antiWhaleModifiableDetail:"Максимальный размер сделки или баланс кошелька могут изменяться. Слишком жёсткие настройки способны блокировать торговлю.",
+cooldownDetail:"Контракт может устанавливать минимальную паузу между транзакциями. Это ограничивает свободу торговли.",
+personalSlippageDetail:"Владелец может устанавливать разные налоги для отдельных адресов, потенциально ограничивая конкретных держателей.",
+fakeTokenDetail:"GoPlus распознал токен как подделку известного актива. Перед взаимодействием сравните адрес с настоящим контрактом.",
+airdropScam:"Обнаружение airdrop-мошенничества",
+trustList:"Список доверенных GoPlus",
+otherPotentialRisks:"Дополнительные предупреждения провайдера",
+lpLockedShare:"Указанная доля заблокированной LP",
+airdropDetail:"GoPlus отметил токен как мошеннический airdrop. Относись к неожиданным раздачам, ссылкам и требованиям подключить кошелёк как к опасным.",
+trustDetail:"Это отметка распознавания провайдера, а не гарантия безопасности. Отсутствие в списке не означает, что токен опасен.",
+otherRiskDetail:"Дополнительный текст предупреждения от GoPlus. Изучи конкретную проблему; произвольные баллы этому тексту не назначаются.",
+lpLockDetail:"Доля, отмеченная как заблокированная, только среди возвращённых 10 крупнейших LP-держателей. GoPlus поддерживает известные адреса блокировок; это не доказывает, что заблокирована вся ликвидность.",
+lpConcentration:"Крупнейший незаблокированный LP-держатель",
+lpNextUnlock:"Ближайшая разблокировка LP",
+lpPoolCount:"Обнаруженные DEX-пулы",
+lpConcentrationDetail:"Наибольшая доля одного незаблокированного LP-держателя без распознанной служебной метки среди возвращённых 10 крупнейших. Известные пулы, locker- и staking-адреса исключаются.",
+lpUnlockDetail:"Самая ранняя будущая дата разблокировки из возвращённых записей LP. Отсутствие записей не доказывает, что ликвидность разблокирована.",
+lpPoolCountDetail:"Количество DEX-пулов, возвращённых GoPlus для токена; покрытие провайдера может быть неполным.",
+sameCreatorScam:"Создатель связан с прошлыми honeypot-токенами",
+gasAbuse:"Признаки злоупотребления gas",
+creatorHistory:"История адреса создателя",
+ownerHistory:"История адреса владельца",
+creatorHistoryDetail:"GoPlus связывает этот адрес создателя с honeypot-токенами или ранее созданными мошенническими токенами.",
+ownerHistoryDetail:"GoPlus сообщает о рискованной активности этого адреса. Это данные провайдера, а не доказательство поведения текущего токена.",
+addressCheckUnavailable:"История адреса недоступна",
+addressSameAsCreator:"Совпадает с адресом создателя; история проверяется один раз."
+},
+es:{
+selfdestruct:"Capacidad de autodestrucción",externalCall:"Llamadas a contratos externos",transferTax:"Impuesto de transferencia",isInDex:"Par DEX reconocido",holderConcentration:"Concentración de titulares / propietario",dexLiquidity:"Liquidez DEX indicada",
+selfdestructDetail:"El contrato podría autodestruirse. Esto supone un riesgo grave para su disponibilidad y el acceso a los activos.",
+externalCallDetail:"La ejecución puede depender de contratos externos. Es una señal para revisar, no una prueba de actividad maliciosa.",
+noDexDetail:"GoPlus no identificó un par DEX válido con un token principal. Esto no demuestra por sí solo que sea una estafa.",
+concentrationDetail:"Calculado con los principales titulares de GoPlus. Se excluyen etiquetas reconocibles de pools DEX, tokens quemados, bloqueados y vesting cuando es posible; otras etiquetas pueden influir.",
+liquidityDetail:"Suma de la liquidez en USD comunicada para los pools DEX reconocidos. La cobertura puede ser incompleta.",
+antiWhale:"Límites anti-ballenas",
+antiWhaleModifiable:"Límites anti-ballenas modificables",
+tradingCooldown:"Espera entre operaciones",
+personalSlippage:"Impuesto específico por dirección",
+fakeToken:"Falsificación de un token conocido",
+antiWhaleDetail:"El contrato puede limitar el tamaño máximo de una operación o el saldo de una cartera. Puede ser una regla legítima.",
+antiWhaleModifiableDetail:"El límite de operación o saldo puede modificarse. Los ajustes demasiado restrictivos pueden bloquear el comercio.",
+cooldownDetail:"El contrato puede imponer una espera mínima entre transacciones.",
+personalSlippageDetail:"El propietario puede establecer impuestos diferentes para direcciones concretas, limitando potencialmente a ciertos titulares.",
+fakeTokenDetail:"GoPlus identifica este token como una falsificación de un activo conocido. Comprueba la dirección del contrato auténtico antes de interactuar.",
+airdropScam:"Detección de estafa de airdrop",
+trustList:"Lista de confianza de GoPlus",
+otherPotentialRisks:"Advertencias adicionales del proveedor",
+lpLockedShare:"Porción LP bloqueada comunicada",
+airdropDetail:"GoPlus marcó este token como una estafa de airdrop. Trata como peligrosos los reclamos, enlaces y solicitudes inesperadas de conexión de cartera.",
+trustDetail:"Es una señal del proveedor, no una garantía de seguridad. No aparecer en la lista no significa que el token sea peligroso.",
+otherRiskDetail:"Texto de advertencia adicional de GoPlus. Revisa el problema concreto; no se asigna una puntuación arbitraria.",
+lpLockDetail:"Porción bloqueada solo entre los 10 principales titulares LP devueltos. GoPlus admite direcciones de bloqueo conocidas; esto no demuestra que toda la liquidez esté bloqueada.",
+lpConcentration:"Mayor titular LP sin bloqueo",
+lpNextUnlock:"Próximo desbloqueo LP informado",
+lpPoolCount:"Pools DEX reconocidos",
+lpConcentrationDetail:"Mayor participación de un titular LP desbloqueado y sin etiqueta identificable entre los 10 principales devueltos. Se excluyen pools, bloqueadores y staking reconocibles.",
+lpUnlockDetail:"Fecha futura de desbloqueo más próxima en los registros LP devueltos. La ausencia de datos no demuestra que la liquidez esté desbloqueada.",
+lpPoolCountDetail:"Número de pools DEX devueltos por GoPlus; la cobertura puede ser incompleta.",
+sameCreatorScam:"Creador vinculado a honeypots anteriores",
+gasAbuse:"Comportamiento de abuso de gas",
+creatorHistory:"Historial de la dirección del creador",
+ownerHistory:"Historial de la dirección del propietario",
+creatorHistoryDetail:"GoPlus relaciona al creador con tokens honeypot o tokens fraudulentos creados anteriormente.",
+ownerHistoryDetail:"GoPlus informa de actividad riesgosa para esta dirección. Es información del proveedor, no una prueba sobre el token actual.",
+addressCheckUnavailable:"Historial de dirección no disponible",
+addressSameAsCreator:"Es la misma dirección que la del creador; se comprueba una sola vez."
+},
+de:{
+selfdestruct:"Selbstzerstörungsfunktion",externalCall:"Aufrufe externer Verträge",transferTax:"Transfersteuer",isInDex:"Erkanntes DEX-Paar",holderConcentration:"Konzentration von Haltern / Eigentümer",dexLiquidity:"Gemeldete DEX-Liquidität",
+selfdestructDetail:"Der Vertrag kann sich möglicherweise selbst zerstören. Dies ist ein erhebliches Risiko für Verfügbarkeit und Zugriff auf Vermögenswerte.",
+externalCallDetail:"Die Ausführung kann von externen Verträgen abhängen. Dies ist ein Prüfsignal, kein Beweis für bösartiges Verhalten.",
+noDexDetail:"GoPlus hat kein passendes DEX-Paar mit einem etablierten Token erkannt. Das beweist allein keinen Betrug.",
+concentrationDetail:"Berechnet anhand der größten von GoPlus gemeldeten Halter. Erkennbare DEX-Pools sowie Burn-, Lock- und Vesting-Adressen werden nach Möglichkeit ausgeschlossen; andere Markierungen können den Wert beeinflussen.",
+liquidityDetail:"Summe der gemeldeten USD-Liquidität erkannter DEX-Pools. Die Datenabdeckung kann unvollständig sein.",
+antiWhale:"Anti-Whale-Limits",
+antiWhaleModifiable:"Änderbare Anti-Whale-Limits",
+tradingCooldown:"Handelspause",
+personalSlippage:"Adressspezifische Steuer",
+fakeToken:"Fälschung eines bekannten Tokens",
+antiWhaleDetail:"Der Vertrag kann die maximale Transaktionsgröße oder das Wallet-Guthaben begrenzen. Dies kann eine legitime Token-Regel sein.",
+antiWhaleModifiableDetail:"Das Transaktions- oder Guthabenlimit kann geändert werden. Sehr restriktive Einstellungen können den Handel blockieren.",
+cooldownDetail:"Der Vertrag kann eine Mindestwartezeit zwischen Transaktionen erzwingen.",
+personalSlippageDetail:"Der Eigentümer kann für bestimmte Adressen unterschiedliche Steuersätze festlegen und dadurch einzelne Halter einschränken.",
+fakeTokenDetail:"GoPlus erkennt diesen Token als Fälschung eines bekannten Assets. Vergleiche vor einer Interaktion die echte Vertragsadresse.",
+airdropScam:"Erkennung von Airdrop-Betrug",
+trustList:"GoPlus-Vertrauensliste",
+otherPotentialRisks:"Zusätzliche Anbieterwarnungen",
+lpLockedShare:"Gemeldeter gesperrter LP-Anteil",
+airdropDetail:"GoPlus hat diesen Token als Airdrop-Betrug eingestuft. Unerwartete Token-Ansprüche, Links und Wallet-Anfragen sind gefährlich.",
+trustDetail:"Dies ist ein Erkennungssignal, keine Sicherheitsgarantie. Das Fehlen in der Liste bedeutet nicht, dass der Token riskant ist.",
+otherRiskDetail:"Zusätzlicher Warnhinweis von GoPlus. Prüfe das konkrete Problem; kein willkürlicher Zahlenwert wird zugewiesen.",
+lpLockDetail:"Als gesperrt gemeldeter Anteil nur unter den zehn größten LP-Haltern. GoPlus unterstützt bekannte Lock-Adressen; dies beweist nicht, dass die gesamte Liquidität gesperrt ist.",
+lpConcentration:"Größter nicht gesperrter LP-Halter",
+lpNextUnlock:"Nächste gemeldete LP-Entsperrung",
+lpPoolCount:"Erkannte DEX-Pools",
+lpConcentrationDetail:"Größter Anteil eines nicht gesperrten, nicht gekennzeichneten LP-Halters unter den zehn zurückgegebenen größten Haltern. Erkennbare Pools, Locker und Staking-Adressen werden ausgeschlossen.",
+lpUnlockDetail:"Frühestes zukünftiges Freigabedatum in den zurückgegebenen LP-Sperrdaten. Fehlende Daten beweisen nicht, dass Liquidität entsperrt ist.",
+lpPoolCountDetail:"Anzahl der von GoPlus zurückgegebenen DEX-Pools; die Abdeckung kann unvollständig sein.",
+sameCreatorScam:"Ersteller mit früheren Honeypots verknüpft",
+gasAbuse:"Gas-Missbrauchsverhalten",
+creatorHistory:"Adressverlauf des Erstellers",
+ownerHistory:"Adressverlauf des Eigentümers",
+creatorHistoryDetail:"GoPlus verbindet diesen Ersteller mit Honeypot- oder zuvor erstellten Betrugstoken.",
+ownerHistoryDetail:"GoPlus meldet riskante Aktivitäten für diese Adresse. Dies sind Anbieterinformationen, kein Beweis für das Verhalten des aktuellen Tokens.",
+addressCheckUnavailable:"Adressverlauf nicht verfügbar",
+addressSameAsCreator:"Dieselbe Adresse wie der Ersteller; wird nur einmal geprüft."
+},
+fr:{
+selfdestruct:"Capacité d’autodestruction",externalCall:"Appels à des contrats externes",transferTax:"Taxe de transfert",isInDex:"Paire DEX reconnue",holderConcentration:"Concentration des détenteurs / propriétaire",dexLiquidity:"Liquidité DEX déclarée",
+selfdestructDetail:"Le contrat pourrait s’autodétruire. Cela présente un risque important pour sa disponibilité et l’accès aux actifs.",
+externalCallDetail:"L’exécution peut dépendre de contrats externes. C’est un signal à examiner, pas une preuve de comportement malveillant.",
+noDexDetail:"GoPlus n’a pas identifié de paire DEX admissible avec un jeton majeur. Cela ne prouve pas à lui seul une fraude.",
+concentrationDetail:"Calcul basé sur les principaux détenteurs renvoyés par GoPlus. Les pools DEX, jetons brûlés, verrouillés et vesting identifiables sont exclus lorsque possible ; d’autres étiquettes peuvent influencer le résultat.",
+liquidityDetail:"Somme des liquidités en USD déclarées pour les pools DEX reconnus. La couverture du fournisseur peut être incomplète.",
+antiWhale:"Limites anti-baleines",
+antiWhaleModifiable:"Limites anti-baleines modifiables",
+tradingCooldown:"Délai entre transactions",
+personalSlippage:"Taxe spécifique à une adresse",
+fakeToken:"Contrefaçon d’un jeton connu",
+antiWhaleDetail:"Le contrat peut limiter le montant maximal d’une transaction ou le solde d’un portefeuille. Cette règle peut être légitime.",
+antiWhaleModifiableDetail:"La limite de transaction ou de solde peut être modifiée. Des réglages trop stricts peuvent bloquer les échanges.",
+cooldownDetail:"Le contrat peut imposer un délai minimal entre les transactions.",
+personalSlippageDetail:"Le propriétaire peut définir des taxes différentes pour certaines adresses et potentiellement restreindre certains détenteurs.",
+fakeTokenDetail:"GoPlus identifie ce jeton comme une contrefaçon d’un actif connu. Vérifiez l’adresse du contrat authentique avant toute interaction.",
+airdropScam:"Détection d’arnaque par airdrop",
+trustList:"Liste de confiance GoPlus",
+otherPotentialRisks:"Avertissements supplémentaires du fournisseur",
+lpLockedShare:"Part LP verrouillée déclarée",
+airdropDetail:"GoPlus a signalé ce jeton comme une arnaque par airdrop. Méfiez-vous des réclamations, liens et demandes de connexion inattendus.",
+trustDetail:"Signal de reconnaissance, pas garantie de sécurité. L’absence de la liste ne signifie pas que le jeton est risqué.",
+otherRiskDetail:"Avertissement supplémentaire de GoPlus. Examinez le problème précis ; aucun score arbitraire ne lui est attribué.",
+lpLockDetail:"Part déclarée verrouillée parmi les dix principaux détenteurs LP retournés. GoPlus prend en charge les adresses connues ; cela ne prouve pas que toute la liquidité est verrouillée.",
+lpConcentration:"Plus grand détenteur LP non verrouillé",
+lpNextUnlock:"Prochaine libération LP signalée",
+lpPoolCount:"Pools DEX reconnus",
+lpConcentrationDetail:"Part la plus élevée détenue par un détenteur LP non verrouillé et sans étiquette identifiable parmi les dix premiers retournés. Les pools, lockers et adresses de staking identifiables sont exclus.",
+lpUnlockDetail:"Date future de déverrouillage la plus proche dans les données LP retournées. L’absence de données ne prouve pas que la liquidité est déverrouillée.",
+lpPoolCountDetail:"Nombre de pools DEX retournés par GoPlus ; la couverture peut être incomplète.",
+sameCreatorScam:"Créateur lié à d’anciens honeypots",
+gasAbuse:"Comportement d’abus de gas",
+creatorHistory:"Historique de l’adresse du créateur",
+ownerHistory:"Historique de l’adresse du propriétaire",
+creatorHistoryDetail:"GoPlus associe ce créateur à des jetons honeypot ou à des jetons frauduleux créés auparavant.",
+ownerHistoryDetail:"GoPlus signale une activité risquée pour cette adresse. Il s’agit d’informations du fournisseur, pas d’une preuve concernant le jeton actuel.",
+addressCheckUnavailable:"Historique d’adresse indisponible",
+addressSameAsCreator:"Même adresse que le créateur ; vérifiée une seule fois."
+},
+pt:{
+selfdestruct:"Capacidade de autodestruição",externalCall:"Chamadas a contratos externos",transferTax:"Taxa de transferência",isInDex:"Par DEX reconhecido",holderConcentration:"Concentração de detentores / proprietário",dexLiquidity:"Liquidez DEX informada",
+selfdestructDetail:"O contrato pode conseguir se autodestruir. Isso representa um risco sério para a disponibilidade e o acesso aos ativos.",
+externalCallDetail:"A execução pode depender de contratos externos. É um sinal para análise, não uma prova de comportamento malicioso.",
+noDexDetail:"O GoPlus não identificou um par DEX qualificado com um token principal. Isso, por si só, não prova fraude.",
+concentrationDetail:"Calculado com os maiores detentores retornados pelo GoPlus. Pools DEX, tokens queimados, bloqueados e vesting identificáveis são excluídos quando possível; outras etiquetas podem influenciar o valor.",
+liquidityDetail:"Soma da liquidez em USD informada para pools DEX reconhecidos. A cobertura pode estar incompleta.",
+antiWhale:"Limites anti-baleias",
+antiWhaleModifiable:"Limites anti-baleias modificáveis",
+tradingCooldown:"Intervalo entre operações",
+personalSlippage:"Taxa específica por endereço",
+fakeToken:"Falsificação de token conhecido",
+antiWhaleDetail:"O contrato pode limitar o tamanho máximo de uma operação ou o saldo de uma carteira. Isso pode ser uma regra legítima.",
+antiWhaleModifiableDetail:"O limite de operação ou saldo pode ser alterado. Configurações muito restritivas podem bloquear negociações.",
+cooldownDetail:"O contrato pode impor um intervalo mínimo entre transações.",
+personalSlippageDetail:"O proprietário pode definir taxas diferentes para endereços específicos, restringindo potencialmente certos detentores.",
+fakeTokenDetail:"O GoPlus identifica este token como falsificação de um ativo conhecido. Compare o endereço do contrato autêntico antes de interagir.",
+airdropScam:"Detecção de golpe de airdrop",
+trustList:"Lista de confiança GoPlus",
+otherPotentialRisks:"Avisos adicionais do provedor",
+lpLockedShare:"Parcela LP bloqueada informada",
+airdropDetail:"O GoPlus sinalizou este token como golpe de airdrop. Trate reivindicações, links e pedidos inesperados de conexão como perigosos.",
+trustDetail:"Sinal de reconhecimento, não garantia de segurança. A ausência na lista não significa que o token seja arriscado.",
+otherRiskDetail:"Alerta adicional do GoPlus. Analise o problema específico; nenhum peso arbitrário é atribuído.",
+lpLockDetail:"Parcela bloqueada apenas entre os 10 maiores detentores LP retornados. O GoPlus oferece suporte a endereços conhecidos; isso não prova que toda a liquidez esteja bloqueada.",
+lpConcentration:"Maior detentor LP desbloqueado",
+lpNextUnlock:"Próximo desbloqueio LP informado",
+lpPoolCount:"Pools DEX reconhecidos",
+lpConcentrationDetail:"Maior participação de um detentor LP desbloqueado e sem etiqueta identificável entre os 10 maiores retornados. Pools, lockers e staking reconhecíveis são excluídos.",
+lpUnlockDetail:"Data futura de desbloqueio mais próxima nos registros LP retornados. A ausência de dados não prova que a liquidez esteja desbloqueada.",
+lpPoolCountDetail:"Número de pools DEX retornados pelo GoPlus; a cobertura pode estar incompleta.",
+sameCreatorScam:"Criador associado a honeypots anteriores",
+gasAbuse:"Comportamento de abuso de gas",
+creatorHistory:"Histórico do endereço do criador",
+ownerHistory:"Histórico do endereço do proprietário",
+creatorHistoryDetail:"O GoPlus associa este criador a tokens honeypot ou a tokens fraudulentos criados anteriormente.",
+ownerHistoryDetail:"O GoPlus relata atividade arriscada para este endereço. São informações do provedor, não prova sobre o token atual.",
+addressCheckUnavailable:"Histórico do endereço indisponível",
+addressSameAsCreator:"Mesmo endereço do criador; verificado apenas uma vez."
+},
+tr:{
+selfdestruct:"Kendini imha etme yeteneği",externalCall:"Harici sözleşme çağrıları",transferTax:"Transfer vergisi",isInDex:"Tanınan DEX işlem çifti",holderConcentration:"Sahip / büyük yatırımcı yoğunluğu",dexLiquidity:"Bildirilen DEX likiditesi",
+selfdestructDetail:"Sözleşme kendini imha edebilir. Bu, kullanılabilirlik ve varlıklara erişim açısından ciddi bir risktir.",
+externalCallDetail:"Sözleşmenin çalışması harici sözleşmelere bağlı olabilir. Bu bir inceleme sinyalidir, kötü niyet kanıtı değildir.",
+noDexDetail:"GoPlus, yaygın bir token ile uygun bir DEX çifti bulamadı. Bu tek başına dolandırıcılık kanıtı değildir.",
+concentrationDetail:"GoPlus tarafından döndürülen en büyük sahiplerin verilerine dayanır. Tanınabilen DEX havuzları, yakılmış, kilitli ve vesting adresleri mümkün olduğunda hariç tutulur; diğer etiketler sonucu etkileyebilir.",
+liquidityDetail:"Tanınan DEX havuzları için bildirilen USD likiditesinin toplamı. Sağlayıcı verileri eksik olabilir.",
+antiWhale:"Anti-whale sınırları",
+antiWhaleModifiable:"Değiştirilebilir anti-whale sınırları",
+tradingCooldown:"İşlem bekleme süresi",
+personalSlippage:"Adrese özel vergi kontrolü",
+fakeToken:"Bilinen bir tokenin sahtesi",
+antiWhaleDetail:"Sözleşme işlem miktarını veya tek bir cüzdanın bakiyesini sınırlayabilir. Bu meşru bir token kuralı olabilir.",
+antiWhaleModifiableDetail:"İşlem veya bakiye sınırı değiştirilebilir. Çok kısıtlayıcı ayarlar işlemleri engelleyebilir.",
+cooldownDetail:"Sözleşme işlemler arasında asgari bekleme süresi uygulayabilir.",
+personalSlippageDetail:"Sahip belirli adresler için farklı vergi oranları belirleyerek bazı sahiplerin işlemlerini kısıtlayabilir.",
+fakeTokenDetail:"GoPlus bu tokeni bilinen bir varlığın sahtesi olarak tanımlıyor. Etkileşimden önce gerçek sözleşme adresini karşılaştırın.",
+airdropScam:"Airdrop dolandırıcılığı tespiti",
+trustList:"GoPlus güven listesi",
+otherPotentialRisks:"Sağlayıcının ek uyarıları",
+lpLockedShare:"Bildirilen kilitli LP payı",
+airdropDetail:"GoPlus bu tokeni airdrop dolandırıcılığı olarak işaretledi. Beklenmedik token taleplerini, bağlantıları ve cüzdan bağlama isteklerini tehlikeli kabul edin.",
+trustDetail:"Bu bir tanıma sinyalidir, güvenlik garantisi değildir. Listede bulunmaması tokenin riskli olduğu anlamına gelmez.",
+otherRiskDetail:"GoPlus tarafından sağlanan ek uyarı metni. Belirtilen sorunu inceleyin; keyfî sayısal puan verilmez.",
+lpLockDetail:"Yalnızca döndürülen en büyük 10 LP sahibinde kilitli bildirilen pay. GoPlus bilinen kilit adreslerini destekler; bu tüm likiditenin kilitli olduğunu kanıtlamaz.",
+lpConcentration:"En büyük kilitsiz LP sahibi",
+lpNextUnlock:"Bildirilen sonraki LP kilit açılışı",
+lpPoolCount:"Tanınan DEX havuzları",
+lpConcentrationDetail:"Döndürülen en büyük 10 kişi arasında, tanımlanabilir etiketi olmayan kilitsiz bir LP sahibinin en büyük payı. Tanınan havuz, kilitleyici ve staking adresleri hariç tutulur.",
+lpUnlockDetail:"Döndürülen LP kilit kayıtlarındaki en yakın gelecek kilit açma tarihi. Kayıt olmaması likiditenin kilitsiz olduğunu kanıtlamaz.",
+lpPoolCountDetail:"GoPlus tarafından döndürülen DEX havuzu sayısı; sağlayıcı kapsamı eksik olabilir.",
+sameCreatorScam:"Önceki honeypot tokenleriyle bağlantılı oluşturucu",
+gasAbuse:"Gas kötüye kullanım davranışı",
+creatorHistory:"Oluşturucu adres geçmişi",
+ownerHistory:"Sahip adres geçmişi",
+creatorHistoryDetail:"GoPlus bu oluşturucuyu honeypot tokenleri veya daha önce oluşturulmuş dolandırıcılık tokenleriyle ilişkilendiriyor.",
+ownerHistoryDetail:"GoPlus bu adres için riskli etkinlik bildiriyor. Bu sağlayıcı istihbaratıdır; mevcut tokenin davranışının kanıtı değildir.",
+addressCheckUnavailable:"Adres geçmişi kullanılamıyor",
+addressSameAsCreator:"Oluşturucuyla aynı adres; yalnızca bir kez kontrol edildi."
+},
+zh:{
+selfdestruct:"自毁能力",externalCall:"外部合约调用",transferTax:"转账税",isInDex:"已识别的 DEX 交易对",holderConcentration:"持有人 / 所有者集中度",dexLiquidity:"报告的 DEX 流动性",
+selfdestructDetail:"合约可能具有自毁能力，这会严重影响合约可用性和资产访问。",
+externalCallDetail:"合约执行可能依赖外部合约。这是需要审查的信号，并不代表恶意行为已得到证实。",
+noDexDetail:"GoPlus 未识别到符合条件的主流代币 DEX 交易对。这本身不能证明代币是骗局。",
+concentrationDetail:"根据 GoPlus 返回的大户数据计算。可识别的 DEX 池、销毁、锁定和归属钱包会尽可能排除；其他标签可能影响数值。",
+liquidityDetail:"已识别 DEX 池所报告的美元流动性总和。数据覆盖可能不完整。",
+antiWhale:"反巨鲸限制",
+antiWhaleModifiable:"可修改的反巨鲸限制",
+tradingCooldown:"交易冷却时间",
+personalSlippage:"地址级税率控制",
+fakeToken:"知名代币仿冒品",
+antiWhaleDetail:"合约可以限制单笔交易上限或单个钱包持仓。此类规则也可能是正常设计。",
+antiWhaleModifiableDetail:"交易或持仓上限可能被修改。过于严格的设置可能阻止交易。",
+cooldownDetail:"合约可以强制要求两笔交易之间存在最短等待时间。",
+personalSlippageDetail:"所有者可以为特定地址设置不同税率，可能限制某些持有者交易。",
+fakeTokenDetail:"GoPlus 将此代币识别为知名资产的仿冒品。交互前请核对真实合约地址。",
+airdropScam:"空投诈骗检测",
+trustList:"GoPlus 信任名单",
+otherPotentialRisks:"提供方的其他风险提示",
+lpLockedShare:"报告的已锁定 LP 占比",
+airdropDetail:"GoPlus 将此代币标记为空投诈骗。请警惕意外的代币领取、链接和连接钱包请求。",
+trustDetail:"这是提供方的识别信号，并非安全保证。不在名单中并不代表代币有风险。",
+otherRiskDetail:"GoPlus 提供的额外风险提示。请检查具体问题；不会臆造数值权重。",
+lpLockDetail:"仅统计返回的前 10 名 LP 持有人中被报告为锁定的比例。GoPlus 仅支持已知锁仓地址；这不能证明全部流动性都已锁定。",
+lpConcentration:"最大未锁定 LP 持有人",
+lpNextUnlock:"报告的下一次 LP 解锁",
+lpPoolCount:"已识别的 DEX 池",
+lpConcentrationDetail:"返回的前 10 名中，单个未锁定且无可识别标签的 LP 持有人所占的最大份额。可识别的池、锁仓和质押地址会被排除。",
+lpUnlockDetail:"返回的 LP 锁仓记录中最早的未来解锁日期。缺少记录并不能证明流动性未锁定。",
+lpPoolCountDetail:"GoPlus 为该代币返回的 DEX 池数量；提供方覆盖可能不完整。",
+sameCreatorScam:"创建者与过往蜜罐代币有关",
+gasAbuse:"Gas 滥用行为",
+creatorHistory:"创建者地址历史",
+ownerHistory:"所有者地址历史",
+creatorHistoryDetail:"GoPlus 将此创建者与蜜罐代币或其先前创建的诈骗代币关联起来。",
+ownerHistoryDetail:"GoPlus 报告此地址存在风险活动。这是提供方情报，并非当前代币行为的证明。",
+addressCheckUnavailable:"地址历史不可用",
+addressSameAsCreator:"与创建者地址相同；仅检查一次。"
+},
+ar:{
+selfdestruct:"إمكانية التدمير الذاتي",externalCall:"استدعاءات العقود الخارجية",transferTax:"ضريبة التحويل",isInDex:"زوج DEX معروف",holderConcentration:"تركيز الحائزين / المالك",dexLiquidity:"سيولة DEX المُبلغ عنها",
+selfdestructDetail:"قد يتمكن العقد من تدمير نفسه. يشكل ذلك خطراً كبيراً على إتاحة العقد والوصول إلى الأصول.",
+externalCallDetail:"قد يعتمد تنفيذ العقد على عقود خارجية. هذه إشارة تستحق المراجعة وليست دليلاً على سلوك ضار.",
+noDexDetail:"لم يتعرف GoPlus على زوج DEX مؤهل مع رمز رئيسي. هذا لا يثبت وحده وجود احتيال.",
+concentrationDetail:"محسوب من بيانات كبار الحائزين التي أعادها GoPlus. تُستبعد مجمعات DEX وعناوين الحرق والقفل والاستحقاق المعروفة متى أمكن؛ وقد تؤثر التسميات الأخرى في النسبة.",
+liquidityDetail:"مجموع السيولة بالدولار التي أبلغت عنها مجمعات DEX المعروفة. قد تكون تغطية البيانات غير مكتملة.",
+antiWhale:"قيود مكافحة الحيتان",
+antiWhaleModifiable:"قيود مكافحة الحيتان القابلة للتعديل",
+tradingCooldown:"فترة انتظار التداول",
+personalSlippage:"ضريبة مخصصة لكل عنوان",
+fakeToken:"رمز مقلد لأصل معروف",
+antiWhaleDetail:"يمكن للعقد تحديد الحد الأقصى للصفقة أو رصيد المحفظة. وقد تكون هذه قاعدة مشروعة للرمز.",
+antiWhaleModifiableDetail:"يمكن تعديل حد الصفقة أو الرصيد. وقد تؤدي الإعدادات شديدة التقييد إلى منع التداول.",
+cooldownDetail:"يمكن للعقد فرض حد أدنى للانتظار بين المعاملات.",
+personalSlippageDetail:"يمكن للمالك تحديد ضرائب مختلفة لعناوين معينة، مما قد يقيّد بعض الحائزين.",
+fakeTokenDetail:"يتعرف GoPlus على هذا الرمز باعتباره نسخة مقلدة من أصل معروف. تحقق من عنوان العقد الأصلي قبل التفاعل.",
+airdropScam:"كشف احتيال التوزيع المجاني",
+trustList:"قائمة GoPlus الموثوقة",
+otherPotentialRisks:"تحذيرات إضافية من مزود البيانات",
+lpLockedShare:"حصة LP المقفلة المُبلغ عنها",
+airdropDetail:"صنّف GoPlus هذا الرمز على أنه احتيال توزيع مجاني. تعامل بحذر مع المطالبات والروابط وطلبات ربط المحفظة غير المتوقعة.",
+trustDetail:"هذه إشارة تعرف وليست ضماناً للسلامة. عدم الظهور في القائمة لا يعني أن الرمز محفوف بالمخاطر.",
+otherRiskDetail:"نص تحذير إضافي من GoPlus. راجع المشكلة المحددة؛ لا يُمنح وزن رقمي اعتباطي.",
+lpLockDetail:"الحصة المقفلة بين أكبر 10 حائزي LP المعادين فقط. يدعم GoPlus عناوين القفل المعروفة؛ وهذا لا يثبت أن كل السيولة مقفلة.",
+lpConcentration:"أكبر حائز LP غير مقفل",
+lpNextUnlock:"موعد فتح LP التالي المُبلغ عنه",
+lpPoolCount:"مجمعات DEX المعروفة",
+lpConcentrationDetail:"أكبر حصة لحائز LP غير مقفل ولا يحمل تسمية معروفة ضمن أكبر 10 نتائج. تُستبعد المجمعات وعناوين القفل والتخزين المعروفة.",
+lpUnlockDetail:"أقرب تاريخ فتح مستقبلي في سجلات LP المعادة. غياب السجلات لا يثبت أن السيولة غير مقفلة.",
+lpPoolCountDetail:"عدد مجمعات DEX التي أعادها GoPlus لهذا الرمز؛ قد تكون تغطية المزود غير مكتملة.",
+sameCreatorScam:"ارتباط المنشئ بعمليات احتيال Honeypot سابقة",
+gasAbuse:"سلوك إساءة استخدام الغاز",
+creatorHistory:"سجل عنوان المنشئ",
+ownerHistory:"سجل عنوان المالك",
+creatorHistoryDetail:"يربط GoPlus هذا المنشئ برموز honeypot أو برموز احتيالية أنشأها سابقاً.",
+ownerHistoryDetail:"يبلغ GoPlus عن نشاط محفوف بالمخاطر لهذا العنوان. هذه معلومات من المزود وليست دليلاً على سلوك الرمز الحالي.",
+addressCheckUnavailable:"سجل العنوان غير متاح",
+addressSameAsCreator:"العنوان نفسه للمنشئ؛ يتم فحصه مرة واحدة فقط."
+},
+hi:{
+selfdestruct:"स्वयं नष्ट करने की क्षमता",externalCall:"बाहरी कॉन्ट्रैक्ट कॉल",transferTax:"ट्रांसफर टैक्स",isInDex:"पहचाना गया DEX जोड़ा",holderConcentration:"धारक / मालिक का संकेंद्रण",dexLiquidity:"रिपोर्ट की गई DEX लिक्विडिटी",
+selfdestructDetail:"कॉन्ट्रैक्ट स्वयं को नष्ट कर सकता है। इससे कॉन्ट्रैक्ट की उपलब्धता और संपत्तियों तक पहुंच को गंभीर जोखिम हो सकता है।",
+externalCallDetail:"कॉन्ट्रैक्ट का निष्पादन बाहरी कॉन्ट्रैक्ट पर निर्भर हो सकता है। यह जांच का संकेत है, दुर्भावना का प्रमाण नहीं।",
+noDexDetail:"GoPlus को किसी प्रमुख टोकन के साथ योग्य DEX जोड़ा नहीं मिला। यह अपने आप में धोखाधड़ी का प्रमाण नहीं है।",
+concentrationDetail:"GoPlus के बड़े धारकों के डेटा पर आधारित। पहचाने जा सकने वाले DEX पूल, बर्न, लॉक और वेस्टिंग पते संभव होने पर हटाए जाते हैं; अन्य टैग आंकड़े को प्रभावित कर सकते हैं।",
+liquidityDetail:"पहचाने गए DEX पूल की रिपोर्ट की गई USD लिक्विडिटी का योग। डेटा कवरेज अधूरा हो सकता है।",
+antiWhale:"एंटी-व्हेल सीमाएँ",
+antiWhaleModifiable:"बदली जा सकने वाली एंटी-व्हेल सीमाएँ",
+tradingCooldown:"ट्रेडिंग कूलडाउन",
+personalSlippage:"पते के अनुसार टैक्स नियंत्रण",
+fakeToken:"प्रसिद्ध टोकन की नकली प्रति",
+antiWhaleDetail:"कॉन्ट्रैक्ट अधिकतम लेनदेन या वॉलेट बैलेंस सीमित कर सकता है। यह वैध टोकन नियम भी हो सकता है।",
+antiWhaleModifiableDetail:"लेनदेन या बैलेंस सीमा बदली जा सकती है। बहुत सख्त सेटिंग ट्रेडिंग रोक सकती है।",
+cooldownDetail:"कॉन्ट्रैक्ट लेनदेन के बीच न्यूनतम प्रतीक्षा समय लागू कर सकता है।",
+personalSlippageDetail:"मालिक चुनिंदा पतों के लिए अलग टैक्स दरें तय कर सकता है, जिससे कुछ धारकों की ट्रेडिंग सीमित हो सकती है।",
+fakeTokenDetail:"GoPlus इस टोकन को किसी प्रसिद्ध एसेट की नकली प्रति के रूप में पहचानता है। लेनदेन से पहले असली कॉन्ट्रैक्ट पता जांचें।",
+airdropScam:"एयरड्रॉप धोखाधड़ी पहचान",
+trustList:"GoPlus भरोसेमंद सूची",
+otherPotentialRisks:"प्रदाता की अतिरिक्त चेतावनियाँ",
+lpLockedShare:"रिपोर्ट किया गया लॉक्ड LP हिस्सा",
+airdropDetail:"GoPlus ने इस टोकन को एयरड्रॉप धोखाधड़ी के रूप में चिह्नित किया है। अनचाहे टोकन दावों, लिंक और वॉलेट अनुरोधों को खतरनाक मानें।",
+trustDetail:"यह पहचान का संकेत है, सुरक्षा की गारंटी नहीं। सूची में न होना यह नहीं दर्शाता कि टोकन जोखिमपूर्ण है।",
+otherRiskDetail:"GoPlus द्वारा दिया गया अतिरिक्त चेतावनी पाठ। विशिष्ट समस्या की समीक्षा करें; मनमाना संख्यात्मक भार नहीं दिया जाता।",
+lpLockDetail:"केवल लौटाए गए शीर्ष 10 LP धारकों में लॉक के रूप में रिपोर्ट किया गया हिस्सा। GoPlus ज्ञात लॉक पतों का समर्थन करता है; इससे पूरी लिक्विडिटी लॉक होना साबित नहीं होता।",
+lpConcentration:"सबसे बड़ा अनलॉक LP धारक",
+lpNextUnlock:"रिपोर्ट की गई अगली LP अनलॉक तारीख",
+lpPoolCount:"पहचाने गए DEX पूल",
+lpConcentrationDetail:"लौटाए गए शीर्ष 10 में किसी एक अनलॉक और बिना पहचाने गए लेबल वाले LP धारक की सबसे बड़ी हिस्सेदारी। पहचाने गए पूल, लॉकर्स और स्टेकिंग पते हटाए जाते हैं।",
+lpUnlockDetail:"लौटे LP लॉक रिकॉर्ड में सबसे नज़दीकी भविष्य की अनलॉक तारीख। रिकॉर्ड न होना यह साबित नहीं करता कि लिक्विडिटी अनलॉक है।",
+lpPoolCountDetail:"इस टोकन के लिए GoPlus द्वारा लौटाए गए DEX पूलों की संख्या; प्रदाता कवरेज अधूरी हो सकती है।",
+sameCreatorScam:"निर्माता का पुराने honeypot टोकन से संबंध",
+gasAbuse:"गैस दुरुपयोग व्यवहार",
+creatorHistory:"निर्माता पते का इतिहास",
+ownerHistory:"मालिक पते का इतिहास",
+creatorHistoryDetail:"GoPlus इस निर्माता को honeypot टोकन या पहले बनाए गए धोखाधड़ी वाले टोकन से जोड़ता है।",
+ownerHistoryDetail:"GoPlus इस पते के लिए जोखिमपूर्ण गतिविधि बताता है। यह प्रदाता की जानकारी है, वर्तमान टोकन के व्यवहार का प्रमाण नहीं।",
+addressCheckUnavailable:"पते का इतिहास उपलब्ध नहीं",
+addressSameAsCreator:"निर्माता के समान पता; केवल एक बार जांचा गया।"
+}
+};
+
 const networkNames={
 "1":"Ethereum",
 "56":"BNB Chain",
@@ -1003,6 +1423,8 @@ const confirmLanguage=document.getElementById("confirmLanguage");
 const networkSelect=document.getElementById("network");
 const contractInput=document.getElementById("contract");
 const scanButton=document.getElementById("scanButton");
+const monitorButton=document.getElementById("monitorButton");
+const monitorStatus=document.getElementById("monitorStatus");
 const errorBox=document.getElementById("error");
 const resultBox=document.getElementById("result");
 const scoreElement=document.getElementById("score");
@@ -1017,9 +1439,46 @@ const supportedLanguages=["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 let currentLanguage="en";
 let lastAnalysis=null;
 let animationFrame=null;
+let monitoring=false;
+let scanInProgress=false;
+let monitorTimer=null;
+let monitoredToken=null;
+const MONITOR_INTERVAL=15*60*1000;
+
+
+const liquidityHistoryTranslations={
+en:{liquidityTrend:"Observed liquidity change",liquidityTrendDetail:"Compared with an earlier scan on this device. This is a local observation, not complete on-chain TVL history. A sharp fall can have multiple causes and is not proof of a rug pull.",liquidityHistoryFirst:"Not enough local history yet"},
+ru:{liquidityTrend:"Изменение ликвидности по наблюдениям",liquidityTrendDetail:"Сравнение с предыдущим сканированием на этом устройстве. Это локальные наблюдения, а не полная история TVL в блокчейне. Резкое падение может иметь разные причины и само по себе не доказывает Rug Pull.",liquidityHistoryFirst:"Пока недостаточно локальной истории"},
+es:{liquidityTrend:"Cambio de liquidez observado",liquidityTrendDetail:"Comparación con un escaneo anterior en este dispositivo. Es una observación local, no un historial completo de TVL en cadena. Una caída brusca puede tener varias causas y no demuestra por sí sola un rug pull.",liquidityHistoryFirst:"Aún no hay suficiente historial local"},
+de:{liquidityTrend:"Beobachtete Liquiditätsänderung",liquidityTrendDetail:"Vergleich mit einem früheren Scan auf diesem Gerät. Dies ist eine lokale Beobachtung, keine vollständige On-Chain-TVL-Historie. Ein starker Rückgang kann mehrere Ursachen haben und beweist allein keinen Rug Pull.",liquidityHistoryFirst:"Noch nicht genügend lokale Historie"},
+fr:{liquidityTrend:"Évolution observée de la liquidité",liquidityTrendDetail:"Comparaison avec une analyse précédente sur cet appareil. Il s’agit d’une observation locale, pas d’un historique TVL complet sur la blockchain. Une forte baisse peut avoir plusieurs causes et ne prouve pas à elle seule un rug pull.",liquidityHistoryFirst:"Historique local encore insuffisant"},
+pt:{liquidityTrend:"Variação de liquidez observada",liquidityTrendDetail:"Comparação com uma análise anterior neste dispositivo. É uma observação local, não um histórico completo de TVL on-chain. Uma queda acentuada pode ter várias causas e não prova, por si só, um rug pull.",liquidityHistoryFirst:"Ainda não há histórico local suficiente"},
+tr:{liquidityTrend:"Gözlemlenen likidite değişimi",liquidityTrendDetail:"Bu cihazdaki önceki taramayla karşılaştırma. Bu yerel bir gözlemdir; zincir üzerindeki tam TVL geçmişi değildir. Keskin düşüşlerin birden fazla nedeni olabilir ve tek başına rug pull kanıtı değildir.",liquidityHistoryFirst:"Henüz yeterli yerel geçmiş yok"},
+zh:{liquidityTrend:"观察到的流动性变化",liquidityTrendDetail:"与此设备上的较早扫描进行比较。这是本地观察记录，并非完整的链上 TVL 历史。大幅下降可能有多种原因，不能单独证明发生了 Rug Pull。",liquidityHistoryFirst:"本地历史记录暂不足"},
+ar:{liquidityTrend:"تغير السيولة المرصود",liquidityTrendDetail:"مقارنة بفحص سابق على هذا الجهاز. هذه ملاحظة محلية وليست سجل TVL كاملاً على السلسلة. قد يكون للانخفاض الحاد أسباب متعددة ولا يثبت وحده حدوث سحب احتيالي للسيولة.",liquidityHistoryFirst:"لا يوجد سجل محلي كافٍ بعد"},
+hi:{liquidityTrend:"देखा गया लिक्विडिटी बदलाव",liquidityTrendDetail:"इस डिवाइस पर पिछले स्कैन से तुलना। यह स्थानीय अवलोकन है, पूरी ऑन-चेन TVL हिस्ट्री नहीं। तेज गिरावट के कई कारण हो सकते हैं और यह अकेले rug pull साबित नहीं करती।",liquidityHistoryFirst:"अभी पर्याप्त स्थानीय इतिहास नहीं"}
+};
+for(const language of Object.keys(liquidityHistoryTranslations))Object.assign(advancedTranslations[language],liquidityHistoryTranslations[language]);
+
+
+const monitorTranslations={
+en:{monitorStart:"START AUTO MONITORING",monitorStop:"STOP AUTO MONITORING",monitorOff:"Automatic monitoring is off.",monitorOn:"Monitoring this token every 15 minutes while this page is open.",monitorPaused:"Monitoring paused while this page is in the background.",monitorNeedScan:"Scan a token first to start monitoring.",monitorUpdated:"Automatic check completed."},
+ru:{monitorStart:"ВКЛЮЧИТЬ МОНИТОРИНГ",monitorStop:"ОСТАНОВИТЬ МОНИТОРИНГ",monitorOff:"Автоматический мониторинг выключен.",monitorOn:"Проверка этого токена каждые 15 минут, пока страница открыта.",monitorPaused:"Мониторинг приостановлен, пока страница работает в фоне.",monitorNeedScan:"Сначала проверь токен, чтобы включить мониторинг.",monitorUpdated:"Автоматическая проверка завершена."},
+es:{monitorStart:"INICIAR MONITORIZACIÓN",monitorStop:"DETENER MONITORIZACIÓN",monitorOff:"La monitorización automática está desactivada.",monitorOn:"Este token se comprueba cada 15 minutos mientras la página está abierta.",monitorPaused:"La monitorización se pausa cuando la página está en segundo plano.",monitorNeedScan:"Primero analiza un token para iniciar la monitorización.",monitorUpdated:"Comprobación automática completada."},
+de:{monitorStart:"AUTOMATISCHE ÜBERWACHUNG STARTEN",monitorStop:"ÜBERWACHUNG STOPPEN",monitorOff:"Die automatische Überwachung ist ausgeschaltet.",monitorOn:"Dieser Token wird alle 15 Minuten geprüft, solange die Seite geöffnet ist.",monitorPaused:"Die Überwachung pausiert, solange die Seite im Hintergrund ist.",monitorNeedScan:"Scanne zuerst einen Token, um die Überwachung zu starten.",monitorUpdated:"Automatische Prüfung abgeschlossen."},
+fr:{monitorStart:"DÉMARRER LA SURVEILLANCE",monitorStop:"ARRÊTER LA SURVEILLANCE",monitorOff:"La surveillance automatique est désactivée.",monitorOn:"Ce token est vérifié toutes les 15 minutes tant que la page reste ouverte.",monitorPaused:"La surveillance est suspendue lorsque la page est en arrière-plan.",monitorNeedScan:"Analysez d’abord un token pour démarrer la surveillance.",monitorUpdated:"Vérification automatique terminée."},
+pt:{monitorStart:"INICIAR MONITORAMENTO",monitorStop:"PARAR MONITORAMENTO",monitorOff:"O monitoramento automático está desativado.",monitorOn:"Este token é verificado a cada 15 minutos enquanto a página estiver aberta.",monitorPaused:"O monitoramento pausa quando a página fica em segundo plano.",monitorNeedScan:"Analise um token primeiro para iniciar o monitoramento.",monitorUpdated:"Verificação automática concluída."},
+tr:{monitorStart:"OTOMATİK İZLEMEYİ BAŞLAT",monitorStop:"İZLEMEYİ DURDUR",monitorOff:"Otomatik izleme kapalı.",monitorOn:"Sayfa açıkken bu token her 15 dakikada bir kontrol edilir.",monitorPaused:"Sayfa arka plandayken izleme duraklatılır.",monitorNeedScan:"İzlemeyi başlatmak için önce bir token tarayın.",monitorUpdated:"Otomatik kontrol tamamlandı."},
+zh:{monitorStart:"开始自动监控",monitorStop:"停止监控",monitorOff:"自动监控已关闭。",monitorOn:"页面打开期间，每 15 分钟检查此代币。",monitorPaused:"页面处于后台时暂停监控。",monitorNeedScan:"请先扫描代币再开始监控。",monitorUpdated:"自动检查已完成。"},
+ar:{monitorStart:"بدء المراقبة التلقائية",monitorStop:"إيقاف المراقبة",monitorOff:"المراقبة التلقائية متوقفة.",monitorOn:"يتم فحص هذا الرمز كل 15 دقيقة ما دامت الصفحة مفتوحة.",monitorPaused:"تتوقف المراقبة مؤقتاً عندما تكون الصفحة في الخلفية.",monitorNeedScan:"افحص رمزاً أولاً لبدء المراقبة.",monitorUpdated:"اكتمل الفحص التلقائي."},
+hi:{monitorStart:"ऑटो मॉनिटरिंग शुरू करें",monitorStop:"मॉनिटरिंग रोकें",monitorOff:"ऑटो मॉनिटरिंग बंद है।",monitorOn:"पेज खुला रहने पर इस टोकन की हर 15 मिनट में जाँच होगी।",monitorPaused:"पेज बैकग्राउंड में होने पर मॉनिटरिंग रुकी रहती है।",monitorNeedScan:"मॉनिटरिंग शुरू करने से पहले टोकन स्कैन करें।",monitorUpdated:"ऑटो जाँच पूरी हुई।"}
+};
+for(const language of Object.keys(monitorTranslations))Object.assign(advancedTranslations[language],monitorTranslations[language]);
 
 function t(key){
-  return translations[currentLanguage]?.[key]??
+  return advancedTranslations[currentLanguage]?.[key]??
+    translations[currentLanguage]?.[key]??
+    advancedTranslations.en[key]??
     translations.en[key]??key;
 }
 
@@ -1050,6 +1509,15 @@ function saveLanguage(language){
   }catch(error){}
 
   applyLanguage();
+try{
+  const savedMonitor=JSON.parse(localStorage.getItem("cryptalis_monitoring_v1")||"null");
+  if(savedMonitor?.enabled&&/^0x[a-fA-F0-9]{40}$/.test(savedMonitor.address)&&networkNames[savedMonitor.chain]){
+    monitoring=true;monitoredToken={address:savedMonitor.address,chain:savedMonitor.chain};
+  }
+}catch(error){}
+updateMonitorUi();
+if(monitoring)scheduleMonitor(5000);
+
 }
 
 function applyLanguage(){
@@ -1071,6 +1539,7 @@ function applyLanguage(){
   if(lastAnalysis){
     renderAnalysis(lastAnalysis,true);
   }
+  if(typeof monitorButton!=="undefined")updateMonitorUi();
 }
 
 function parseFlag(value){
@@ -1120,6 +1589,7 @@ function makeIndicator(key,value,weight=0,detail=""){
 }
 function taxRisk(value){
   if(value===null)return 0;
+  if(value>=0.99)return 50;
   if(value>=0.9)return 30;
   if(value>=0.5)return 20;
   if(value>=0.25)return 12;
@@ -1127,7 +1597,7 @@ function taxRisk(value){
   return 0;
 }
 
-function analyzeToken(data){
+function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const indicators=[];
 
   const honeypot=parseFlag(data.is_honeypot);
@@ -1138,128 +1608,196 @@ function analyzeToken(data){
   const mintable=parseFlag(data.is_mintable);
   const blacklist=parseFlag(data.is_blacklisted);
   const hiddenOwner=parseFlag(data.hidden_owner);
-
   const slippage=parseFlag(data.slippage_modifiable);
   const pausable=parseFlag(data.transfer_pausable);
   const ownership=parseFlag(data.can_take_back_ownership);
   const balance=parseFlag(data.owner_change_balance);
+  const selfdestruct=parseFlag(data.selfdestruct);
+  const externalCall=parseFlag(data.external_call);
+  const isInDex=parseFlag(data.is_in_dex);
+  const antiWhale=parseFlag(data.is_anti_whale);
+  const antiWhaleModifiable=parseFlag(data.anti_whale_modifiable);
+  const tradingCooldown=parseFlag(data.trading_cooldown);
+  const personalSlippage=parseFlag(data.personal_slippage_modifiable);
+  const fakeToken=parseFlag(data.fake_token?.value??data.fake_token);
+  const sameCreatorScam=parseFlag(data.honeypot_with_same_creator);
+  const gasAbuse=parseFlag(data.gas_abuse);
+  const creatorAddress=String(data.creator_address||"").trim().toLowerCase();
+  const ownerAddress=String(data.owner_address||"").trim().toLowerCase();
+  const creatorHistory=creatorAddress?addressHistory[creatorAddress]||null:null;
+  const ownerIsCreator=!!(ownerAddress&&creatorAddress&&ownerAddress===creatorAddress);
+  const ownerHistory=ownerAddress&&!ownerIsCreator?addressHistory[ownerAddress]||null:null;
+  const addressRiskPoints=history=>{
+    if(!history)return null;
+    const historyFlags=[
+      "honeypot_related_address","phishing_activities","stealing_attack",
+      "blackmail_activities","cybercrime","sanctioned","malicious_mining_activities",
+      "money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"
+    ].map(key=>parseFlag(history[key]));
+    const maliciousCount=parseNumber(history.number_of_malicious_contracts_created);
+    if(!historyFlags.some(value=>value!==null)&&maliciousCount===null)return null;
+    let points=0;
+    if(parseFlag(history.honeypot_related_address)===true)points+=35;
+    if(["phishing_activities","stealing_attack","blackmail_activities","cybercrime","malicious_mining_activities","money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"].some(key=>parseFlag(history[key])===true))points+=25;
+    if(parseFlag(history.sanctioned)===true)points+=25;
+    if(maliciousCount!==null&&maliciousCount>0)points+=Math.min(30,10+Math.max(0,maliciousCount-1)*5);
+    return Math.min(60,points);
+  };
+  const creatorHistoryRisk=addressRiskPoints(creatorHistory);
+  const ownerHistoryRisk=addressRiskPoints(ownerHistory);
+  const airdropScam=parseFlag(data.is_airdrop_scam);
+  const trustList=parseFlag(data.trust_list);
+  const otherPotentialRisks=typeof data.other_potential_risks==="string"&&data.other_potential_risks.trim()?data.other_potential_risks.trim():null;
+  const lpHolders=Array.isArray(data.lp_holders)?data.lp_holders:[];
+  const lpTotalSupply=parseNumber(data.lp_total_supply);
+  const nowSeconds=Date.now()/1000;
+  const lpLockRecords=lpHolders.map(holder=>{
+    const locked=parseFlag(holder?.is_locked);
+    const percent=parseNumber(holder?.percent);
+    const details=Array.isArray(holder?.locked_detail)?holder.locked_detail:[];
+    const detailRecords=details.map(item=>({
+      amount:parseNumber(item?.amount),
+      endTime:parseNumber(item?.end_time)
+    }));
+    const timedDetails=detailRecords.filter(item=>item.endTime!==null&&item.endTime>0);
+    const activeDetails=timedDetails.filter(item=>item.endTime>nowSeconds);
+    const detailAmount=timedDetails.length
+      ?activeDetails.reduce((sum,item)=>sum+(item.amount!==null&&item.amount>=0?item.amount:0),0)
+      :detailRecords.map(item=>item.amount).filter(value=>value!==null&&value>=0).reduce((sum,value)=>sum+value,0);
+    const hasExpiredOnly=timedDetails.length>0&&activeDetails.length===0;
+    const hasAmountData=detailRecords.some(item=>item.amount!==null&&item.amount>=0);
+    const lockedShare=locked!==true?0:
+      hasExpiredOnly?0:
+      hasAmountData&&lpTotalSupply!==null&&lpTotalSupply>0
+        ?detailAmount/lpTotalSupply
+        :percent;
+    return {locked,percent,lockedShare,details};
+  }).filter(holder=>holder.locked!==null);
+  const lockedShareValues=lpLockRecords.filter(holder=>holder.locked===true&&holder.lockedShare!==null&&holder.lockedShare>=0&&holder.lockedShare<=1);
+  const lpLockedShare=lockedShareValues.length
+    ?Math.min(1,lockedShareValues.reduce((sum,holder)=>sum+holder.lockedShare,0))
+    :null;
+  const lpTagExcluded=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|locker|staking|masterchef|farm|vesting)\b/i;
+  const unlockedLPHolders=lpHolders.filter(holder=>
+    parseFlag(holder?.is_locked)===false&&!lpTagExcluded.test(String(holder?.tag||""))
+  );
+  const unlockedLPPercents=unlockedLPHolders.map(holder=>parseNumber(holder?.percent))
+    .filter(value=>value!==null&&value>=0&&value<=1);
+  const lpConcentration=unlockedLPPercents.length?Math.max(...unlockedLPPercents):null;
+  const lpUnlockTimes=lpLockRecords.flatMap(holder=>holder.details)
+    .map(item=>parseNumber(item?.end_time))
+    .filter(value=>value!==null&&value>0&&value>Date.now()/1000);
+  const lpNextUnlock=lpUnlockTimes.length?Math.min(...lpUnlockTimes):null;
 
   const buyTax=parseTax(data.buy_tax);
   const sellTax=parseTax(data.sell_tax);
+  const transferTax=parseTax(data.transfer_tax);
 
-  indicators.push(makeIndicator(
-    "honeypot",
-    honeypot,
-    honeypot===true?60:0
-  ));
+  const holders=Array.isArray(data.holders)?data.holders:[];
+  const excludedHolderTag=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\b/i;
+  const eligibleHolders=holders.filter(holder=>{
+    const tag=String(holder?.tag||"");
+    return parseFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(tag);
+  });
+  const holderPercents=eligibleHolders
+    .map(holder=>parseNumber(holder?.percent))
+    .filter(value=>value!==null&&value>=0&&value<=1);
+  const ownerPercent=parseNumber(data.owner_percent);
+  const creatorPercent=parseNumber(data.creator_percent);
+  let holderConcentration=null;
 
-  indicators.push(makeIndicator(
-    "cannotBuy",
-    cannotBuy,
-    cannotBuy===true?35:0
-  ));
+  if(holderPercents.length){
+    holderConcentration=Math.min(1,holderPercents.reduce((sum,value)=>sum+value,0));
+  }else{
+    const fallback=[ownerPercent,creatorPercent]
+      .filter(value=>value!==null&&value>=0&&value<=1);
+    if(fallback.length)holderConcentration=Math.max(...fallback);
+  }
 
-  indicators.push(makeIndicator(
-    "cannotSell",
-    cannotSell,
-    cannotSell===true?12:0,
-    cannotSell===true?t("sellDetail"):""
-  ));
+  const dexPools=Array.isArray(data.dex)?data.dex:[];
+  const applicableDexPools=isInDex===false?[]:dexPools;
+  const liquidityValues=applicableDexPools
+    .map(pool=>parseNumber(pool?.liquidity))
+    .filter(value=>value!==null&&value>=0);
+  const dexLiquidity=isInDex===false?null:liquidityValues.length
+    ?liquidityValues.reduce((sum,value)=>sum+value,0)
+    :null;
+  const lpPoolCount=isInDex===false?null:dexPools.length;
 
-  indicators.push(makeIndicator(
-    "openSource",
-    openSource,
-    openSource===false?10:0
-  ));
-
-  indicators.push(makeIndicator(
-    "proxy",
-    proxy,
-    0,
-    proxy===true?t("proxyDetail"):""
-  ));
-
-  indicators.push(makeIndicator(
-    "mintable",
-    mintable,
-    mintable===true?8:0,
-    mintable===true?t("mintDetail"):""
-  ));
-
-  indicators.push(makeIndicator(
-    "blacklist",
-    blacklist,
-    blacklist===true?12:0,
-    blacklist===true?t("blacklistDetail"):""
-  ));
-
-  indicators.push(makeIndicator(
-    "hiddenOwner",
-    hiddenOwner,
-    hiddenOwner===true?15:0
-  ));
-
-  indicators.push(makeIndicator(
-    "buyTax",
-    buyTax,
-    taxRisk(buyTax)
-  ));
-
-  indicators.push(makeIndicator(
-    "sellTax",
-    sellTax,
-    taxRisk(sellTax)
-  ));
-
-  indicators.push(makeIndicator(
-    "slippage",
-    slippage,
-    slippage===true?15:0
-  ));
-
-  indicators.push(makeIndicator(
-    "pausable",
-    pausable,
-    pausable===true?15:0
-  ));
-
-  indicators.push(makeIndicator(
-    "ownership",
-    ownership,
-    ownership===true?15:0
-  ));
-
-  indicators.push(makeIndicator(
-    "balance",
-    balance,
-    balance===true?20:0
-  ));
-
-  const known=indicators.filter(
-    item=>item.value!==null
-  ).length;
-
-  const total=indicators.length;
-  const coverage=Math.round((known/total)*100);
-
-  const rawScore=indicators.reduce(
-    (sum,item)=>sum+item.weight,0
-  );
-
-  const score=Math.min(100,rawScore);
-
-  return {
-    indicators,
-    known,
-    total,
-    coverage,
-    score,
-    buyTax,
-    sellTax,
-    critical:
-      honeypot===true||
-      cannotBuy===true
+  const concentrationRisk=value=>{
+    if(value===null)return 0;
+    if(value>=0.8-1e-9)return 25;
+    if(value>=0.6-1e-9)return 18;
+    if(value>=0.4-1e-9)return 10;
+    return 0;
   };
+  const liquidityRisk=value=>{
+    if(value===null)return 0;
+    if(value<10000)return 20;
+    if(value<50000)return 10;
+    return 0;
+  };
+  const lpConcentrationRisk=value=>{
+    if(value===null)return 0;
+    if(value>=0.8-1e-9)return 15;
+    if(value>=0.5-1e-9)return 8;
+    return 0;
+  };
+
+  indicators.push(makeIndicator("honeypot",honeypot,honeypot===true?60:0));
+  indicators.push(makeIndicator("cannotBuy",cannotBuy,cannotBuy===true?25:0));
+  indicators.push(makeIndicator("cannotSell",cannotSell,cannotSell===true?12:0,cannotSell===true?t("sellDetail"):""));
+  indicators.push(makeIndicator("openSource",openSource,openSource===false?10:0));
+  indicators.push(makeIndicator("proxy",proxy,0,proxy===true?t("proxyDetail"):""));
+  indicators.push(makeIndicator("mintable",mintable,0,mintable===true?t("mintDetail"):""));
+  indicators.push(makeIndicator("blacklist",blacklist,0,blacklist===true?t("blacklistDetail"):""));
+  indicators.push(makeIndicator("hiddenOwner",hiddenOwner,hiddenOwner===true?15:0));
+  indicators.push(makeIndicator("buyTax",buyTax,taxRisk(buyTax)));
+  indicators.push(makeIndicator("sellTax",sellTax,taxRisk(sellTax)));
+  indicators.push(makeIndicator("transferTax",transferTax,taxRisk(transferTax)));
+  indicators.push(makeIndicator("slippage",slippage,slippage===true?15:0));
+  indicators.push(makeIndicator("pausable",pausable,pausable===true?15:0));
+  indicators.push(makeIndicator("ownership",ownership,ownership===true?15:0));
+  indicators.push(makeIndicator("balance",balance,balance===true?20:0));
+  indicators.push(makeIndicator("selfdestruct",selfdestruct,selfdestruct===true?20:0,selfdestruct===true?t("selfdestructDetail"):""));
+  indicators.push(makeIndicator("externalCall",externalCall,externalCall===true?5:0,externalCall===true?t("externalCallDetail"):""));
+  indicators.push(makeIndicator("isInDex",isInDex,0,isInDex===false?t("noDexDetail"):""));
+  indicators.push(makeIndicator("holderConcentration",holderConcentration,concentrationRisk(holderConcentration),holderConcentration!==null?t("concentrationDetail"):""));
+  indicators.push(makeIndicator("dexLiquidity",dexLiquidity,liquidityRisk(dexLiquidity),dexLiquidity!==null?t("liquidityDetail"):(isInDex===false?t("noDexDetail"):"")));
+  indicators.push(makeIndicator("antiWhale",antiWhale,0,antiWhale===true?t("antiWhaleDetail"):""));
+  indicators.push(makeIndicator("antiWhaleModifiable",antiWhaleModifiable,antiWhaleModifiable===true?10:0,antiWhaleModifiable===true?t("antiWhaleModifiableDetail"):""));
+  indicators.push(makeIndicator("tradingCooldown",tradingCooldown,tradingCooldown===true?5:0,tradingCooldown===true?t("cooldownDetail"):""));
+  indicators.push(makeIndicator("personalSlippage",personalSlippage,personalSlippage===true?20:0,personalSlippage===true?t("personalSlippageDetail"):""));
+  indicators.push(makeIndicator("fakeToken",fakeToken,fakeToken===true?50:0,fakeToken===true?t("fakeTokenDetail"):""));
+  indicators.push(makeIndicator("sameCreatorScam",sameCreatorScam,sameCreatorScam===true?40:0,sameCreatorScam===true?t("creatorHistoryDetail"):""));
+  indicators.push(makeIndicator("gasAbuse",gasAbuse,gasAbuse===true?35:0));
+  const creatorHistoryWeight=creatorHistoryRisk===null?0:Math.max(0,creatorHistoryRisk-(sameCreatorScam===true?35:0));
+  indicators.push(makeIndicator("creatorHistory",creatorHistoryRisk,creatorHistoryWeight,creatorHistoryRisk===null?t("addressCheckUnavailable"):t("creatorHistoryDetail")));
+  indicators.push(makeIndicator("ownerHistory",ownerIsCreator?0:ownerHistoryRisk,ownerIsCreator?0:ownerHistoryRisk===null?0:ownerHistoryRisk,ownerIsCreator?t("addressSameAsCreator"):ownerHistoryRisk===null?t("addressCheckUnavailable"):t("ownerHistoryDetail")));
+  indicators.push(makeIndicator("airdropScam",airdropScam,airdropScam===true?45:0,airdropScam===true?t("airdropDetail"):""));
+  indicators.push(makeIndicator("trustList",trustList,0,t("trustDetail")));
+  indicators.push(makeIndicator("otherPotentialRisks",otherPotentialRisks,0,otherPotentialRisks!==null?t("otherRiskDetail"):""));
+  indicators.push(makeIndicator("lpLockedShare",isInDex===false?null:lpLockedShare,0,t("lpLockDetail")));
+  indicators.push(makeIndicator("lpConcentration",isInDex===false?null:lpConcentration,lpConcentrationRisk(lpConcentration),lpConcentration!==null?t("lpConcentrationDetail"):""));
+  indicators.push(makeIndicator("lpNextUnlock",isInDex===false?null:lpNextUnlock,0,lpNextUnlock!==null?t("lpUnlockDetail"):""));
+  indicators.push(makeIndicator("lpPoolCount",isInDex===false?null:lpPoolCount,0,t("lpPoolCountDetail")));
+  indicators.push(makeIndicator("liquidityTrend",liquidityTrend?.dropPercent??null,liquidityTrend?.riskWeight??0,liquidityTrend?.dropPercent!==null&&liquidityTrend?.dropPercent!==undefined?t("liquidityTrendDetail"):t("liquidityHistoryFirst")));
+
+  const notApplicable=new Set(
+    isInDex===false
+      ?["buyTax","sellTax","transferTax","dexLiquidity","lpLockedShare","lpConcentration","lpNextUnlock","lpPoolCount"]
+      :[]
+  );
+  if(!liquidityTrend||liquidityTrend.dropPercent===null)notApplicable.add("liquidityTrend");
+  const applicableIndicators=indicators.filter(item=>!notApplicable.has(item.key));
+  const known=applicableIndicators.filter(item=>item.value!==null).length;
+  const total=applicableIndicators.length;
+  const coverage=total?Math.round((known/total)*100):0;
+  const rawScore=indicators.reduce((sum,item)=>sum+item.weight,0);
+  const critical=honeypot===true;
+  const score=Math.min(100,critical?Math.max(60,rawScore):rawScore);
+
+  return {indicators,known,total,coverage,score,buyTax,sellTax,transferTax,holderConcentration,dexLiquidity,lpLockedShare,lpConcentration,lpNextUnlock,lpPoolCount,critical};
 }
 
 function showError(message){
@@ -1325,17 +1863,64 @@ function renderChecks(analysis){
     if(item.value===null){
       value.classList.add("unknown");
       value.textContent=t("unknown");
+    }else if(item.key==="mintable"||item.key==="blacklist"||item.key==="antiWhale"||item.key==="trustList"){
+      value.classList.add("info");
+      value.textContent=formatFlag(item.value);
+    }else if(item.key==="buyTax"||item.key==="sellTax"||item.key==="transferTax"){
+      value.classList.add(item.weight>0?"bad":"good");
+      value.textContent=formatTax(item.value);
+    }else if(item.key==="holderConcentration"){
+      value.classList.add(item.weight>=18?"bad":item.weight>0?"warning":"good");
+      value.textContent=(item.value*100).toFixed(1)+"%";
+    }else if(item.key==="dexLiquidity"){
+      value.classList.add(item.weight>=20?"bad":item.weight>0?"warning":"good");
+      value.textContent="$"+Math.round(item.value).toLocaleString();
+    }else if(item.key==="isInDex"){
+      value.classList.add(item.value?"good":"warning");
+      value.textContent=item.value?t("yes"):t("no");
+    }else if(item.key==="creatorHistory"||item.key==="ownerHistory"){
+      if(item.value===null){
+        value.classList.add("unknown");
+        value.textContent=t("unknown");
+      }else if(item.value>0){
+        value.classList.add("bad");
+        value.textContent=t("bad")+" ("+item.value+")";
+      }else{
+        value.classList.add("info");
+        value.textContent=t("no");
+      }
+    }else if(item.key==="lpLockedShare"){
+      value.classList.add("info");
+      value.textContent=(item.value*100).toFixed(1)+"%";
+    }else if(item.key==="lpConcentration"){
+      value.classList.add(item.weight>=15?"bad":item.weight>0?"warning":"good");
+      value.textContent=(item.value*100).toFixed(1)+"%";
+    }else if(item.key==="lpNextUnlock"){
+      value.classList.add("warning");
+      value.textContent=new Date(item.value*1000).toLocaleDateString(currentLanguage,{year:"numeric",month:"short",day:"numeric"});
+    }else if(item.key==="lpPoolCount"){
+      value.classList.add("info");
+      value.textContent=String(item.value);
+    }else if(item.key==="liquidityTrend"){
+      if(item.value===null){
+        value.classList.add("unknown");
+        value.textContent=t("unknown");
+      }else if(item.value>=50){
+        value.classList.add("bad");
+        value.textContent="-"+item.value.toFixed(1)+"%";
+      }else if(item.value>0){
+        value.classList.add("warning");
+        value.textContent="-"+item.value.toFixed(1)+"%";
+      }else{
+        value.classList.add("good");
+        value.textContent="0%";
+      }
+    }else if(item.key==="otherPotentialRisks"){
+      value.classList.add("warning");
+      value.textContent=item.value;
     }else if(item.key==="proxy"){
       value.classList.add("info");
       value.textContent=formatFlag(item.value);
-    }else if(item.key==="buyTax"||item.key==="sellTax"){
-      if(item.weight>0){
-        value.classList.add("bad");
-      }else{
-        value.classList.add("good");
-      }
-
-      value.textContent=formatTax(item.value);
     }else if(item.weight>0){
       value.classList.add("bad");
       value.textContent=t("bad");
@@ -1362,8 +1947,10 @@ function renderChecks(analysis){
 
 function renderAnalysis(analysis,skipAnimation=false){
   const enoughData=
-    analysis.coverage>=60&&
-    analysis.known>=8;
+    analysis.critical||(
+      analysis.coverage>=80&&
+      analysis.known>=11
+    );
 
   resultBox.classList.add("visible");
 
@@ -1372,6 +1959,7 @@ function renderAnalysis(analysis,skipAnimation=false){
     analysis.known+"/"+analysis.total+")";
 
   if(!enoughData){
+    document.documentElement.style.setProperty("--risk-color","var(--blue)");
     if(animationFrame!==null){
       cancelAnimationFrame(animationFrame);
       animationFrame=null;
@@ -1383,6 +1971,16 @@ function renderAnalysis(analysis,skipAnimation=false){
     resultNote.textContent=t("resultLimited");
     needle.style.transform="rotate(-90deg)";
   }else{
+    if(analysis.critical){
+      document.documentElement.style.setProperty("--risk-color","var(--red)");
+    }else if(analysis.score<=20){
+      document.documentElement.style.setProperty("--risk-color","var(--green)");
+    }else if(analysis.score<=50){
+      document.documentElement.style.setProperty("--risk-color","var(--yellow)");
+    }else{
+      document.documentElement.style.setProperty("--risk-color","var(--orange)");
+    }
+
     if(analysis.score<=20){
       statusElement.textContent=t("low");
       statusElement.className="status low";
@@ -1439,13 +2037,39 @@ function extractTokenData(payload,address){
     return results[matchingKey];
   }
 
-  const keys=Object.keys(results);
-
-  if(keys.length===1){
-    return results[keys[0]];
-  }
-
   return null;
+}
+
+async function requestAddressSecurity(chain,address){
+  if(!/^0x[a-fA-F0-9]{40}$/.test(String(address||"")))return null;
+  const endpoint="https://api.gopluslabs.io/api/v1/address_security/"+
+    encodeURIComponent(address)+
+    "?chain_id="+encodeURIComponent(chain);
+  const controller=new AbortController();
+  const timeoutId=window.setTimeout(()=>controller.abort(),9000);
+  try{
+    const response=await fetch(endpoint,{
+      method:"GET",
+      headers:{"Accept":"application/json"},
+      signal:controller.signal
+    });
+    if(!response.ok)return null;
+    const payload=await response.json();
+    if(String(payload?.code)!=="1"||!payload.result||typeof payload.result!=="object")return null;
+    return payload.result;
+  }catch(error){
+    return null;
+  }finally{
+    window.clearTimeout(timeoutId);
+  }
+}
+
+async function requestTokenAddressHistory(chain,tokenData){
+  const creator=String(tokenData?.creator_address||"").trim();
+  const owner=String(tokenData?.owner_address||"").trim();
+  const addresses=[...new Set([creator,owner].filter(a=>/^0x[a-fA-F0-9]{40}$/.test(a)).map(a=>a.toLowerCase()))];
+  const results=await Promise.all(addresses.map(async address=>[address,await requestAddressSecurity(chain,address)]));
+  return Object.fromEntries(results);
 }
 
 async function requestTokenData(chain,address){
@@ -1510,16 +2134,40 @@ async function requestTokenData(chain,address){
     window.clearTimeout(timeoutId);
   }
 }
-async function scanToken(){
-  hideError();
 
-  const address=contractInput.value.trim();
-  const chain=networkSelect.value;
+function recordLiquiditySnapshot(chain,address,liquidity){
+  if(liquidity===null||!Number.isFinite(liquidity)||liquidity<0)return null;
+  const key="cryptalis_liquidity_history_v1:"+chain+":"+address.toLowerCase();
+  const now=Date.now();
+  let snapshots=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(key)||"[]");
+    if(Array.isArray(stored))snapshots=stored.filter(item=>item&&Number.isFinite(item.timestamp)&&Number.isFinite(item.liquidity)&&item.liquidity>=0);
+  }catch(error){}
+  const previous=[...snapshots].reverse().find(item=>now-item.timestamp>=60*60*1000&&now-item.timestamp<=30*24*60*60*1000);
+  const trend=previous&&previous.liquidity>0
+    ?{dropPercent:Math.max(0,Math.min(100,(1-liquidity/previous.liquidity)*100)),riskWeight:0}
+    :{dropPercent:null,riskWeight:0};
+  if(trend.dropPercent!==null)trend.riskWeight=trend.dropPercent>=80?35:trend.dropPercent>=50?20:0;
+  snapshots.push({timestamp:now,liquidity});
+  snapshots=snapshots.slice(-60);
+  try{localStorage.setItem(key,JSON.stringify(snapshots));}catch(error){}
+  return trend;
+}
+
+async function scanToken(options={}){
+  const silent=options.silent===true;
+  if(!silent)hideError();
+
+  const address=(options.address??contractInput.value).trim();
+  const chain=options.chain??networkSelect.value;
 
   if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-    showError(t("invalidAddress"));
-    return;
+    if(!silent)showError(t("invalidAddress"));
+    return false;
   }
+  if(scanInProgress)return false;
+  scanInProgress=true;
 
   scanButton.disabled=true;
   scanButton.textContent=t("scanning");
@@ -1538,7 +2186,15 @@ async function scanToken(){
       address
     );
 
-    const analysis=analyzeToken(tokenData);
+    const addressHistory=await requestTokenAddressHistory(chain,tokenData);
+    const currentDexLiquidity=(()=>{
+      if(parseFlag(tokenData.is_in_dex)===false)return null;
+      const pools=Array.isArray(tokenData.dex)?tokenData.dex:[];
+      const values=pools.map(pool=>parseNumber(pool?.liquidity)).filter(value=>value!==null&&value>=0);
+      return values.length?values.reduce((sum,value)=>sum+value,0):null;
+    })();
+    const liquidityTrend=recordLiquiditySnapshot(chain,address,currentDexLiquidity);
+    const analysis=analyzeToken(tokenData,addressHistory,liquidityTrend);
 
     lastAnalysis=analysis;
 
@@ -1546,9 +2202,11 @@ async function scanToken(){
       networkNames[chain]||chain;
 
     renderAnalysis(analysis);
+    return true;
   }catch(error){
     console.error("CRYPTALIS scan error:",error);
 
+    if(silent){console.warn("CRYPTALIS automatic monitoring check failed:",error);return false;}
     if(error.kind==="empty"){
       showError(t("noData"));
     }else if(error.kind==="api"){
@@ -1561,6 +2219,7 @@ async function scanToken(){
       showError(t("requestError"));
     }
   }finally{
+    scanInProgress=false;
     scanButton.disabled=false;
     scanButton.textContent=t("scanButton");
   }
@@ -1576,6 +2235,52 @@ confirmLanguage.addEventListener("click",()=>{
 });
 
 scanButton.addEventListener("click",scanToken);
+
+function updateMonitorUi(){
+  monitorButton.textContent=monitoring?t("monitorStop"):t("monitorStart");
+  monitorStatus.textContent=!monitoring?t("monitorOff"):
+    document.hidden?t("monitorPaused"):t("monitorOn");
+}
+function scheduleMonitor(delay=MONITOR_INTERVAL){
+  if(monitorTimer)clearTimeout(monitorTimer);
+  if(!monitoring||document.hidden)return;
+  monitorTimer=setTimeout(async()=>{
+    if(!monitoring||document.hidden)return;
+    const target=monitoredToken;
+    if(target){
+      await scanToken({silent:true,address:target.address,chain:target.chain});
+      if(monitoring)monitorStatus.textContent=t("monitorUpdated");
+    }
+    scheduleMonitor();
+  },delay);
+}
+function startMonitoring(){
+  const address=contractInput.value.trim();
+  const chain=networkSelect.value;
+  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+    monitorStatus.textContent=t("monitorNeedScan");return;
+  }
+  monitoring=true;monitoredToken={address,chain};
+  try{localStorage.setItem("cryptalis_monitoring_v1",JSON.stringify({enabled:true,address,chain}));}catch(error){}
+  updateMonitorUi();scheduleMonitor();
+}
+function stopMonitoring(){
+  monitoring=false;
+  if(monitorTimer)clearTimeout(monitorTimer);
+  monitorTimer=null;monitoredToken=null;
+  try{localStorage.removeItem("cryptalis_monitoring_v1");}catch(error){}
+  updateMonitorUi();
+}
+monitorButton.addEventListener("click",()=>{
+  if(monitoring)stopMonitoring();else startMonitoring();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!monitoring)return;
+  if(monitorTimer)clearTimeout(monitorTimer);
+  monitorTimer=null;updateMonitorUi();
+  if(!document.hidden)scheduleMonitor(1000);
+});
+
 
 contractInput.addEventListener("keydown",event=>{
   if(event.key==="Enter"){
