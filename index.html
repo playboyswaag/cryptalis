@@ -1377,8 +1377,8 @@ function renderChecks(analysis){
 function renderAnalysis(analysis,skipAnimation=false){
   const enoughData=
     analysis.critical||(
-      analysis.coverage>=60&&
-      analysis.known>=8
+      analysis.coverage>=80&&
+      analysis.known>=11
     );
 
   resultBox.classList.add("visible");
@@ -1464,12 +1464,6 @@ function extractTokenData(payload,address){
 
   if(matchingKey){
     return results[matchingKey];
-  }
-
-  const keys=Object.keys(results);
-
-  if(keys.length===1){
-    return results[keys[0]];
   }
 
   return null;
