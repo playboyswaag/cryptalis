@@ -1609,7 +1609,8 @@ function analyzeToken(data,addressHistory={}){
   indicators.push(makeIndicator("fakeToken",fakeToken,fakeToken===true?50:0,fakeToken===true?t("fakeTokenDetail"):""));
   indicators.push(makeIndicator("sameCreatorScam",sameCreatorScam,sameCreatorScam===true?40:0,sameCreatorScam===true?t("creatorHistoryDetail"):""));
   indicators.push(makeIndicator("gasAbuse",gasAbuse,gasAbuse===true?35:0));
-  indicators.push(makeIndicator("creatorHistory",creatorHistoryRisk,creatorHistoryRisk===null?0:creatorHistoryRisk,creatorHistoryRisk===null?t("addressCheckUnavailable"):t("creatorHistoryDetail")));
+  const creatorHistoryWeight=creatorHistoryRisk===null?0:Math.max(0,creatorHistoryRisk-(sameCreatorScam===true?35:0));
+  indicators.push(makeIndicator("creatorHistory",creatorHistoryRisk,creatorHistoryWeight,creatorHistoryRisk===null?t("addressCheckUnavailable"):t("creatorHistoryDetail")));
   indicators.push(makeIndicator("ownerHistory",ownerIsCreator?0:ownerHistoryRisk,ownerIsCreator?0:ownerHistoryRisk===null?0:ownerHistoryRisk,ownerIsCreator?t("addressSameAsCreator"):ownerHistoryRisk===null?t("addressCheckUnavailable"):t("ownerHistoryDetail")));
   indicators.push(makeIndicator("airdropScam",airdropScam,airdropScam===true?45:0,airdropScam===true?t("airdropDetail"):""));
   indicators.push(makeIndicator("trustList",trustList,0,t("trustDetail")));
