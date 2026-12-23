@@ -1250,7 +1250,7 @@ function analyzeToken(data){
   const transferTax=parseTax(data.transfer_tax);
 
   const holders=Array.isArray(data.holders)?data.holders:[];
-  const excludedHolderTag=/\\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\\b/i;
+  const excludedHolderTag=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\b/i;
   const eligibleHolders=holders.filter(holder=>{
     const tag=String(holder?.tag||"");
     return parseFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(tag);
