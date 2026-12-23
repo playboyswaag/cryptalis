@@ -26,6 +26,7 @@ async function sendNotification(path, payload = {}) {
   if (!r.ok || j.ok !== true) throw new Error("Notification service failed: " + JSON.stringify(j));
   console.log("Telegram delivery: sent=" + (j.sent ?? 0) + ", failed=" + (j.failed ?? 0));
   if (Number(j.sent ?? 0) === 0) throw new Error("No Telegram subscribers received the notification. Check user registration and that each user has started the bot.");
+  if (Number(j.failed ?? 0) > 0) throw new Error("Telegram delivery was partial: " + j.failed + " subscriber(s) failed. Check Worker logs before treating this alert as fully delivered.");
 }
 
 async function fetchAddressSecurity(chain, address) {
