@@ -18,6 +18,7 @@
   --yellow:#ffbd45;
   --orange:#ff7900;
   --red:#ff414d;
+  --risk-color:var(--blue);
 }
 *{box-sizing:border-box}
 body{
@@ -129,11 +130,7 @@ input:focus,select:focus{border-color:var(--blue)}
   border-radius:50%;
   background:conic-gradient(
     from 270deg,
-    var(--green) 0deg 45deg,
-    var(--blue) 45deg 90deg,
-    var(--yellow) 90deg 135deg,
-    var(--orange) 135deg 157deg,
-    var(--red) 157deg 180deg,
+    var(--risk-color) 0deg 180deg,
     transparent 180deg 360deg
   );
   -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);
@@ -152,7 +149,7 @@ input:focus,select:focus{border-color:var(--blue)}
   position:absolute;
   width:4px;
   height:105px;
-  background:white;
+  background:var(--risk-color);
   left:128px;
   top:25px;
   transform-origin:bottom center;
@@ -166,12 +163,13 @@ input:focus,select:focus{border-color:var(--blue)}
   position:absolute;
   width:14px;
   height:14px;
-  background:white;
+  background:var(--risk-color);
   border-radius:50%;
   bottom:-7px;
   left:-5px;
 }
 .score{
+  color:var(--risk-color);
   text-align:center;
   margin-top:-1px;
   font-size:43px;
@@ -188,10 +186,7 @@ input:focus,select:focus{border-color:var(--blue)}
   font-size:16px;
   margin-top:5px;
 }
-.status.low{color:var(--green)}
-.status.medium{color:var(--yellow)}
-.status.high{color:var(--red)}
-.status.limited{color:var(--blue)}
+.status.low,.status.medium,.status.high,.status.limited{color:var(--risk-color)}
 .result-note{
   text-align:center;
   color:var(--muted);
@@ -247,7 +242,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .bad{color:var(--red)}
 .warning{color:var(--yellow)}
 .info{color:var(--blue)}
-.unknown{color:var(--yellow)}
+.unknown{color:var(--blue)}
 .notice{
   padding:12px;
   border-radius:10px;
@@ -1182,14 +1177,14 @@ function analyzeToken(data){
   indicators.push(makeIndicator(
     "mintable",
     mintable,
-    mintable===true?8:0,
+    0,
     mintable===true?t("mintDetail"):""
   ));
 
   indicators.push(makeIndicator(
     "blacklist",
     blacklist,
-    blacklist===true?12:0,
+    0,
     blacklist===true?t("blacklistDetail"):""
   ));
 
@@ -1246,7 +1241,8 @@ function analyzeToken(data){
     (sum,item)=>sum+item.weight,0
   );
 
-  const score=Math.min(100,rawScore);
+  const critical=honeypot===true||cannotBuy===true;
+  const score=Math.min(100,critical?Math.max(60,rawScore):rawScore);
 
   return {
     indicators,
@@ -1256,9 +1252,7 @@ function analyzeToken(data){
     score,
     buyTax,
     sellTax,
-    critical:
-      honeypot===true||
-      cannotBuy===true
+    critical
   };
 }
 
@@ -1325,6 +1319,9 @@ function renderChecks(analysis){
     if(item.value===null){
       value.classList.add("unknown");
       value.textContent=t("unknown");
+    }else if(item.key==="mintable"||item.key==="blacklist"){
+      value.classList.add("info");
+      value.textContent=formatFlag(item.value);
     }else if(item.key==="proxy"){
       value.classList.add("info");
       value.textContent=formatFlag(item.value);
@@ -1362,8 +1359,10 @@ function renderChecks(analysis){
 
 function renderAnalysis(analysis,skipAnimation=false){
   const enoughData=
-    analysis.coverage>=60&&
-    analysis.known>=8;
+    analysis.critical||(
+      analysis.coverage>=60&&
+      analysis.known>=8
+    );
 
   resultBox.classList.add("visible");
 
@@ -1372,6 +1371,7 @@ function renderAnalysis(analysis,skipAnimation=false){
     analysis.known+"/"+analysis.total+")";
 
   if(!enoughData){
+    document.documentElement.style.setProperty("--risk-color","var(--blue)");
     if(animationFrame!==null){
       cancelAnimationFrame(animationFrame);
       animationFrame=null;
@@ -1383,6 +1383,16 @@ function renderAnalysis(analysis,skipAnimation=false){
     resultNote.textContent=t("resultLimited");
     needle.style.transform="rotate(-90deg)";
   }else{
+    if(analysis.critical){
+      document.documentElement.style.setProperty("--risk-color","var(--red)");
+    }else if(analysis.score<=20){
+      document.documentElement.style.setProperty("--risk-color","var(--green)");
+    }else if(analysis.score<=50){
+      document.documentElement.style.setProperty("--risk-color","var(--yellow)");
+    }else{
+      document.documentElement.style.setProperty("--risk-color","var(--orange)");
+    }
+
     if(analysis.score<=20){
       statusElement.textContent=t("low");
       statusElement.className="status low";
