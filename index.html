@@ -1308,9 +1308,15 @@ function analyzeToken(data){
   indicators.push(makeIndicator("holderConcentration",holderConcentration,concentrationRisk(holderConcentration),holderConcentration!==null?t("concentrationDetail"):""));
   indicators.push(makeIndicator("dexLiquidity",dexLiquidity,liquidityRisk(dexLiquidity),dexLiquidity!==null?t("liquidityDetail"):(isInDex===false?t("noDexDetail"):"")));
 
-  const known=indicators.filter(item=>item.value!==null).length;
-  const total=indicators.length;
-  const coverage=Math.round((known/total)*100);
+  const notApplicable=new Set(
+    isInDex===false
+      ?["buyTax","sellTax","transferTax","dexLiquidity"]
+      :[]
+  );
+  const applicableIndicators=indicators.filter(item=>!notApplicable.has(item.key));
+  const known=applicableIndicators.filter(item=>item.value!==null).length;
+  const total=applicableIndicators.length;
+  const coverage=total?Math.round((known/total)*100):0;
   const rawScore=indicators.reduce((sum,item)=>sum+item.weight,0);
   const critical=honeypot===true;
   const score=Math.min(100,critical?Math.max(60,rawScore):rawScore);
