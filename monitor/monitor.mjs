@@ -20,10 +20,24 @@ const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
 async function sendTelegram(text) {
   const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method:"POST", headers:{"content-type":"application/json"},
-    body:JSON.stringify({chat_id:CHAT_ID,text,parse_mode:"HTML",disable_web_page_preview:true})
+    body:JSON.stringify({chat_id:CHAT_ID,text,parse_mode:"HTML",disable_web_page_preview:true}),
+    signal:AbortSignal.timeout(20000)
   });
   const j = await r.json().catch(()=>({}));
   if (!r.ok || j.ok !== true) throw new Error("Telegram send failed: " + JSON.stringify(j));
+}
+
+if (process.env.SEND_TELEGRAM_TEST === "true") {
+  const testMessage = [
+    "🛡️ <b>CRYPTALIS — TELEGRAM TEST</b>",
+    "",
+    "Telegram delivery is working.",
+    "This is a manual connection test, not a token-risk alert.",
+    "",
+    "If you received this message, the configured bot token and chat ID can deliver messages."
+  ].join("\n");
+  await sendTelegram(testMessage);
+  console.log("Telegram test message delivered successfully.");
 }
 
 async function check(item) {
@@ -74,6 +88,11 @@ async function check(item) {
   const fingerprint=signals.filter(x=>x[1]!=="INFO").map(x=>x[0]).sort().join("|");
   const shouldAlert=Boolean(fingerprint && fingerprint!== (prev.fingerprint??""));
   console.log("Checked "+label+" ("+chain+"); signals="+signals.length+"; liquidity="+(liquidity??"unknown"));
+  if (signals.length) {
+    for (const [name,level] of signals) console.log("  ["+level+"] "+name);
+  } else {
+    console.log("  No supported risk signals were returned; missing fields remain unknown.");
+  }
 
   if (shouldAlert) {
     const lines=signals.map(([name,level])=>"• <b>"+esc(level)+"</b> — "+esc(name)).join("\n");
@@ -88,6 +107,11 @@ async function check(item) {
       "Automated risk signals are not proof of fraud or a guarantee of safety."
     ].join("\n");
     await sendTelegram(msg);
+    console.log("Telegram alert delivered successfully for "+label+".");
+  } else if (fingerprint) {
+    console.log("No new alert: the current alert fingerprint was already recorded.");
+  } else {
+    console.log("No Telegram risk alert required for "+label+".");
   }
   // Persist the new alert fingerprint only after any required Telegram send succeeds.
   state[key]={liquidity:liquidity??prev.liquidity??null,fingerprint,checkedAt:new Date().toISOString()};

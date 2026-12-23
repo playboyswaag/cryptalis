@@ -39,9 +39,20 @@ In the repository, open **Settings → Secrets and variables → Actions → New
 
 Never put either value in source code, the watchlist, an issue, or a chat message. Open the bot in Telegram and press **Start** before testing alerts.
 
+## Run a Telegram delivery test
+
+After this workflow change is merged into the default branch:
+
+1. Open **GitHub → Actions → CRYPTALIS 24/7 Token Monitor**.
+2. Press **Run workflow**.
+3. Enable **Send a one-time Telegram delivery test**.
+4. Press **Run workflow** again.
+
+The run sends one clearly labelled test message before checking the watchlist. A failed Telegram API request makes the workflow fail. The test option is off by default and is never enabled by the 15-minute schedule.
+
 ## Activation
 
-The scheduled workflow runs every 15 minutes after this workflow is present on the repository's default branch. A workflow added only to a feature branch does not activate the scheduled trigger on the default branch. After the pull request is reviewed and merged, open **Actions → CRYPTALIS 24/7 Token Monitor** and run it manually once to verify the secrets and Telegram delivery.
+The scheduled workflow runs every 15 minutes after this workflow is present on the repository's default branch. A workflow added only to a feature branch does not activate the scheduled trigger on the default branch.
 
 GitHub may delay scheduled runs during high load. This is automated hosted monitoring, not a guaranteed exchange-grade real-time alert service.
 
@@ -51,6 +62,7 @@ GitHub may delay scheduled runs during high load. This is automated hosted monit
 - Sends a Telegram alert when a new supported risk-signal combination appears.
 - Compares DEX liquidity with the previous successful snapshot and flags a drop of 30% or more.
 - Persists the latest comparison state in `monitor/state.json`.
+- Logs returned risk indicators and whether an alert was sent.
 - Missing GoPlus fields remain unknown; they are not treated as safe.
 - A signal is an indicator, not proof of fraud. No automated scan guarantees token safety.
 - GoPlus availability, API limits, and GitHub scheduled-run delays can affect coverage.
