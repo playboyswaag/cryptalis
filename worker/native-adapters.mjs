@@ -95,7 +95,7 @@ async function scanTron(address, env, fetchImpl) {
     signal("dexListed", "Listed on Sun.io", isDefaultStub ? null : typeof data.swap_token === "boolean" ? data.swap_token : null, "info"),
     signal("liquidityUsd", "Reported Sun liquidity (USD)", !isDefaultStub && data.sun_liquidity != null && data.sun_liquidity !== "" && Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
   ];
-  const score = unsafe ? 85 : suspicious ? 55 : mintable === true || blacklist === true || data.has_url === true ? 20 : 0;
+  const score = unsafe ? 85 : suspicious ? 55 : mintable === true || blacklist === true || data.has_url === true ? 25 : 0;
   const meaningful = isDefaultStub ? 0 : signals.filter(x => x.value !== null).length;
   return result("tron", address, "TRONSCAN", signals, meaningful / signals.length * 100, meaningful ? score : null, {
     providerClassification: unsafe ? "unsafe" : suspicious ? "suspicious" : level === 2 ? "normal" : level === 1 ? "neutral" : "unknown"
@@ -149,7 +149,7 @@ async function scanTon(address, env, fetchImpl) {
     signal("metadataType", "Metadata source", metadataType, metadataType === "onchain" ? "info" : "medium"),
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
-  return result("ton", address, "TON Center", signals, signals.filter(x => x.value !== null).length / signals.length * 100, mintable === true ? 20 : 0, {
+  return result("ton", address, "TON Center", signals, signals.filter(x => x.value !== null).length / signals.length * 100, mintable === true ? 25 : 0, {
     contractType: token.contract_type,
     metadata: token.jetton_content || null
   });
@@ -206,7 +206,7 @@ async function scanSolana(address, env, fetchImpl) {
     signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 50 ? "high" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
   ];
   const known = signals.filter(x => x.value !== null).length;
-  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, mintAuthority || freezeAuthority ? 20 : 0, {
+  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, mintAuthority || freezeAuthority ? 25 : 0, {
     tokenProgram: value.owner,
     supply: totalAmount,
     decimals,
