@@ -2310,6 +2310,7 @@ function requestNativeAddressValid(chain,address){
   if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
   if(chain==="ton")return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(address);
   if(chain==="solana")return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+  if(chain==="xrpl"){const parts=address.split(":");return parts.length===2&&/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(parts[0])&&/^(?:[A-Za-z0-9]{3}|[A-Fa-f0-9]{40})$/.test(parts[1]);}
   return false;
 }
 async function requestNativeScan(chain,address){
