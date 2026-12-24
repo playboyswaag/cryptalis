@@ -24,3 +24,5 @@ jobs:
         run: node --test tests/risk-engine.test.mjs
       - name: Run multichain registry tests
         run: node --test tests/network-registry.test.mjs
+      - name: Run native adapter tests
+        run: node --test tests/native-adapters.test.mjs
