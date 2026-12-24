@@ -238,6 +238,12 @@ export default {
     const language=LANGS.includes(body.language)?body.language:"en";
     await env.SUBSCRIBERS.put(subscriberKey,JSON.stringify({chatId:String(user.id),language,updatedAt:new Date().toISOString()}));
    }
+   if(url.pathname==="/watchlist/add"||url.pathname==="/watchlist/remove"){
+    const bucket=Math.floor(Date.now()/300000),rateKey="watchlist-rate:"+user.id+":"+bucket;
+    const used=Number(await env.SUBSCRIBERS.get(rateKey)||"0");
+    if(used>=20)return response({error:"Watchlist change limit reached. Try again later."},429,headers);
+    await env.SUBSCRIBERS.put(rateKey,String(used+1),{expirationTtl:360});
+   }
    const key="watchlist:user:"+user.id;
    let items=[];try{items=JSON.parse(await env.SUBSCRIBERS.get(key)||"[]");if(!Array.isArray(items))items=[];}catch{items=[];}
    if(url.pathname==="/watchlist/list")return response({ok:true,items,maxItems:5},200,headers);
