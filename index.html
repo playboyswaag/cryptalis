@@ -1819,7 +1819,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   indicators.push(makeIndicator("honeypot",honeypot,honeypot===true?60:0));
   indicators.push(makeIndicator("cannotBuy",cannotBuy,cannotBuy===true?25:0));
   indicators.push(makeIndicator("cannotSell",cannotSell,cannotSell===true?12:0,cannotSell===true?t("sellDetail"):""));
-  indicators.push(makeIndicator("openSource",openSource,openSource===false?10:0));
+  indicators.push(makeIndicator("openSource",openSource,openSource===false?25:0));
   indicators.push(makeIndicator("proxy",proxy,0,proxy===true?t("proxyDetail"):""));
   indicators.push(makeIndicator("mintable",mintable,0,mintable===true?t("mintDetail"):""));
   indicators.push(makeIndicator("blacklist",blacklist,0,blacklist===true?t("blacklistDetail"):""));
@@ -1857,9 +1857,19 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
 
   const notApplicable=new Set(
     isInDex===false
-      ?["buyTax","sellTax","transferTax","dexLiquidity","lpLockedShare","lpConcentration","lpNextUnlock","lpPoolCount"]
+      ?["buyTax","sellTax","transferTax","cannotSell","dexLiquidity","lpLockedShare","lpConcentration","lpNextUnlock","lpPoolCount"]
       :[]
   );
+  // GoPlus explicitly omits many source-dependent checks for closed-source
+  // and proxy contracts. Do not count those documented omissions as provider
+  // failures; the individual rows remain visible as unknown in the report.
+  const sourceDependentKeys=[
+    "honeypot","proxy","mintable","blacklist","hiddenOwner","slippage","pausable",
+    "ownership","balance","selfdestruct","externalCall","antiWhale","antiWhaleModifiable",
+    "tradingCooldown","personalSlippage"
+  ];
+  if(openSource===false)sourceDependentKeys.forEach(key=>notApplicable.add(key));
+  else if(proxy===true)sourceDependentKeys.filter(key=>key!=="proxy").forEach(key=>notApplicable.add(key));
   if(!liquidityTrend||liquidityTrend.dropPercent===null)notApplicable.add("liquidityTrend");
   const applicableIndicators=indicators.filter(item=>!notApplicable.has(item.key));
   // Coverage measures the core GoPlus token-security checks only. Optional
@@ -2034,7 +2044,7 @@ function renderAnalysis(analysis,skipAnimation=false){
   const enoughData=
     analysis.critical||(
       analysis.coverage>=80&&
-      analysis.known>=11
+      analysis.known>=5
     );
 
   resultBox.classList.add("visible");
