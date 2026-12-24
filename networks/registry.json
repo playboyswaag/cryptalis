@@ -25,7 +25,7 @@
     {
       "id": "tron",
       "name": "TRON Scanner",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "networks": [
         "tron"
       ]
@@ -33,7 +33,7 @@
     {
       "id": "non-evm",
       "name": "Non-EVM Scanner",
-      "status": "planned",
+      "status": "partial",
       "networks": [
         "bitcoin",
         "solana",
@@ -125,28 +125,28 @@
       "id": "tron",
       "name": "TRON",
       "family": "TRON",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "tron-native"
     },
     {
       "id": "bitcoin",
       "name": "Bitcoin",
       "family": "UTXO",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "bitcoin-utxo"
     },
     {
       "id": "solana",
       "name": "Solana",
       "family": "ACCOUNT",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "solana-account-token"
     },
     {
       "id": "ton",
       "name": "TON",
       "family": "CELL",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "ton-cell"
     },
     {
