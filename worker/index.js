@@ -91,7 +91,8 @@ async function verifyInitData(initData, token) {
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
   const authDate = Number(params.get("auth_date"));
-  if (!hash || !Number.isFinite(authDate) || Math.abs(Date.now()/1000-authDate)>86400) return null;
+  const now = Date.now()/1000;
+  if (!hash || !Number.isFinite(authDate) || now-authDate>86400 || authDate-now>300) return null;
   params.delete("hash");
   const check = [...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
   const enc = new TextEncoder();
