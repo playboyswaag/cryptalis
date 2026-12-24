@@ -60,3 +60,20 @@ test("the complete embedded frontend script parses", () => {
   assert.ok(scripts.length > 0, "frontend script must exist");
   assert.doesNotThrow(() => new Function(scripts.at(-1)[1]));
 });
+
+test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
+  const result = analyzeToken({
+    is_in_dex: "0",
+    buy_tax: "0.9",
+    sell_tax: "0.9",
+    transfer_tax: "0.9",
+    dex: [{ liquidity: 5000 }],
+    lp_holders: [{ is_locked: false, percent: "0.9", tag: "" }]
+  });
+  assert.equal(result.score, 0);
+  assert.ok(result.indicators.find(x => x.key === "buyTax").weight > 0);
+  assert.equal(result.lpConcentration, 0.9);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 15);
+  assert.ok(result.total < result.indicators.length);
+});

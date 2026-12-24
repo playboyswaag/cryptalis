@@ -1862,7 +1862,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const known=applicableIndicators.filter(item=>item.value!==null).length;
   const total=applicableIndicators.length;
   const coverage=total?Math.round((known/total)*100):0;
-  const rawScore=indicators.reduce((sum,item)=>sum+item.weight,0);
+  const rawScore=applicableIndicators.reduce((sum,item)=>sum+item.weight,0);
   // A confirmed honeypot or an explicit buy restriction is a hard-stop
   // signal and must never be softened by incomplete coverage.
   const critical=honeypot===true||cannotBuy===true;
