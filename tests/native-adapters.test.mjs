@@ -6,6 +6,25 @@ function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
 }
 
+test("upstream JSON reader cancels oversized streamed responses before buffering them fully", async () => {
+  let cancelled = false;
+  const oversizedResponse = () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(1_000_001));
+      controller.enqueue(new Uint8Array(1_000_001));
+    },
+    cancel() { cancelled = true; }
+  }), { headers: { "content-type": "application/json" } });
+  await assert.rejects(
+    () => scanNativeAsset("bitcoin", "1BoatSLRHtKNngkdXEeobR76b53LETtpyT", {}, async url => {
+      if (String(url).includes("validate-address")) return jsonResponse({ isvalid: true, address: "1BoatSLRHtKNngkdXEeobR76b53LETtpyT" });
+      return oversizedResponse();
+    }),
+    error => error.status === 502 && /size limit/.test(error.message)
+  );
+  assert.equal(cancelled, true);
+});
+
 test("TRON scanner uses TRONSCAN-native security fields and exposes unknown defaults", async () => {
   const calls = [];
   const fetchMock = async (url, init) => {
