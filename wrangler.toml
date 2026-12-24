@@ -7,3 +7,6 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "SUBSCRIBERS"
 id = "9df7804643b542c4b36b8efefaee830e"
+
+[triggers]
+crons = ["*/15 * * * *"]
