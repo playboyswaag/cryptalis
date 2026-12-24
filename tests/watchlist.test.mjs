@@ -18,7 +18,8 @@ test("normalizes supported native-chain assets", () => {
   const ton = normalizeWatchlistEntry({ chain: "ton", address: "0:" + "a".repeat(64) });
   const sol = normalizeWatchlistEntry({ chain: "solana", address: "So11111111111111111111111111111111111111112" });
   const xrpl = normalizeWatchlistEntry({ chain: "xrpl", address: "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn:USD" });
-  assert.deepEqual([tron.chain, btc.chain, ton.chain, sol.chain, xrpl.chain], ["tron","bitcoin","ton","solana","xrpl"]);
+  const sui = normalizeWatchlistEntry({ chain: "sui", address: "0x2::sui::SUI" });
+  assert.deepEqual([tron.chain, btc.chain, ton.chain, sol.chain, xrpl.chain, sui.chain], ["tron","bitcoin","ton","solana","xrpl","sui"]);
 });
 
 test("rejects malformed or unsupported addresses and chains", () => {
