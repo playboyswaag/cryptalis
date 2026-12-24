@@ -61,3 +61,26 @@ The test is localized separately for every registered subscriber. Zero registere
 - A signal is an indicator, not proof of fraud. No automated scan guarantees token safety.
 - GoPlus availability, API limits, Telegram delivery, Cloudflare KV, and GitHub scheduled-run delays can affect coverage.
 - This is hosted scheduled monitoring, not guaranteed real-time or 24/7 delivery.
+
+## Native-chain monitoring
+
+The scheduled monitor can also accept native-chain watchlist records. Add an entry only for an asset you intentionally want to monitor; do not copy the placeholder below as a real asset:
+
+```json
+{
+  "label": "Your TRON token",
+  "chain": "tron",
+  "address": "T..."
+}
+```
+
+Supported native `chain` values: `tron`, `bitcoin`, `solana`, and `ton`. Bitcoin entries are address-activity checks only and do not produce fraud alerts without a separate attribution source. TON entries must be Jetton master addresses; Solana entries must be SPL Token mint addresses.
+
+For native checks, the monitor imports the same chain-native adapters used by the Mini App. Add the corresponding GitHub Actions repository secrets when enabling assets that need them:
+
+- `TRONSCAN_API_KEY` — required for TRON mainnet security data.
+- `SOLANA_RPC_URL` — required HTTPS RPC endpoint supporting token mint, supply, and largest-token-account methods.
+- `TONCENTER_API_KEY` — recommended; without it, the Worker adapter and monitor honor a one-request-per-second public API cooldown.
+- Bitcoin uses mempool.space public REST endpoints.
+
+Native monitor alerts are generated only for medium/high/critical findings. Informational-only observations (including Bitcoin transaction counts) do not create fraud alerts. Repeated signal fingerprints are deduplicated. A reported TRON liquidity drop of 30% or more is also alertable.
