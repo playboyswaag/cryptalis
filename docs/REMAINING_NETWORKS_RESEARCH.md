@@ -1,0 +1,61 @@
+# Remaining native-chain adapter research
+
+This document tracks the six named networks that are still planned after the EVM, TRON, Bitcoin, Solana, TON, and XRP Ledger integrations. It deliberately avoids claiming that a generic wallet/address lookup is equivalent to token security analysis.
+
+## Sui — GraphQL RPC or gRPC only
+
+- Do not build a new scanner on Sui JSON-RPC. Sui Foundation disabled JSON-RPC on its mainnet full nodes in July 2026; new integrations must use GraphQL RPC or gRPC.
+- The official public GraphQL endpoint is `https://graphql.mainnet.sui.io/graphql`, but public GraphQL services are rate-limited and intended for development/public-good use. Production needs a provider endpoint or self-operated indexer.
+- Sui assets are identified by Move coin types such as `package::module::Type`, not by EVM-style contract addresses.
+- Security research should inspect Move package upgrade capability, TreasuryCap/mint capabilities, deny-list controls, metadata provenance, and holder objects. A simple coin-metadata query is not enough to determine whether a token is safe.
+- Adapter status: planned until a production GraphQL/gRPC provider and capability-discovery query are tested against real assets.
+
+## Aptos — Fungible Asset metadata objects
+
+- Modern Aptos tokens use the Fungible Asset (FA) standard, which replaces the legacy Coin standard for new work.
+- An FA is identified by its metadata object address. Metadata includes name, symbol, decimals, and related properties.
+- Aptos FA creation can generate MintRef, TransferRef, and BurnRef capabilities. MintRef permits additional issuance; TransferRef can freeze accounts or bypass an existing freeze.
+- These capabilities may be stored in custom Move resources or objects. Metadata-only REST reads cannot prove that the issuer has discarded the capabilities. The scanner needs Move resource/indexer inspection and a distinction between unknown and absent capabilities.
+- Adapter status: planned until the metadata object, capability ownership, custom hooks, and supply data are covered by integration tests.
+
+## Cosmos Hub — bank denominations and supply
+
+- Native ATOM uses the `uatom` denomination. Cosmos SDK bank queries expose denomination metadata, total supply, and denomination owners.
+- The bank module is not an EVM contract. Native-asset risk analysis should focus on chain governance, supply/issuance rules, validator/staking concentration, and denomination-owner data where available.
+- Cosmos SDK chains differ in modules, REST/gRPC endpoints, and governance parameters. Do not assume one Cosmos endpoint or one set of risk fields applies to every Cosmos chain.
+- Adapter status: planned; first target is Cosmos Hub's native ATOM denomination, then any CosmWasm-enabled assets as a separate module.
+
+## NEAR — NEP-141 fungible-token contracts
+
+- A NEP-141 asset is identified by its token contract account ID.
+- The standard exposes metadata, total supply, balance, and storage methods, but the token contract may implement custom minting, pausing, transfer restrictions, or administrative logic.
+- The adapter must call standard view methods and inspect contract code/state for owner and mint controls. Standard compliance alone is not a security certification.
+- Adapter status: planned until a reliable archival/RPC provider and contract-code analysis path are in place.
+
+## Polkadot — Asset Hub / pallet-assets
+
+- On Asset Hub, fungible assets are identified by numeric asset IDs. Names and symbols are not unique; the asset ID must be verified.
+- The Assets pallet exposes metadata, supply, account balances, and role-based permissions.
+- Important roles: Owner can manage roles and metadata; Issuer can mint/burn; Admin can force transfers and unfreeze; Freezer can freeze balances or the whole asset class.
+- The adapter should inspect each role and any frozen state, while avoiding EVM-only honeypot/tax assumptions. Relay-chain DOT and Asset Hub assets are distinct scan targets.
+- Adapter status: planned until the target parachain/RPC provider and role queries are integrated.
+
+## Cardano — native assets and minting policies
+
+- A Cardano native asset is identified by a pair: 28-byte policy ID (56 hex characters) plus asset name. Asset names alone are not unique.
+- The policy script governs minting/burning conditions. Risk analysis must decode the policy script and inspect its time bounds, signer thresholds, and script dependencies; there is no ERC-20 owner or contract.
+- Koios provides public REST endpoints and documents asset information and address/holder queries. Public-tier rate limits and data coverage must be measured before production.
+- Adapter status: planned until policy-script decoding, asset metadata, holder distribution, and provider coverage are tested.
+
+## Network target
+
+The named roadmap now covers 20 networks: nine EVM networks plus TRON, Bitcoin, Solana, TON, XRP Ledger, Sui, Aptos, Cosmos Hub, NEAR, Polkadot, and Cardano. The stretch target is approximately 22; the two additional slots remain unassigned until a concrete user need and a reliable data provider justify them.
+
+## Shared release gates
+
+1. Exact chain-native asset identifier validation.
+2. A documented, production-suitable data provider, auth method, rate limit, and retention policy.
+3. Explicit capability/authority signals for the chain's actual asset model.
+4. Unknown and partial provider data must never be treated as safe.
+5. Tests using known public assets and negative/unknown provider responses.
+6. No network is marked available until the scanner, UI, monitor, and live integration checks are deployed.
