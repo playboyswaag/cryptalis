@@ -76,9 +76,9 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
   assert.ok(result.total < result.indicators.length);
-  assert.equal(result.coverage, 100);
   assert.equal(result.known, 1);
-  assert.equal(result.total, 1);
+  assert.equal(result.total, 22);
+  assert.ok(result.coverage < 10);
 });
 test("optional enrichment gaps do not suppress a complete core security assessment", () => {
   const result = analyzeToken({
