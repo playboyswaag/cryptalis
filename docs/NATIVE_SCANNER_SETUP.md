@@ -1,6 +1,6 @@
 # Native scanner deployment configuration
 
-The Mini App exposes TRON, Bitcoin, Solana SPL Token, TON Jetton, and XRP Ledger issued-token scanners. Their Worker adapters are implemented, but TRON, Solana, and XRP Ledger require production provider credentials before they can return results. This is intentionally reflected as `implemented_unconfigured` in the network registry.
+The Mini App exposes TRON, Bitcoin, Solana SPL Token, TON Jetton, and XRP Ledger issued-token scanners. Their Worker adapters are implemented. TRON and Solana require production provider credentials; XRP Ledger has a rate-limited public fallback, with a dedicated endpoint recommended for production traffic. This is intentionally reflected as `implemented_unconfigured` in the network registry.
 
 ## Cloudflare Worker secrets
 
