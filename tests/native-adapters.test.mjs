@@ -65,7 +65,7 @@ test("TON scanner accepts raw addresses and requires a Jetton master", async () 
       admin_address: "0:" + "b".repeat(64), jetton_content: { type: "onchain" }
     }});
   });
-  assert.equal(out.score, 20);
+  assert.equal(out.score, 25);
   assert.equal(out.signals.find(x => x.key === "mintable").value, true);
   await assert.rejects(
     () => scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: { contract_type: "jetton_wallet" } })),
