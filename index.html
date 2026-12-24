@@ -2215,7 +2215,7 @@ async function requestNativeScan(chain,address){
 }
 function renderNativeAnalysis(data){
   resultBox.classList.add("visible");
-  coverageElement.textContent=Math.round(data.coverage||0)+"% ("+(data.knownSignals||0)+"/"+(data.totalSignals||0)+")";
+  coverageElement.textContent=data.informational?"—":Math.round(data.coverage||0)+"% ("+(data.knownSignals||0)+"/"+(data.totalSignals||0)+")";
   const enough=Number(data.coverage)>=70&&data.score!==null&&data.score!==undefined;
   if(!enough){
     document.documentElement.style.setProperty("--risk-color","var(--blue)");
