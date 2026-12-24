@@ -149,3 +149,13 @@ test("scheduled personal monitor sends localized alerts only for a user's watchl
     globalThis.fetch = originalFetch;
   }
 });
+
+test("authenticated user can add an XRP Ledger issuer/currency pair", async () => {
+  const env = createEnv();
+  const initData = await makeInitData(7654321);
+  const asset = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn:USD";
+  const added = await post("/watchlist/add", { initData, chain: "xrpl", address: asset, label: "XRPL USD" }, env);
+  assert.equal(added.status, 200);
+  assert.equal(added.data.items[0].chain, "xrpl");
+  assert.equal(added.data.items[0].address, asset);
+});
