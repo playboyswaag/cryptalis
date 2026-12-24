@@ -55,3 +55,17 @@ test("Solana UI validation checks decoded 32-byte public-key length", async () =
   assert.equal(validate("111111111111111111111111111111111111111111111"), false);
   assert.equal(validate("0OIl111111111111111111111111111111"), false);
 });
+
+test("Sui UI validator accepts Move coin types and rejects malformed values", async () => {
+  const vm = await import("node:vm");
+  const start = html.indexOf("function requestNativeAddressValid(");
+  assert.notEqual(start, -1, "native address validator is present");
+  const end = html.indexOf("\n}", start);
+  assert.notEqual(end, -1, "native address validator is complete");
+  const source = html.slice(start, end + 2);
+  const context = { isValidSolanaPublicKey: () => true };
+  vm.runInNewContext(source + "\nglobalThis.validate = requestNativeAddressValid;", context);
+  assert.equal(context.validate("sui", "0x2::sui::SUI"), true);
+  assert.equal(context.validate("sui", "0x2::sui"), false);
+  assert.equal(context.validate("sui", "0xzz::sui::SUI"), false);
+});
