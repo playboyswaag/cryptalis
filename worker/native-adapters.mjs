@@ -290,23 +290,29 @@ async function scanSui(coinType, env, fetchImpl) {
     (blacklist ? 20 : 0) +
     (upgradeable ? 25 : 0)
   );
-  const signals = [
-    signal("suiMetadataModifiable", "Metadata modifiable", metadataModifiable, metadataModifiable ? "medium" : "info", "A mutable metadata capability can change token presentation."),
-    signal("suiMintable", "Mint capability", mintable, mintable && trusted !== true ? "medium" : "info", "A mint capability may allow additional supply to be created."),
-    signal("suiBlacklist", "Blacklist capability", blacklist, blacklist ? "high" : "info", "A blacklist capability may restrict token holders."),
-    signal("suiUpgradeable", "Contract upgradeable", upgradeable, upgradeable ? "high" : "info", "An upgrade capability can change token logic."),
-    signal("suiTrustedToken", "GoPlus trusted-token marker", trusted, "info", "Absence of this marker is not evidence that a token is malicious."),
-    signal("suiName", "Token name", data.name?.name || data.name || null),
-    signal("suiSymbol", "Token symbol", data.symbol || data.name?.symbol || null),
-    signal("suiCreator", "Token creator", data.creator || null),
-    signal("suiTotalSupply", "Total supply", data.total_supply || null)
-  ];
   const owners = {
     metadata: suiCapabilityOwner(data.metadata_modifiable),
     mint: suiCapabilityOwner(data.mintable),
     blacklist: suiCapabilityOwner(data.blacklist),
     upgrade: suiCapabilityOwner(data.contract_upgradeable)
   };
+  const tokenName = typeof data.name === "string" ? data.name : data.name?.name || null;
+  const tokenSymbol = typeof data.symbol === "string" ? data.symbol : data.name?.symbol || null;
+  const signals = [
+    signal("suiMetadataModifiable", "Metadata modifiable", metadataModifiable, metadataModifiable ? "medium" : "info", "A mutable metadata capability can change token presentation."),
+    signal("suiMintable", "Mint capability", mintable, mintable && trusted !== true ? "medium" : "info", "A mint capability may allow additional supply to be created."),
+    signal("suiBlacklist", "Blacklist capability", blacklist, blacklist ? "high" : "info", "A blacklist capability may restrict token holders."),
+    signal("suiUpgradeable", "Contract upgradeable", upgradeable, upgradeable ? "high" : "info", "An upgrade capability can change token logic."),
+    signal("suiMetadataCapOwner", "Metadata capability owner", owners.metadata),
+    signal("suiMintCapOwner", "Mint capability owner", owners.mint),
+    signal("suiBlacklistCapOwner", "Blacklist capability owner", owners.blacklist),
+    signal("suiUpgradeCapOwner", "Upgrade capability owner", owners.upgrade),
+    signal("suiTrustedToken", "GoPlus trusted-token marker", trusted, "info", "Absence of this marker is not evidence that a token is malicious."),
+    signal("suiName", "Token name", tokenName),
+    signal("suiSymbol", "Token symbol", tokenSymbol),
+    signal("suiCreator", "Token creator", data.creator || null),
+    signal("suiTotalSupply", "Total supply", data.total_supply || null)
+  ];
   return result("sui", coinType, "GoPlus Sui Token Security", signals, coverage, coverage >= 70 ? score : null, {
     knownSignals: known,
     totalSignals: core.length,
