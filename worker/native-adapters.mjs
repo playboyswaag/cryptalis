@@ -239,6 +239,83 @@ async function scanSolana(address, env, fetchImpl) {
   });
 }
 
+function validateSuiCoinType(value) {
+  return /^0x[0-9a-fA-F]{1,64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$/.test(String(value || "").trim());
+}
+function suiCapabilityStatus(field) {
+  if (field === null || field === undefined) return null;
+  const raw = typeof field === "object" ? (field.value ?? field.status) : field;
+  if (raw === true || raw === 1 || raw === "1" || raw === "2") return true;
+  if (raw === false || raw === 0 || raw === "0") return false;
+  return null;
+}
+function suiCapabilityOwner(field) {
+  if (!field || typeof field !== "object") return null;
+  const owner = field.cap_owner ?? field.authority ?? null;
+  return typeof owner === "string" && owner.trim() ? owner.trim() : null;
+}
+function extractSuiToken(payload, coinType) {
+  if (String(payload?.code) !== "1" || !payload.result || typeof payload.result !== "object") {
+    fail("GoPlus returned no Sui security result", 502);
+  }
+  const resultData = payload.result;
+  if (Array.isArray(resultData)) {
+    return resultData.find(item => String(item?.coin_type || item?.address || "").toLowerCase() === coinType.toLowerCase()) || null;
+  }
+  const key = Object.keys(resultData).find(item => item.toLowerCase() === coinType.toLowerCase());
+  if (key) return resultData[key];
+  if (["mintable", "blacklist", "contract_upgradeable", "metadata_modifiable"].some(field => field in resultData)) return resultData;
+  return null;
+}
+async function scanSui(coinType, env, fetchImpl) {
+  if (!validateSuiCoinType(coinType)) fail("Use Sui coin type format 0xPACKAGE::module::COIN", 400);
+  const url = "https://api.gopluslabs.io/api/v1/sui/token_security?contract_addresses=" + encodeURIComponent(coinType);
+  const headers = {};
+  if (env.GOPLUS_ACCESS_TOKEN) headers.Authorization = "Bearer " + env.GOPLUS_ACCESS_TOKEN;
+  const payload = await fetchJson(url, { headers }, fetchImpl);
+  const data = extractSuiToken(payload, coinType);
+  if (!data || typeof data !== "object") fail("GoPlus has no Sui token record for this coin type", 404);
+
+  const metadataModifiable = suiCapabilityStatus(data.metadata_modifiable);
+  const mintable = suiCapabilityStatus(data.mintable);
+  const blacklist = suiCapabilityStatus(data.blacklist);
+  const upgradeable = suiCapabilityStatus(data.contract_upgradeable);
+  const trusted = data.trusted_token === undefined ? null : data.trusted_token === "1" || data.trusted_token === 1 || data.trusted_token === true;
+  const core = [metadataModifiable, mintable, blacklist, upgradeable];
+  const known = core.filter(value => value !== null).length;
+  const coverage = known / core.length * 100;
+  const score = Math.min(100,
+    (metadataModifiable ? 10 : 0) +
+    (mintable && trusted !== true ? 15 : 0) +
+    (blacklist ? 20 : 0) +
+    (upgradeable ? 25 : 0)
+  );
+  const signals = [
+    signal("suiMetadataModifiable", "Metadata modifiable", metadataModifiable, metadataModifiable ? "medium" : "info", "A mutable metadata capability can change token presentation."),
+    signal("suiMintable", "Mint capability", mintable, mintable && trusted !== true ? "medium" : "info", "A mint capability may allow additional supply to be created."),
+    signal("suiBlacklist", "Blacklist capability", blacklist, blacklist ? "high" : "info", "A blacklist capability may restrict token holders."),
+    signal("suiUpgradeable", "Contract upgradeable", upgradeable, upgradeable ? "high" : "info", "An upgrade capability can change token logic."),
+    signal("suiTrustedToken", "GoPlus trusted-token marker", trusted, "info", "Absence of this marker is not evidence that a token is malicious."),
+    signal("suiName", "Token name", data.name?.name || data.name || null),
+    signal("suiSymbol", "Token symbol", data.symbol || data.name?.symbol || null),
+    signal("suiCreator", "Token creator", data.creator || null),
+    signal("suiTotalSupply", "Total supply", data.total_supply || null)
+  ];
+  const owners = {
+    metadata: suiCapabilityOwner(data.metadata_modifiable),
+    mint: suiCapabilityOwner(data.mintable),
+    blacklist: suiCapabilityOwner(data.blacklist),
+    upgrade: suiCapabilityOwner(data.contract_upgradeable)
+  };
+  return result("sui", coinType, "GoPlus Sui Token Security", signals, coverage, coverage >= 70 ? score : null, {
+    knownSignals: known,
+    totalSignals: core.length,
+    providerClassification: coverage < 70 ? "limited" : score >= 50 ? "high risk" : score >= 20 ? "moderate risk" : "lower risk",
+    capabilityOwners: owners,
+    trustedToken: trusted
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -327,6 +404,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "ton": return scanTon(asset, env, fetchImpl);
     case "solana": return scanSolana(asset, env, fetchImpl);
     case "xrpl": return scanXrpl(asset, env, fetchImpl);
+    case "sui": return scanSui(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -339,6 +417,7 @@ export function isValidNativeAddress(chain, address) {
     case "ton": return validateTonAddress(value);
     case "solana": return validateSolanaAddress(value);
     case "xrpl": return parseXrplAssetId(value) !== null;
+    case "sui": return validateSuiCoinType(value);
     default: return false;
   }
 }
