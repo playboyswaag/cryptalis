@@ -75,22 +75,26 @@ async function scanTron(address, env, fetchImpl) {
   const data = await fetchJson(url, { headers: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY } }, fetchImpl);
   if (!data || typeof data !== "object" || Array.isArray(data)) fail("TRONSCAN returned no token security record", 404);
   const level = Number(data.token_level);
-  const blacklist = data.black_list_type === 1 ? true : data.black_list_type === 2 ? false : null;
-  const mintable = data.increase_total_supply === 1 ? true : data.increase_total_supply === 2 ? false : null;
+  const blacklistType = Number(data.black_list_type);
+  const supplyControl = Number(data.increase_total_supply);
+  const blacklist = blacklistType === 1 ? true : blacklistType === 2 ? false : null;
+  const mintable = supplyControl === 1 ? true : supplyControl === 2 ? false : null;
+  const tokenLevel = Number.isFinite(level) && level >= 1 && level <= 4 ? level : null;
   const unsafe = level === 4;
   const suspicious = level === 3;
   const signals = [
-    signal("providerTokenLevel", "TRONSCAN token level", Number.isFinite(level) && level > 0 ? level : null, unsafe ? "critical" : suspicious ? "high" : "info", "Provider classification; not an independent proof of fraud."),
+    signal("providerTokenLevel", "TRONSCAN token level", tokenLevel, unsafe ? "critical" : suspicious ? "high" : "info", "Provider classification; not an independent proof of fraud."),
     signal("mintable", "Supply can be increased", mintable, mintable === true ? "medium" : "info", "TRONSCAN reports whether total supply can be increased."),
     signal("blacklist", "Blacklist capability", blacklist, blacklist === true ? "medium" : "info", "A blacklist mechanism is a control capability, not proof that an address is blocked."),
     signal("openSource", "Source code open", typeof data.open_source === "boolean" ? data.open_source : null, data.open_source === false ? "medium" : "info"),
     signal("proxy", "Proxy contract", typeof data.is_proxy === "boolean" ? data.is_proxy : null, "info", "Proxy architecture is not automatically malicious."),
     signal("nameContainsUrl", "Name or symbol contains URL", typeof data.has_url === "boolean" ? data.has_url : null, data.has_url === true ? "medium" : "info"),
     signal("dexListed", "Listed on Sun.io", typeof data.swap_token === "boolean" ? data.swap_token : null, "info"),
-    signal("liquidityUsd", "Reported Sun liquidity (USD)", Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
+    signal("liquidityUsd", "Reported Sun liquidity (USD)", data.sun_liquidity != null && data.sun_liquidity !== "" && Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
   ];
-  const score = unsafe ? 85 : suspicious ? 55 : mintable || blacklist || data.has_url ? 20 : 0;
-  return result("tron", address, "TRONSCAN", signals, signals.filter(x => x.value !== null).length / signals.length * 100, score, {
+  const score = unsafe ? 85 : suspicious ? 55 : mintable === true || blacklist === true || data.has_url === true ? 20 : 0;
+  const meaningful = signals.filter(x => x.value !== null).length;
+  return result("tron", address, "TRONSCAN", signals, meaningful / signals.length * 100, meaningful ? score : null, {
     providerClassification: unsafe ? "unsafe" : suspicious ? "suspicious" : level === 2 ? "normal" : level === 1 ? "neutral" : "unknown"
   });
 }
@@ -114,7 +118,7 @@ async function scanBitcoin(address, fetchImpl) {
     signal("unspentOutputs", "Unspent outputs", utxos.length),
     signal("mempoolTransactions", "Unconfirmed transactions", Number.isFinite(pending.tx_count) ? pending.tx_count : null)
   ];
-  return result("bitcoin", address, "mempool.space", signals, 100, null, {
+  return result("bitcoin", address, "mempool.space", signals, 0, null, {
     assessment: "Address activity data only. No fraud attribution or safety verdict is inferred from transaction counts or UTXOs.",
     unspentValueSats: utxos.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0)
   });
