@@ -139,6 +139,7 @@ test("XRP Ledger scanner checks issuer flags and matching trust lines", async ()
   assert.equal(out.signals.find(x => x.key === "globalFreeze").value, true);
   assert.equal(out.signals.find(x => x.key === "clawback").value, false);
   assert.equal(out.signals.find(x => x.key === "trustlineCount").value, 2);
+  assert.equal(out.signals.find(x => x.key === "trustlineScanComplete").value, true);
   assert.equal(out.signals.find(x => x.key === "frozenTrustlines").value, 1);
   assert.equal(out.signals.find(x => x.key === "largestTrustlineShare").value, 0.6);
   assert.deepEqual(calls.map(x => x.method), ["account_info", "account_lines"]);
