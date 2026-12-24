@@ -13,6 +13,7 @@ test("scanner module hub exposes EVM, TRON, and other native modules", () => {
   assert.match(html, /value="native:solana"/);
   assert.match(html, /value="native:ton"/);
   assert.match(html, /value="native:xrpl"/);
+  assert.match(html, /value="native:sui"/);
 });
 
 test("scanner module selector includes localized labels for all supported languages", () => {
@@ -30,7 +31,7 @@ test("module selection updates the actual network selector and active card", () 
 
 test("native networks receive chain-specific localized input and action labels", () => {
   const block = html.slice(html.indexOf("const nativeInputText"), html.indexOf("const moduleEvmButton"));
-  for (const chain of ["tron","bitcoin","solana","ton","xrpl"]) {
+  for (const chain of ["tron","bitcoin","solana","ton","xrpl","sui"]) {
     assert.match(block, new RegExp(chain + "Label:"));
     assert.match(block, new RegExp(chain + "Button:"));
   }

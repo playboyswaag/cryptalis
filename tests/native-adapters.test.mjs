@@ -208,3 +208,52 @@ test("Solana scanner rejects invalid SPL mint authority option tags", async () =
     error => error.status === 422 && /authority option tags/.test(error.message)
   );
 });
+
+test("Sui scanner uses GoPlus native capability fields and reports capability owners", async () => {
+  const coinType = "0x40402a987c2f8a71b755561bfbd16c2cbb991e27e609ad148809491c32bacab9::kui::KUI";
+  let requested = "";
+  const out = await scanNativeAsset("sui", coinType, {}, async url => {
+    requested = String(url);
+    return jsonResponse({ code: 1, message: "OK", result: {
+      [coinType]: {
+        name: { name: "KUI Token", symbol: "KUI" },
+        creator: "0xcreator",
+        total_supply: "1000000",
+        trusted_token: "0",
+        metadata_modifiable: { value: "1", cap_owner: "0xmetadata-cap" },
+        mintable: { value: "1", cap_owner: "0xmint-cap" },
+        blacklist: { value: "0", cap_owner: "Immutable" },
+        contract_upgradeable: { value: "1", cap_owner: "Shared" }
+      }
+    }});
+  });
+  assert.match(requested, /\/api\/v1\/sui\/token_security/);
+  assert.match(decodeURIComponent(requested), /0x40402a.*::kui::KUI/);
+  assert.equal(out.provider, "GoPlus Sui Token Security");
+  assert.equal(out.coverage, 100);
+  assert.equal(out.knownSignals, 4);
+  assert.equal(out.totalSignals, 4);
+  assert.equal(out.score, 50);
+  assert.equal(out.signals.find(x => x.key === "suiUpgradeable").value, true);
+  assert.equal(out.capabilityOwners.upgrade, "Shared");
+  assert.equal(out.signals.find(x => x.key === "suiSymbol").value, "KUI");
+});
+
+test("Sui scanner keeps missing capability fields unknown and withholds an incomplete score", async () => {
+  const coinType = "0x2::sui::SUI";
+  const out = await scanNativeAsset("sui", coinType, {}, async () => jsonResponse({
+    code: 1, result: { [coinType]: { name: "Sui", trusted_token: "1", mintable: { value: "0" } } }
+  }));
+  assert.equal(out.coverage, 25);
+  assert.equal(out.score, null);
+  assert.equal(out.signals.find(x => x.key === "suiBlacklist").value, null);
+});
+
+test("Sui scanner rejects malformed coin types before provider access", async () => {
+  let called = false;
+  await assert.rejects(
+    scanNativeAsset("sui", "0x2::sui", {}, async () => { called = true; return jsonResponse({}); }),
+    /Sui coin type format/
+  );
+  assert.equal(called, false);
+});
