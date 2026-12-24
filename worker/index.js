@@ -97,7 +97,7 @@ async function send(botToken, chatId, text) {
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
 }
-const PERSONAL_WATCHLIST_BATCH_SIZE = 25;
+const PERSONAL_WATCHLIST_BATCH_SIZE = 50;
 const PERSONAL_WATCHLIST_CONCURRENCY = 4;
 let lastPersonalTonRequest = 0;
 let personalTonQueue = Promise.resolve();
