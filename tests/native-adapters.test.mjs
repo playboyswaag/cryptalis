@@ -149,3 +149,17 @@ test("XRP Ledger scanner rejects malformed issuer/currency identifiers", async (
   await assert.rejects(() => scanNativeAsset("xrpl", "rBad:USD", { XRPL_RPC_URL: "https://rpc.example.test" }), error => error.status === 400);
   await assert.rejects(() => scanNativeAsset("xrpl", "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn:USD", {}), error => error.status === 503);
 });
+
+test("XRPL clawback capability is a moderate control warning, not a fraud verdict", async () => {
+  const issuer = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn";
+  const out = await scanNativeAsset("xrpl", issuer + ":USD", { XRPL_RPC_URL: "https://xrpl-rpc.example.test" }, async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (body.method === "account_info") return jsonResponse({ result: {
+      account_data: { Account: issuer, Flags: 2147483648 },
+      account_flags: { lsfAllowTrustLineClawback: true }
+    }});
+    return jsonResponse({ result: { lines: [] }});
+  });
+  assert.equal(out.score, 35);
+  assert.equal(out.signals.find(x => x.key === "clawback").severity, "medium");
+});
