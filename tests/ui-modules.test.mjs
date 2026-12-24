@@ -43,7 +43,7 @@ test("Solana UI validation checks decoded 32-byte public-key length", async () =
   const vm = await import("node:vm");
   const start = html.indexOf("function isValidSolanaPublicKey(");
   assert.notEqual(start, -1, "Solana public-key validator is present");
-  const end = html.indexOf("\\n}", start);
+  const end = html.indexOf("\n}", start);
   assert.notEqual(end, -1, "Solana public-key validator is complete");
   const source = html.slice(start, end + 2);
   const validate = vm.runInNewContext("(" + source + ")");
