@@ -2191,6 +2191,25 @@ hi:{source:"डेटा स्रोत",nativeLimited:"जोखिम स्�
 };
 const nativeKeyMap={providerTokenLevel:"providerLevel",mintable:"mintable",blacklist:"blacklist",openSource:"openSource",proxy:"proxy",nameContainsUrl:"url",dexListed:"dex",liquidityUsd:"liquidity",addressValid:"valid",confirmedTransactions:"tx",confirmedReceivedSats:"received",confirmedSpentSats:"spent",unspentOutputs:"utxo",mempoolTransactions:"pending",jettonMaster:"jetton",adminAddress:"admin",metadataType:"metadata",totalSupply:"supply",mintAuthority:"mintAuthority",freezeAuthority:"freezeAuthority",largestTokenAccountShare:"largest"};
 function nativeText(key){return nativeUiText[currentLanguage]?.[key]??nativeUiText.en[key]??key;}
+const nativeErrorText={
+en:{config:"This scanner needs a server-side data provider that has not been configured yet.",rate:"The data provider is rate-limited. Wait a moment and retry."},
+ru:{config:"Для этого сканера ещё не настроен серверный поставщик данных.",rate:"Провайдер ограничивает частоту запросов. Подожди немного и повтори."},
+es:{config:"Este escáner necesita un proveedor de datos del servidor que aún no está configurado.",rate:"El proveedor limita las solicitudes. Espera un momento e inténtalo de nuevo."},
+de:{config:"Für diesen Scanner ist noch kein serverseitiger Datenanbieter konfiguriert.",rate:"Der Datenanbieter begrenzt die Anfragen. Bitte kurz warten und erneut versuchen."},
+fr:{config:"Ce scanner nécessite un fournisseur de données côté serveur qui n’est pas encore configuré.",rate:"Le fournisseur limite les requêtes. Attendez un instant puis réessayez."},
+pt:{config:"Este scanner precisa de um provedor de dados no servidor que ainda não foi configurado.",rate:"O provedor está limitando as solicitações. Aguarde um momento e tente novamente."},
+tr:{config:"Bu tarayıcı için sunucu tarafı veri sağlayıcısı henüz yapılandırılmadı.",rate:"Veri sağlayıcısı istekleri sınırlıyor. Biraz bekleyip tekrar dene."},
+zh:{config:"此扫描器尚未配置所需的服务器端数据提供商。",rate:"数据提供商限制了请求频率，请稍后重试。"},
+ar:{config:"لم يتم إعداد مزود البيانات على الخادم المطلوب لهذا الفاحص بعد.",rate:"مزود البيانات يحد من الطلبات. انتظر قليلاً ثم أعد المحاولة."},
+hi:{config:"इस स्कैनर के लिए सर्वर-साइड डेटा प्रदाता अभी कॉन्फ़िगर नहीं है।",rate:"डेटा प्रदाता अनुरोधों की दर सीमित कर रहा है। थोड़ी देर बाद फिर प्रयास करें।"}
+};
+function nativeErrorMessage(error){
+  const message=String(error?.message||"");
+  const language=nativeErrorText[currentLanguage]||nativeErrorText.en;
+  if(/not configured|production rpc|must use https/i.test(message))return language.config;
+  if(/one request per second|rate limit|429/i.test(message))return language.rate;
+  return nativeText("scanError");
+}
 function requestNativeAddressValid(chain,address){
   if(chain==="tron")return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
   if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
@@ -2330,7 +2349,7 @@ async function scanToken(options={}){
     console.error("CRYPTALIS scan error:",error);
 
     if(silent){console.warn("CRYPTALIS automatic monitoring check failed:",error);return false;}
-    if(nativeChain){showError(nativeText("scanError"));console.warn("CRYPTALIS native scan error:",error.message);}
+    if(nativeChain){showError(nativeErrorMessage(error));console.warn("CRYPTALIS native scan error:",error.message);}
     else if(error.kind==="empty"){
       showError(t("noData"));
     }else if(error.kind==="api"){
