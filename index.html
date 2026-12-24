@@ -113,6 +113,12 @@ input:focus,select:focus{border-color:var(--blue)}
   line-height:1.5;
   margin-top:12px;
 }
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.module-card{min-width:0;padding:12px 8px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer}
+.module-card.active{border-color:var(--blue);background:rgba(48,120,190,.16);box-shadow:inset 0 0 0 1px var(--blue)}
+.module-name{display:block;font-size:12px;font-weight:800;line-height:1.25}
+.module-subtitle{display:block;margin-top:5px;font-size:10px;line-height:1.3;color:var(--muted)}
+@media(max-width:420px){.module-grid{gap:6px}.module-card{padding:10px 6px}.module-name{font-size:10px}.module-subtitle{font-size:9px}}
 .watchlist-panel{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
 .watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
 .watchlist-item:last-child{border-bottom:0}
@@ -352,6 +358,12 @@ footer{
 
 <section class="panel">
   <div class="panel-title" data-i18n="scanTitle">Token Security Scanner</div>
+
+  <div class="module-grid" role="group" aria-label="Scanner modules">
+    <button class="module-card active" id="moduleEvmButton" type="button"><span class="module-name" id="moduleEvmTitle">EVM SCANNER</span><span class="module-subtitle" id="moduleEvmSubtitle">9 networks</span></button>
+    <button class="module-card" id="moduleTronButton" type="button"><span class="module-name" id="moduleTronTitle">TRON SCANNER</span><span class="module-subtitle" id="moduleTronSubtitle">TRC-20 tokens</span></button>
+    <button class="module-card" id="moduleNativeButton" type="button"><span class="module-name" id="moduleNativeTitle">OTHER NETWORKS</span><span class="module-subtitle" id="moduleNativeSubtitle">BTC · SOL · TON · XRP</span></button>
+  </div>
 
   <label for="network" data-i18n="network">Blockchain network</label>
   <select id="network">
@@ -1592,6 +1604,7 @@ function applyLanguage(){
     renderNativeAnalysis(lastNativeAnalysis);
   }
   if(typeof watchlistPanel!=="undefined")renderWatchlist(lastWatchlistItems);
+  if(typeof moduleEvmButton!=="undefined"){updateModuleLabels();updateModuleSelection();}
   if(typeof monitorButton!=="undefined")updateMonitorUi();
 }
 
@@ -2251,6 +2264,42 @@ ar:{add:"إضافة إلى قائمة المراقبة",title:"قائمة الم
 hi:{add:"मेरी वॉचलिस्ट में जोड़ें",title:"मेरी वॉचलिस्ट",empty:"अभी कोई संपत्ति सहेजी नहीं गई है।",loading:"वॉचलिस्ट लोड हो रही है…",added:"संपत्ति आपकी निजी वॉचलिस्ट में जोड़ दी गई।",exists:"यह संपत्ति पहले से आपकी सूची में है।",removed:"संपत्ति हटा दी गई।",remove:"हटाएँ",error:"वॉचलिस्ट अपडेट नहीं हो सकी।",limit:"वॉचलिस्ट में अधिकतम पाँच संपत्तियाँ हो सकती हैं।",telegram:"वॉचलिस्ट प्रबंधित करने के लिए Telegram में CRYPTALIS खोलें।",count:"संपत्तियाँ"}
 };
 function watchlistText(key){return watchlistUiText[currentLanguage]?.[key]??watchlistUiText.en[key]??key;}
+const moduleUiText={
+en:{evm:"EVM SCANNER",evmSub:"9 networks",tron:"TRON SCANNER",tronSub:"TRC-20 tokens",native:"OTHER NETWORKS",nativeSub:"BTC · SOL · TON · XRP"},
+ru:{evm:"EVM СКАНЕР",evmSub:"9 сетей",tron:"TRON СКАНЕР",tronSub:"Токены TRC-20",native:"ДРУГИЕ СЕТИ",nativeSub:"BTC · SOL · TON · XRP"},
+es:{evm:"ESCÁNER EVM",evmSub:"9 redes",tron:"ESCÁNER TRON",tronSub:"Tokens TRC-20",native:"OTRAS REDES",nativeSub:"BTC · SOL · TON · XRP"},
+de:{evm:"EVM-SCANNER",evmSub:"9 Netzwerke",tron:"TRON-SCANNER",tronSub:"TRC-20-Token",native:"WEITERE NETZWERKE",nativeSub:"BTC · SOL · TON · XRP"},
+fr:{evm:"SCANNER EVM",evmSub:"9 réseaux",tron:"SCANNER TRON",tronSub:"Jetons TRC-20",native:"AUTRES RÉSEAUX",nativeSub:"BTC · SOL · TON · XRP"},
+pt:{evm:"SCANNER EVM",evmSub:"9 redes",tron:"SCANNER TRON",tronSub:"Tokens TRC-20",native:"OUTRAS REDES",nativeSub:"BTC · SOL · TON · XRP"},
+tr:{evm:"EVM TARAYICI",evmSub:"9 ağ",tron:"TRON TARAYICI",tronSub:"TRC-20 tokenları",native:"DİĞER AĞLAR",nativeSub:"BTC · SOL · TON · XRP"},
+zh:{evm:"EVM 扫描器",evmSub:"9 条网络",tron:"TRON 扫描器",tronSub:"TRC-20 代币",native:"其他网络",nativeSub:"BTC · SOL · TON · XRP"},
+ar:{evm:"ماسح EVM",evmSub:"9 شبكات",tron:"ماسح TRON",tronSub:"رموز TRC-20",native:"شبكات أخرى",nativeSub:"BTC · SOL · TON · XRP"},
+hi:{evm:"EVM स्कैनर",evmSub:"9 नेटवर्क",tron:"TRON स्कैनर",tronSub:"TRC-20 टोकन",native:"अन्य नेटवर्क",nativeSub:"BTC · SOL · TON · XRP"}
+};
+const moduleEvmButton=document.getElementById("moduleEvmButton");
+const moduleTronButton=document.getElementById("moduleTronButton");
+const moduleNativeButton=document.getElementById("moduleNativeButton");
+function updateModuleLabels(){
+ const labels=moduleUiText[currentLanguage]||moduleUiText.en;
+ document.getElementById("moduleEvmTitle").textContent=labels.evm;
+ document.getElementById("moduleEvmSubtitle").textContent=labels.evmSub;
+ document.getElementById("moduleTronTitle").textContent=labels.tron;
+ document.getElementById("moduleTronSubtitle").textContent=labels.tronSub;
+ document.getElementById("moduleNativeTitle").textContent=labels.native;
+ document.getElementById("moduleNativeSubtitle").textContent=labels.nativeSub;
+}
+function updateModuleSelection(){
+ const value=networkSelect.value;
+ const selected=value==="native:tron"?"tron":value.startsWith("native:")?"native":"evm";
+ moduleEvmButton.classList.toggle("active",selected==="evm");
+ moduleTronButton.classList.toggle("active",selected==="tron");
+ moduleNativeButton.classList.toggle("active",selected==="native");
+}
+function selectScannerModule(module){
+ networkSelect.value=module==="tron"?"native:tron":module==="native"?"native:bitcoin":"1";
+ networkSelect.dispatchEvent(new Event("change"));
+}
+
 const watchlistPanel=document.getElementById("watchlistPanel");
 const watchlistTitle=document.getElementById("watchlistTitle");
 const watchlistItems=document.getElementById("watchlistItems");
@@ -2475,7 +2524,11 @@ confirmLanguage.addEventListener("click",()=>{
 
 scanButton.addEventListener("click",scanToken);
 watchlistAddButton.addEventListener("click",addCurrentToWatchlist);
+moduleEvmButton.addEventListener("click",()=>selectScannerModule("evm"));
+moduleTronButton.addEventListener("click",()=>selectScannerModule("tron"));
+moduleNativeButton.addEventListener("click",()=>selectScannerModule("native"));
 networkSelect.addEventListener("change",()=>{
+  updateModuleSelection();
   updateMonitorUi();
   const placeholders={
     "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",

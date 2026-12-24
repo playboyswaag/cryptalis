@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("scanner module hub exposes EVM, TRON, and other native modules", () => {
+  for (const id of ["moduleEvmButton","moduleTronButton","moduleNativeButton"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /value="native:tron"/);
+  assert.match(html, /value="native:bitcoin"/);
+  assert.match(html, /value="native:solana"/);
+  assert.match(html, /value="native:ton"/);
+  assert.match(html, /value="native:xrpl"/);
+});
+
+test("scanner module selector includes localized labels for all supported languages", () => {
+  const block = html.slice(html.indexOf("const moduleUiText"), html.indexOf("const moduleEvmButton"));
+  for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
+    assert.match(block, new RegExp("^" + lang + ":", "m"));
+  }
+});
+
+test("module selection updates the actual network selector and active card", () => {
+  assert.match(html, /function selectScannerModule\(module\)/);
+  assert.match(html, /networkSelect\.dispatchEvent\(new Event\("change"\)\)/);
+  assert.match(html, /moduleEvmButton\.classList\.toggle\("active"/);
+});
