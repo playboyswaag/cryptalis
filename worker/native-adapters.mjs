@@ -229,3 +229,14 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     default: fail("Unsupported native chain", 400);
   }
 }
+
+export function isValidNativeAddress(chain, address) {
+  const value = String(address || "").trim();
+  switch (chain) {
+    case "tron": return validateTronAddress(value);
+    case "bitcoin": return validateBitcoinAddress(value);
+    case "ton": return validateTonAddress(value);
+    case "solana": return validateSolanaAddress(value);
+    default: return false;
+  }
+}

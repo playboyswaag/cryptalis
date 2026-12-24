@@ -1,4 +1,5 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
+import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 const TEXT = {
   en:{title:"CRYPTALIS SECURITY ALERT",token:"Token",chain:"Network ID",contract:"Contract",liquidity:"DEX liquidity",unknown:"unknown",footer:"Automated risk indicators are not proof of fraud or a guarantee of safety.",levels:{CRITICAL:"CRITICAL",HIGH:"HIGH",MEDIUM:"MEDIUM",INFO:"INFO"}},
@@ -35,8 +36,17 @@ const NATIVE_SIGNALS = {
   "Minting enabled":{ru:"Разрешён выпуск новых токенов",es:"La emisión de nuevos tokens está habilitada",de:"Das Prägen neuer Token ist aktiviert",fr:"La création de nouveaux jetons est activée",pt:"A emissão de novos tokens está habilitada",tr:"Yeni token basımı etkin",zh:"已启用增发代币",ar:"إصدار رموز جديدة مفعّل",hi:"नए टोकन जारी करना सक्षम है"},
   "Mint authority present":{ru:"Есть полномочие выпуска токенов",es:"Existe autoridad para emitir tokens",de:"Mint-Berechtigung vorhanden",fr:"Autorité de création présente",pt:"Há autoridade de emissão",tr:"Token basma yetkisi mevcut",zh:"存在铸币权限",ar:"توجد صلاحية إصدار الرموز",hi:"टोकन जारी करने का अधिकार मौजूद है"},
   "Freeze authority present":{ru:"Есть полномочие замораживать аккаунты токенов",es:"Existe autoridad para congelar cuentas de tokens",de:"Freeze-Berechtigung für Token-Konten vorhanden",fr:"Autorité de gel des comptes de jetons présente",pt:"Há autoridade para congelar contas de tokens",tr:"Token hesaplarını dondurma yetkisi mevcut",zh:"存在冻结代币账户的权限",ar:"توجد صلاحية لتجميد حسابات الرموز",hi:"टोकन खातों को फ्रीज़ करने का अधिकार मौजूद है"},
-  "Largest token account share":{ru:"Доля крупнейшего аккаунта токена",es:"Participación de la mayor cuenta de tokens",de:"Anteil des größten Token-Kontos",fr:"Part du plus grand compte de jetons",pt:"Participação da maior conta de tokens",tr:"En büyük token hesabının payı",zh:"最大代币账户占比",ar:"حصة أكبر حساب للرمز",hi:"सबसे बड़े टोकन खाते का हिस्सा"},
-  "Metadata source":{ru:"Источник метаданных токена",es:"Fuente de metadatos del token",de:"Metadatenquelle des Tokens",fr:"Source des métadonnées du jeton",pt:"Fonte dos metadados do token",tr:"Token meta veri kaynağı",zh:"代币元数据来源",ar:"مصدر البيانات الوصفية للرمز",hi:"टोकन मेटाडेटा स्रोत"}
+  "Largest token account share":{en:"Largest token account share (not beneficial-owner concentration)",ru:"Доля крупнейшего аккаунта токена (не бенефициарного владельца)",es:"Participación de la mayor cuenta de tokens (no del propietario efectivo)",de:"Anteil des größten Token-Kontos (nicht des wirtschaftlichen Eigentümers)",fr:"Part du plus grand compte de jetons (pas du bénéficiaire effectif)",pt:"Participação da maior conta de tokens (não do beneficiário efetivo)",tr:"En büyük token hesabının payı (gerçek sahibin değil)",zh:"最大代币账户占比（并非实际受益所有人）",ar:"حصة أكبر حساب للرمز (وليست حصة المالك المستفيد)",hi:"सबसे बड़े टोकन खाते का हिस्सा (लाभकारी मालिक का नहीं)"},
+  "Metadata source":{ru:"Источник метаданных токена",es:"Fuente de metadatos del token",de:"Metadatenquelle des Tokens",fr:"Source des métadonnées du jeton",pt:"Fonte dos metadados do token",tr:"Token meta veri kaynağı",zh:"代币元数据来源",ar:"مصدر البيانات الوصفية للرمز",hi:"टोकन मेटाडेटा स्रोत"},
+  "Hidden owner detected":{ru:"Обнаружен скрытый владелец",es:"Se detectó un propietario oculto",de:"Versteckter Eigentümer erkannt",fr:"Propriétaire caché détecté",pt:"Proprietário oculto detectado",tr:"Gizli sahip tespit edildi",zh:"检测到隐藏所有者",ar:"تم اكتشاف مالك مخفي",hi:"छिपा हुआ मालिक मिला"},
+  "Trading tax can be modified":{ru:"Налог на торговлю можно изменять",es:"El impuesto de negociación puede modificarse",de:"Die Handelssteuer kann geändert werden",fr:"La taxe de transaction peut être modifiée",pt:"A taxa de negociação pode ser alterada",tr:"İşlem vergisi değiştirilebilir",zh:"交易税可以被修改",ar:"يمكن تعديل ضريبة التداول",hi:"ट्रेडिंग टैक्स बदला जा सकता है"},
+  "Token transfers can be paused":{ru:"Переводы токенов можно приостановить",es:"Las transferencias de tokens pueden pausarse",de:"Token-Transfers können pausiert werden",fr:"Les transferts de jetons peuvent être suspendus",pt:"As transferências de tokens podem ser pausadas",tr:"Token transferleri duraklatılabilir",zh:"代币转账可以暂停",ar:"يمكن إيقاف تحويلات الرموز مؤقتًا",hi:"टोकन ट्रांसफर रोके जा सकते हैं"},
+  "Ownership can be reclaimed":{ru:"Владелец может вернуть себе права владения",es:"La propiedad puede recuperarse",de:"Eigentum kann zurückerlangt werden",fr:"La propriété peut être reprise",pt:"A propriedade pode ser recuperada",tr:"Sahiplik geri alınabilir",zh:"所有权可以被收回",ar:"يمكن استعادة الملكية",hi:"स्वामित्व वापस लिया जा सकता है"},
+  "Owner can change token balances":{ru:"Владелец может изменять балансы токенов",es:"El propietario puede cambiar los saldos de tokens",de:"Der Eigentümer kann Token-Guthaben ändern",fr:"Le propriétaire peut modifier les soldes de jetons",pt:"O proprietário pode alterar saldos de tokens",tr:"Sahip token bakiyelerini değiştirebilir",zh:"所有者可以更改代币余额",ar:"يمكن للمالك تغيير أرصدة الرموز",hi:"मालिक टोकन बैलेंस बदल सकता है"},
+  "Self-destruct capability detected":{ru:"Обнаружена функция самоуничтожения контракта",es:"Se detectó capacidad de autodestrucción del contrato",de:"Selbstzerstörungsfunktion des Vertrags erkannt",fr:"Capacité d’autodestruction du contrat détectée",pt:"Capacidade de autodestruição do contrato detectada",tr:"Sözleşmede kendini yok etme özelliği tespit edildi",zh:"检测到合约自毁能力",ar:"تم اكتشاف إمكانية التدمير الذاتي للعقد",hi:"कॉन्ट्रैक्ट में सेल्फ-डिस्ट्रक्ट क्षमता मिली"},
+  "Anti-whale limits can be modified":{ru:"Ограничения Anti-Whale можно изменять",es:"Los límites anti-ballena pueden modificarse",de:"Anti-Whale-Limits können geändert werden",fr:"Les limites anti-whale peuvent être modifiées",pt:"Os limites anti-whale podem ser alterados",tr:"Anti-whale sınırları değiştirilebilir",zh:"反巨鲸限制可以修改",ar:"يمكن تعديل حدود مكافحة الحيتان",hi:"एंटी-व्हेल सीमाएँ बदली जा सकती हैं"},
+  "Source code is not verified":{ru:"Исходный код контракта не подтверждён",es:"El código fuente del contrato no está verificado",de:"Der Quellcode des Vertrags ist nicht verifiziert",fr:"Le code source du contrat n’est pas vérifié",pt:"O código-fonte do contrato não está verificado",tr:"Sözleşme kaynak kodu doğrulanmamış",zh:"合约源代码未经验证",ar:"مصدر العقد غير موثق",hi:"कॉन्ट्रैक्ट का सोर्स कोड सत्यापित नहीं है"},
+  "Holder concentration risk detected":{ru:"Обнаружена высокая концентрация токенов у одного держателя",es:"Se detectó una alta concentración de tokens en un titular",de:"Hohe Token-Konzentration bei einem Inhaber erkannt",fr:"Forte concentration de jetons chez un détenteur détectée",pt:"Alta concentração de tokens em um único titular detectada",tr:"Tek bir tutucuda yüksek token yoğunluğu tespit edildi",zh:"检测到单一持有者持有大量代币",ar:"تم اكتشاف تركّز مرتفع للرموز لدى حامل واحد",hi:"एक धारक के पास टोकन का उच्च संकेंद्रण मिला"}
 };
 function signalText(name, lang) {
   if (NATIVE_SIGNALS[name]) return NATIVE_SIGNALS[name][lang] || name;
@@ -95,7 +105,164 @@ async function send(botToken, chatId, text) {
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
 }
+const PERSONAL_WATCHLIST_BATCH_SIZE = 50;
+const PERSONAL_WATCHLIST_CONCURRENCY = 4;
+let lastPersonalTonRequest = 0;
+let personalTonQueue = Promise.resolve();
+async function pacePersonalTonRequest(){
+ const task=personalTonQueue.then(async()=>{
+  const wait=1100-(Date.now()-lastPersonalTonRequest);
+  if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
+  lastPersonalTonRequest=Date.now();
+ });
+ personalTonQueue=task.catch(()=>{});
+ await task;
+}
+
+function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
+function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
+async function sha256Hex(value){
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+ return [...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function scanPersonalEvm(chainId,address){
+ const url="https://api.gopluslabs.io/api/v1/token_security/"+encodeURIComponent(chainId)+"?contract_addresses="+encodeURIComponent(address.toLowerCase());
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let payload;
+ try{
+  const r=await fetch(url,{headers:{Accept:"application/json"},signal:controller.signal});
+  if(!r.ok)throw new Error("GoPlus HTTP "+r.status);
+  payload=await r.json();
+ }finally{clearTimeout(timer);}
+ if(String(payload?.code)!=="1"||!payload.result||typeof payload.result!=="object")throw new Error("GoPlus returned no usable token record");
+ const key=Object.keys(payload.result).find(k=>k.toLowerCase()===address.toLowerCase());
+ if(!key)throw new Error("GoPlus did not return the exact requested contract");
+ const d=payload.result[key],signals=[];
+ const creatorAddress=String(d.creator_address||"").trim().toLowerCase();
+ const ownerAddress=String(d.owner_address||"").trim().toLowerCase();
+ const trackedAddresses=[...new Set([creatorAddress,ownerAddress].filter(a=>/^0x[a-f0-9]{40}$/.test(a)))];
+ const historyResults=await Promise.all(trackedAddresses.map(async address=>{
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+   try{
+    const r=await fetch("https://api.gopluslabs.io/api/v1/address_security/"+encodeURIComponent(address)+"?chain_id="+encodeURIComponent(chainId),{headers:{Accept:"application/json"},signal:controller.signal});
+    if(!r.ok)return [address,null];
+    const payload=await r.json();
+    return [address,String(payload?.code)==="1"&&payload.result&&typeof payload.result==="object"?payload.result:null];
+   }finally{clearTimeout(timer);}
+  }catch{return [address,null];}
+ }));
+ for(const [address,security] of historyResults){
+  if(!security)continue;
+  const role=address===creatorAddress&&address===ownerAddress?"Creator/owner":address===creatorAddress?"Creator":"Owner";
+  if(monitorFlag(security.honeypot_related_address))signals.push({name:role+" address linked to honeypot activity",level:"HIGH"});
+  const maliciousFlags=["phishing_activities","stealing_attack","blackmail_activities","cybercrime","malicious_mining_activities","money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"];
+  if(maliciousFlags.some(key=>monitorFlag(security[key])))signals.push({name:role+" address has malicious-activity indicators",level:"HIGH"});
+  if(monitorFlag(security.sanctioned))signals.push({name:role+" address is marked as sanctioned",level:"HIGH"});
+  const maliciousCount=monitorNumber(security.number_of_malicious_contracts_created);
+  if(maliciousCount!==null&&maliciousCount>0)signals.push({name:role+" address created "+maliciousCount+" contract(s) flagged as malicious",level:maliciousCount>=3?"HIGH":"MEDIUM"});
+ }
+ if(monitorFlag(d.is_honeypot))signals.push({name:"Honeypot detected",level:"CRITICAL"});
+ if(monitorFlag(d.cannot_buy))signals.push({name:"Buying may be restricted",level:"CRITICAL"});
+ if(monitorFlag(d.cannot_sell_all))signals.push({name:"Selling all tokens may be restricted",level:"HIGH"});
+ if(monitorFlag(d.is_airdrop_scam))signals.push({name:"Airdrop scam indicator",level:"HIGH"});
+ if(monitorFlag(d.fake_token?.value??d.fake_token))signals.push({name:"Possible fake token",level:"HIGH"});
+ if(monitorFlag(d.honeypot_with_same_creator))signals.push({name:"Creator linked to honeypot tokens",level:"HIGH"});
+ if(monitorFlag(d.is_blacklisted))signals.push({name:"Blacklist function detected",level:"MEDIUM"});
+ if(monitorFlag(d.hidden_owner))signals.push({name:"Hidden owner detected",level:"HIGH"});
+ if(monitorFlag(d.slippage_modifiable))signals.push({name:"Trading tax can be modified",level:"HIGH"});
+ if(monitorFlag(d.transfer_pausable))signals.push({name:"Token transfers can be paused",level:"MEDIUM"});
+ if(monitorFlag(d.can_take_back_ownership))signals.push({name:"Ownership can be reclaimed",level:"HIGH"});
+ if(monitorFlag(d.owner_change_balance))signals.push({name:"Owner can change token balances",level:"HIGH"});
+ if(monitorFlag(d.selfdestruct))signals.push({name:"Self-destruct capability detected",level:"HIGH"});
+ if(monitorFlag(d.personal_slippage_modifiable))signals.push({name:"Personal slippage can be modified",level:"HIGH"});
+ if(monitorFlag(d.gas_abuse))signals.push({name:"Gas abuse indicator",level:"HIGH"});
+ if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:"MEDIUM"});
+ if(d.is_open_source===false||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:"MEDIUM"});
+ const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
+ const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
+ if(buyTax!==null&&buyTax>=50)signals.push({name:"Very high buy tax: "+buyTax.toFixed(2)+"%",level:"HIGH"});
+ else if(buyTax!==null&&buyTax>=20)signals.push({name:"High buy tax: "+buyTax.toFixed(2)+"%",level:"MEDIUM"});
+ if(sellTax!==null&&sellTax>=50)signals.push({name:"Very high sell tax: "+sellTax.toFixed(2)+"%",level:"HIGH"});
+ else if(sellTax!==null&&sellTax>=20)signals.push({name:"High sell tax: "+sellTax.toFixed(2)+"%",level:"MEDIUM"});
+ const holders=Array.isArray(d.holders)?d.holders:[];
+ const holderShares=holders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
+ const maxHolder=holderShares.length?Math.max(...holderShares):null;
+ if(maxHolder!==null&&maxHolder>=0.8)signals.push({name:"Holder concentration risk detected",level:"HIGH"});
+ else if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:"MEDIUM"});
+ const dex=Array.isArray(d.dex)?d.dex:[];
+ const liquidities=dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0);
+ const liquidity=liquidities.length?liquidities.reduce((a,b)=>a+b,0):null;
+ return {signals,liquidity};
+}
+async function sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity){
+ const lang=LANGS.includes(subscriber.language)?subscriber.language:"en",t=TEXT[lang];
+ const lines=signals.map(s=>"• <b>"+(t.levels[s.level]||esc(s.level))+"</b> — "+esc(signalText(s.name,lang))).join("\n");
+ const chainName=item.kind==="native"?({tron:"TRON",bitcoin:"Bitcoin",solana:"Solana",ton:"TON"}[item.chain]||item.chain):({1:"Ethereum",56:"BNB Chain",137:"Polygon",42161:"Arbitrum",8453:"Base",10:"Optimism",43114:"Avalanche",324:"zkSync Era",59144:"Linea"}[item.chainId]||item.chainId);
+ const msg=["🛡️ <b>"+t.title+"</b>",t.token+": <b>"+esc(item.label||"Watchlist asset")+"</b>",t.chain+": <code>"+esc(chainName)+"</code>",t.contract+": <code>"+esc(item.address)+"</code>","",lines,"",t.liquidity+": "+(liquidity==null?t.unknown:"$"+Number(liquidity).toLocaleString(lang,{maximumFractionDigits:2})),"",t.footer].join("\n");
+ await send(env.TELEGRAM_BOT_TOKEN,subscriber.chatId,msg);
+}
+async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
+ const isNative=item.kind==="native";
+ let scan;
+ if(isNative){
+  if(item.chain==="ton"&&!env.TONCENTER_API_KEY)await pacePersonalTonRequest();
+  scan=await scanNativeAsset(item.chain,item.address,env);
+ }else{
+  scan=await scanPersonalEvm(item.chainId,item.address);
+ }
+ const stateKey="watchlist-state:"+userId+":"+await sha256Hex(item.id);
+ let previous={};try{previous=JSON.parse(await env.SUBSCRIBERS.get(stateKey)||"{}");}catch{}
+ const signals=isNative
+  ?(scan.signals||[]).filter(s=>["critical","high","medium"].includes(s.severity)).map(s=>({name:s.label||s.key,level:s.severity.toUpperCase()}))
+  :scan.signals;
+ const liquidity=isNative
+  ?(scan.signals||[]).find(s=>s.key==="liquidityUsd"&&typeof s.value==="number")?.value??null
+  :scan.liquidity;
+ if(liquidity!==null&&typeof previous.liquidity==="number"&&previous.liquidity>0){
+  const drop=Math.max(0,(1-liquidity/previous.liquidity)*100);
+  if(drop>=30)signals.push({name:"DEX liquidity dropped "+drop.toFixed(2)+"% since previous check",level:"HIGH"});
+ }
+ const fingerprint=signals.map(s=>s.name+":"+s.level).sort().join("|");
+ if(fingerprint&&fingerprint!==String(previous.fingerprint||"")){
+  if(!env.TELEGRAM_BOT_TOKEN)throw new Error("Missing TELEGRAM_BOT_TOKEN");
+  await sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity);
+ }
+ await env.SUBSCRIBERS.put(stateKey,JSON.stringify({fingerprint,liquidity:liquidity??previous.liquidity??null,checkedAt:new Date().toISOString()}),{expirationTtl:60*60*24*90});
+}
+async function runPersonalWatchlists(env){
+ if(!env.SUBSCRIBERS||!env.TELEGRAM_BOT_TOKEN)return;
+ const keys=[];let cursor;
+ do{
+  const page=await env.SUBSCRIBERS.list({prefix:"watchlist:user:",limit:1000,...(cursor?{cursor}:{})});
+  keys.push(...page.keys);cursor=page.list_complete?null:page.cursor;
+ }while(cursor);
+ const jobs=[];
+ for(const key of keys){
+  const userId=key.name.slice("watchlist:user:".length);
+  let items=[];try{items=JSON.parse(await env.SUBSCRIBERS.get(key.name)||"[]");}catch{}
+  if(!Array.isArray(items)||!items.length)continue;
+  const raw=await env.SUBSCRIBERS.get("subscriber:"+userId);if(!raw)continue;
+  let subscriber;try{subscriber=JSON.parse(raw);}catch{continue;}
+  for(const item of items)jobs.push({userId,subscriber,item});
+ }
+ if(!jobs.length)return;
+ const offset=Number(await env.SUBSCRIBERS.get("watchlist:scan-cursor")||"0")%jobs.length;
+ const batch=Array.from({length:Math.min(PERSONAL_WATCHLIST_BATCH_SIZE,jobs.length)},(_,i)=>jobs[(offset+i)%jobs.length]);
+ await env.SUBSCRIBERS.put("watchlist:scan-cursor",String((offset+batch.length)%jobs.length),{expirationTtl:60*60*24*30});
+ for(let i=0;i<batch.length;i+=PERSONAL_WATCHLIST_CONCURRENCY){
+  await Promise.all(batch.slice(i,i+PERSONAL_WATCHLIST_CONCURRENCY).map(async job=>{
+   try{await checkPersonalWatchlistAsset(env,job.userId,job.subscriber,job.item);}
+   catch(error){console.warn("Personal watchlist scan failed for "+job.item.id+": "+error.message);}
+  }));
+ }
+ console.log("Personal watchlists checked: "+batch.length+" asset(s) across "+new Set(batch.map(job=>job.userId)).size+" user(s).");
+}
+
 export default {
+ async scheduled(controller,env,ctx) {
+  ctx.waitUntil(runPersonalWatchlists(env).catch(error=>console.error("Personal watchlist cron failed:",error.message)));
+ },
  async fetch(request,env) {
   const headers=cors(request);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
@@ -109,6 +276,41 @@ export default {
    const record={chatId:String(user.id),language,updatedAt:new Date().toISOString()};
    await env.SUBSCRIBERS.put("subscriber:"+user.id,JSON.stringify(record));
    return response({ok:true,language},200,headers);
+  }
+  if(url.pathname.startsWith("/watchlist/")) {
+   let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
+   const user=await verifyInitData(body.initData,env.TELEGRAM_BOT_TOKEN);
+   if(!user?.id)return response({error:"Valid Telegram Mini App session required"},401,headers);
+   const subscriberKey="subscriber:"+user.id;
+   if(!await env.SUBSCRIBERS.get(subscriberKey)){
+    const language=LANGS.includes(body.language)?body.language:"en";
+    await env.SUBSCRIBERS.put(subscriberKey,JSON.stringify({chatId:String(user.id),language,updatedAt:new Date().toISOString()}));
+   }
+   if(url.pathname==="/watchlist/add"||url.pathname==="/watchlist/remove"){
+    const bucket=Math.floor(Date.now()/300000),rateKey="watchlist-rate:"+user.id+":"+bucket;
+    const used=Number(await env.SUBSCRIBERS.get(rateKey)||"0");
+    if(used>=20)return response({error:"Watchlist change limit reached. Try again later."},429,headers);
+    await env.SUBSCRIBERS.put(rateKey,String(used+1),{expirationTtl:360});
+   }
+   const key="watchlist:user:"+user.id;
+   let items=[];try{items=JSON.parse(await env.SUBSCRIBERS.get(key)||"[]");if(!Array.isArray(items))items=[];}catch{items=[];}
+   if(url.pathname==="/watchlist/list")return response({ok:true,items,maxItems:5},200,headers);
+   if(url.pathname==="/watchlist/add"){
+    try{
+     const entry=normalizeWatchlistEntry(body);
+     const updated=addWatchlistEntry(items,entry);
+     if(updated.added)await env.SUBSCRIBERS.put(key,JSON.stringify(updated.items));
+     return response({ok:true,added:updated.added,items:updated.items,maxItems:5},200,headers);
+    }catch(error){return response({error:error.message||"Invalid watchlist entry"},400,headers);}
+   }
+   if(url.pathname==="/watchlist/remove"){
+    const id=String(body.id||"");
+    if(!id)return response({error:"Watchlist item ID is required"},400,headers);
+    const updated=removeWatchlistEntry(items,id);
+    await env.SUBSCRIBERS.put(key,JSON.stringify(updated));
+    return response({ok:true,items:updated,maxItems:5},200,headers);
+   }
+   return response({error:"Not found"},404,headers);
   }
   if(url.pathname.startsWith("/scan/")) {
    let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
@@ -127,12 +329,7 @@ export default {
     const cacheKey="native-scan-cache:"+hash;
     const cached=await env.SUBSCRIBERS.get(cacheKey);
     if(cached)return response({...JSON.parse(cached),cached:true},200,headers);
-    if(chain==="ton"&&!env.TONCENTER_API_KEY){
-     const throttleKey="native-scan-ton-last-request";
-     const last=Number(await env.SUBSCRIBERS.get(throttleKey)||"0");
-     if(Date.now()-last<1100)return response({error:"TON public API is limited to one request per second. Retry shortly or configure TONCENTER_API_KEY."},429,headers);
-     await env.SUBSCRIBERS.put(throttleKey,String(Date.now()),{expirationTtl:60});
-    }
+    if(chain==="ton"&&!env.TONCENTER_API_KEY)await pacePersonalTonRequest();
     const scan=await scanNativeAsset(chain,asset,env);
     await env.SUBSCRIBERS.put(cacheKey,JSON.stringify(scan),{expirationTtl:20});
     return response(scan,200,headers);

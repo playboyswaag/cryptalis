@@ -30,3 +30,9 @@ jobs:
         run: node --check monitor/monitor.mjs && node --check monitor/native-monitor.mjs
       - name: Run native monitor tests
         run: node --test tests/native-monitor.test.mjs
+      - name: Check watchlist module syntax
+        run: node --check worker/watchlist.mjs
+      - name: Run personal watchlist tests
+        run: node --test tests/watchlist.test.mjs
+      - name: Run Worker watchlist integration tests
+        run: node --test tests/worker-watchlist.test.mjs
