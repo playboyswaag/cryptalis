@@ -1,0 +1,110 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { scanNativeAsset } from "../worker/native-adapters.mjs";
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
+}
+
+test("TRON scanner uses TRONSCAN-native security fields and exposes unknown defaults", async () => {
+  const calls = [];
+  const fetchMock = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return jsonResponse({
+      token_level: "4",
+      black_list_type: 1,
+      increase_total_supply: 2,
+      has_url: false,
+      swap_token: true,
+      sun_liquidity: "125000",
+      open_source: true,
+      is_proxy: false
+    });
+  };
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, fetchMock);
+  assert.equal(out.provider, "TRONSCAN");
+  assert.equal(out.providerClassification, "unsafe");
+  assert.equal(out.score, 85);
+  assert.equal(out.signals.find(x => x.key === "blacklist").value, true);
+  assert.equal(calls.length, 1);
+  assert.equal(new Headers(calls[0].init.headers).get("TRON-PRO-API-KEY"), "test-key");
+});
+
+test("TRON default security response does not become a clean bill of health", async () => {
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+    token_level: "0", black_list_type: 0, increase_total_supply: 0,
+    has_url: false, swap_token: false, sun_liquidity: "0", open_source: false, is_proxy: false
+  }));
+  assert.equal(out.score, null);
+  assert.ok(out.coverage < 50);
+  assert.equal(out.signals.find(x => x.key === "providerTokenLevel").value, null);
+});
+
+test("Bitcoin scanner returns address activity without inventing a fraud score", async () => {
+  const address = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT";
+  const fetchMock = async url => {
+    const value = String(url);
+    if (value.includes("validate-address")) return jsonResponse({ isvalid: true, address });
+    if (value.endsWith("/utxo")) return jsonResponse([{ value: 1200 }, { value: 800 }]);
+    return jsonResponse({ address, chain_stats: { tx_count: 7, funded_txo_sum: 5000, spent_txo_sum: 3000 }, mempool_stats: { tx_count: 1 } });
+  };
+  const out = await scanNativeAsset("bitcoin", address, {}, fetchMock);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.unspentValueSats, 2000);
+  assert.match(out.assessment, /No fraud attribution/);
+});
+
+test("TON scanner accepts raw addresses and requires a Jetton master", async () => {
+  const address = "0:" + "a".repeat(64);
+  const out = await scanNativeAsset("ton", address, {}, async (url, init) => {
+    assert.match(String(url), /getTokenData$/);
+    assert.equal(JSON.parse(init.body).address, address);
+    return jsonResponse({ ok: true, result: {
+      contract_type: "jetton_master", total_supply: "1000000", mintable: true,
+      admin_address: "0:" + "b".repeat(64), jetton_content: { type: "onchain" }
+    }});
+  });
+  assert.equal(out.score, 20);
+  assert.equal(out.signals.find(x => x.key === "mintable").value, true);
+  await assert.rejects(
+    () => scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: { contract_type: "jetton_wallet" } })),
+    error => error.status === 422
+  );
+});
+
+test("Solana scanner reads SPL mint authorities and reports token-account share distinctly", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(82);
+  bytes.writeUInt32LE(1, 0);
+  bytes.writeUInt32LE(1, 46);
+  const encoded = bytes.toString("base64");
+  const fetchMock = async (url, init) => {
+    const req = JSON.parse(init.body);
+    if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+      owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: [encoded, "base64"]
+    }}});
+    if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 }}});
+    if (req.method === "getTokenLargestAccounts") return jsonResponse({ result: { value: [
+      { amount: "500000" }, { amount: "250000" }
+    ]}});
+    throw new Error("Unexpected RPC method");
+  };
+  const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, fetchMock);
+  assert.equal(out.score, 20);
+  assert.equal(out.signals.find(x => x.key === "mintAuthority").value, true);
+  assert.equal(out.signals.find(x => x.key === "freezeAuthority").value, true);
+  assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").value, 50);
+});
+
+test("Solana refuses missing production RPC configuration instead of using public RPC", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("solana", "So11111111111111111111111111111111111111112", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("native scanner rejects invalid addresses and unsupported chains", async () => {
+  await assert.rejects(() => scanNativeAsset("tron", "0x1234", { TRONSCAN_API_KEY: "x" }), error => error.status === 400);
+  await assert.rejects(() => scanNativeAsset("not-a-chain", "anything", {}), error => error.status === 400);
+});
