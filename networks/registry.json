@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "productGoal": {
-    "targetNetworkCount": 22,
+    "targetNetworkCount": 20,
     "currentlyNamedNetworks": 20,
-    "note": "The recovered roadmap names 20 networks. Two additional slots remain intentionally unspecified until provider coverage and risk-data quality are evaluated."
+    "note": "The product scope is fixed at 20 named networks. Do not add more networks; prioritize adapter completion, provider configuration, and risk-data quality."
   },
   "modules": [
     {
