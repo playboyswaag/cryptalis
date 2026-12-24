@@ -10,8 +10,9 @@ export function normalizeWatchlistEntry(body = {}) {
   const chain = String(body.chain || "").toLowerCase();
   if (NATIVE_CHAINS.has(chain)) {
     if (!isValidNativeAddress(chain, address)) throw new Error("Invalid " + chain.toUpperCase() + " address.");
+    const canonicalAddress = chain === "bitcoin" && address.toLowerCase().startsWith("bc1") ? address.toLowerCase() : address;
     return {
-      id: "native:" + chain + ":" + address,
+      id: "native:" + chain + ":" + canonicalAddress,
       kind: "native",
       chain,
       address,
