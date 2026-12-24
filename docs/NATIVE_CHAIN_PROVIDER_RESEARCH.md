@@ -31,6 +31,8 @@ This is implementation research, not a declaration that these chains are live in
 
 ## TON — Jetton master scanning
 
+**Native-asset naming (December 2026):** The blockchain identifier remains **TON**. The network's native coin is **Gram (GRAM)**, formerly Toncoin/TON; this is a rename, not a new chain or a token migration. **Jetton** remains the standard for separately issued fungible tokens. CRYPTALIS's current TON native adapter calls TON Center `getTokenData` and requires `contract_type = jetton_master`, so its input is a Jetton master contract address—not a native GRAM wallet address. Keep these concepts separate in UI labels, validation, risk logic, and watchlist identifiers. Do not invent a GRAM Jetton contract to represent the native coin.
+
 **Primary candidate: TON Center API v2/v3 and/or TonAPI.**
 
 - TON Center `getTokenData` returns Jetton master data including total supply, mintable status, admin address, and metadata.
