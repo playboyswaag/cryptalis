@@ -37,7 +37,8 @@ const NATIVE_SIGNALS = {
   "Mint authority present":{ru:"Есть полномочие выпуска токенов",es:"Existe autoridad para emitir tokens",de:"Mint-Berechtigung vorhanden",fr:"Autorité de création présente",pt:"Há autoridade de emissão",tr:"Token basma yetkisi mevcut",zh:"存在铸币权限",ar:"توجد صلاحية إصدار الرموز",hi:"टोकन जारी करने का अधिकार मौजूद है"},
   "Freeze authority present":{ru:"Есть полномочие замораживать аккаунты токенов",es:"Existe autoridad para congelar cuentas de tokens",de:"Freeze-Berechtigung für Token-Konten vorhanden",fr:"Autorité de gel des comptes de jetons présente",pt:"Há autoridade para congelar contas de tokens",tr:"Token hesaplarını dondurma yetkisi mevcut",zh:"存在冻结代币账户的权限",ar:"توجد صلاحية لتجميد حسابات الرموز",hi:"टोकन खातों को फ्रीज़ करने का अधिकार मौजूद है"},
   "Largest token account share":{ru:"Доля крупнейшего аккаунта токена",es:"Participación de la mayor cuenta de tokens",de:"Anteil des größten Token-Kontos",fr:"Part du plus grand compte de jetons",pt:"Participação da maior conta de tokens",tr:"En büyük token hesabının payı",zh:"最大代币账户占比",ar:"حصة أكبر حساب للرمز",hi:"सबसे बड़े टोकन खाते का हिस्सा"},
-  "Metadata source":{ru:"Источник метаданных токена",es:"Fuente de metadatos del token",de:"Metadatenquelle des Tokens",fr:"Source des métadonnées du jeton",pt:"Fonte dos metadados do token",tr:"Token meta veri kaynağı",zh:"代币元数据来源",ar:"مصدر البيانات الوصفية للرمز",hi:"टोकन मेटाडेटा स्रोत"}
+  "Metadata source":{ru:"Источник метаданных токена",es:"Fuente de metadatos del token",de:"Metadatenquelle des Tokens",fr:"Source des métadonnées du jeton",pt:"Fonte dos metadados do token",tr:"Token meta veri kaynağı",zh:"代币元数据来源",ar:"مصدر البيانات الوصفية للرمز",hi:"टोकन मेटाडेटा स्रोत"},
+  "Holder concentration risk detected":{ru:"Обнаружена высокая концентрация токенов у одного держателя",es:"Se detectó una alta concentración de tokens en un titular",de:"Hohe Token-Konzentration bei einem Inhaber erkannt",fr:"Forte concentration de jetons chez un détenteur détectée",pt:"Alta concentração de tokens em um único titular detectada",tr:"Tek bir tutucuda yüksek token yoğunluğu tespit edildi",zh:"检测到单一持有者持有大量代币",ar:"تم اكتشاف تركّز مرتفع للرموز لدى حامل واحد",hi:"एक धारक के पास टोकन का उच्च संकेंद्रण मिला"}
 };
 function signalText(name, lang) {
   if (NATIVE_SIGNALS[name]) return NATIVE_SIGNALS[name][lang] || name;
@@ -211,6 +212,9 @@ async function runPersonalWatchlists(env){
 }
 
 export default {
+ async scheduled(controller,env,ctx) {
+  ctx.waitUntil(runPersonalWatchlists(env).catch(error=>console.error("Personal watchlist cron failed:",error.message)));
+ },
  async fetch(request,env) {
   const headers=cors(request);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
