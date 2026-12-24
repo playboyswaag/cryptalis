@@ -41,9 +41,12 @@ test("native networks receive chain-specific localized input and action labels",
 
 test("Solana UI validation checks decoded 32-byte public-key length", async () => {
   const vm = await import("node:vm");
-  const match = html.match(/function isValidSolanaPublicKey\\(address\\)\\{[\\s\\S]*?\\n\\}/);
-  assert.ok(match, "Solana public-key validator is present");
-  const validate = vm.runInNewContext("(" + match[0].replace(/^function /, "function ") + ")");
+  const start = html.indexOf("function isValidSolanaPublicKey(");
+  assert.notEqual(start, -1, "Solana public-key validator is present");
+  const end = html.indexOf("\\n}", start);
+  assert.notEqual(end, -1, "Solana public-key validator is complete");
+  const source = html.slice(start, end + 2);
+  const validate = vm.runInNewContext("(" + source + ")");
   assert.equal(validate("11111111111111111111111111111111"), true);
   assert.equal(validate("So11111111111111111111111111111111111111112"), true);
   assert.equal(validate("1111111111111111111111111111111"), false);
