@@ -122,6 +122,7 @@ async function scanBitcoin(address, fetchImpl) {
     signal("mempoolTransactions", "Unconfirmed transactions", Number.isFinite(pending.tx_count) ? pending.tx_count : null)
   ];
   return result("bitcoin", address, "mempool.space", signals, 0, null, {
+    informational: true,
     assessment: "Address activity data only. No fraud attribution or safety verdict is inferred from transaction counts or UTXOs.",
     unspentValueSats: utxos.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0)
   });
@@ -206,7 +207,9 @@ async function scanSolana(address, env, fetchImpl) {
     signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 50 ? "high" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
   ];
   const known = signals.filter(x => x.value !== null).length;
-  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, mintAuthority || freezeAuthority ? 25 : 0, {
+  const concentrationWeight = largest !== null && largest >= 80 ? 20 : largest !== null && largest >= 50 ? 10 : 0;
+  const authorityWeight = (mintAuthority ? 15 : 0) + (freezeAuthority ? 15 : 0);
+  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, Math.min(60, authorityWeight + concentrationWeight), {
     tokenProgram: value.owner,
     supply: totalAmount,
     decimals,
