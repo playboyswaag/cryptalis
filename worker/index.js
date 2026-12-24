@@ -104,11 +104,24 @@ export default {
    const bucket=Math.floor(Date.now()/300000);
    const rateKey="native-scan-rate:"+user.id+":"+bucket;
    const used=Number(await env.SUBSCRIBERS.get(rateKey)||"0");
-   if(used>=20)return response({error:"Scan limit reached. Try again in a few minutes."},429,headers);
+   if(used>=12)return response({error:"Scan limit reached. Try again in a few minutes."},429,headers);
    await env.SUBSCRIBERS.put(rateKey,String(used+1),{expirationTtl:360});
    const chain=url.pathname.slice("/scan/".length);
    try {
-    const scan=await scanNativeAsset(chain,body.address,env);
+    const asset=String(body.address||"").trim();
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(chain+":"+asset));
+    const hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+    const cacheKey="native-scan-cache:"+hash;
+    const cached=await env.SUBSCRIBERS.get(cacheKey);
+    if(cached)return response({...JSON.parse(cached),cached:true},200,headers);
+    if(chain==="ton"&&!env.TONCENTER_API_KEY){
+     const throttleKey="native-scan-ton-last-request";
+     const last=Number(await env.SUBSCRIBERS.get(throttleKey)||"0");
+     if(Date.now()-last<1100)return response({error:"TON public API is limited to one request per second. Retry shortly or configure TONCENTER_API_KEY."},429,headers);
+     await env.SUBSCRIBERS.put(throttleKey,String(Date.now()),{expirationTtl:60});
+    }
+    const scan=await scanNativeAsset(chain,asset,env);
+    await env.SUBSCRIBERS.put(cacheKey,JSON.stringify(scan),{expirationTtl:20});
     return response(scan,200,headers);
    } catch(error) {
     const status=Number.isInteger(error.status)?error.status:502;
