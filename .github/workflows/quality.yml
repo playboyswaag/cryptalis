@@ -36,3 +36,5 @@ jobs:
         run: node --test tests/watchlist.test.mjs
       - name: Run Worker watchlist integration tests
         run: node --test tests/worker-watchlist.test.mjs
+      - name: Run scanner module UI tests
+        run: node --test tests/ui-modules.test.mjs
