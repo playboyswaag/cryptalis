@@ -82,18 +82,21 @@ async function scanTron(address, env, fetchImpl) {
   const tokenLevel = Number.isFinite(level) && level >= 1 && level <= 4 ? level : null;
   const unsafe = level === 4;
   const suspicious = level === 3;
+  const isDefaultStub = tokenLevel === null && blacklist === null && mintable === null &&
+    data.is_vip !== true && data.has_url !== true && data.swap_token !== true &&
+    !(Number(data.sun_liquidity) > 0) && data.open_source !== true && data.is_proxy !== true;
   const signals = [
     signal("providerTokenLevel", "TRONSCAN token level", tokenLevel, unsafe ? "critical" : suspicious ? "high" : "info", "Provider classification; not an independent proof of fraud."),
     signal("mintable", "Supply can be increased", mintable, mintable === true ? "medium" : "info", "TRONSCAN reports whether total supply can be increased."),
     signal("blacklist", "Blacklist capability", blacklist, blacklist === true ? "medium" : "info", "A blacklist mechanism is a control capability, not proof that an address is blocked."),
-    signal("openSource", "Source code open", typeof data.open_source === "boolean" ? data.open_source : null, data.open_source === false ? "medium" : "info"),
-    signal("proxy", "Proxy contract", typeof data.is_proxy === "boolean" ? data.is_proxy : null, "info", "Proxy architecture is not automatically malicious."),
-    signal("nameContainsUrl", "Name or symbol contains URL", typeof data.has_url === "boolean" ? data.has_url : null, data.has_url === true ? "medium" : "info"),
-    signal("dexListed", "Listed on Sun.io", typeof data.swap_token === "boolean" ? data.swap_token : null, "info"),
-    signal("liquidityUsd", "Reported Sun liquidity (USD)", data.sun_liquidity != null && data.sun_liquidity !== "" && Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
+    signal("openSource", "Source code open", isDefaultStub ? null : typeof data.open_source === "boolean" ? data.open_source : null, data.open_source === false && !isDefaultStub ? "medium" : "info"),
+    signal("proxy", "Proxy contract", isDefaultStub ? null : typeof data.is_proxy === "boolean" ? data.is_proxy : null, "info", "Proxy architecture is not automatically malicious."),
+    signal("nameContainsUrl", "Name or symbol contains URL", isDefaultStub ? null : typeof data.has_url === "boolean" ? data.has_url : null, data.has_url === true ? "medium" : "info"),
+    signal("dexListed", "Listed on Sun.io", isDefaultStub ? null : typeof data.swap_token === "boolean" ? data.swap_token : null, "info"),
+    signal("liquidityUsd", "Reported Sun liquidity (USD)", !isDefaultStub && data.sun_liquidity != null && data.sun_liquidity !== "" && Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
   ];
   const score = unsafe ? 85 : suspicious ? 55 : mintable === true || blacklist === true || data.has_url === true ? 20 : 0;
-  const meaningful = signals.filter(x => x.value !== null).length;
+  const meaningful = isDefaultStub ? 0 : signals.filter(x => x.value !== null).length;
   return result("tron", address, "TRONSCAN", signals, meaningful / signals.length * 100, meaningful ? score : null, {
     providerClassification: unsafe ? "unsafe" : suspicious ? "suspicious" : level === 2 ? "normal" : level === 1 ? "neutral" : "unknown"
   });
