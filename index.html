@@ -113,6 +113,11 @@ input:focus,select:focus{border-color:var(--blue)}
   line-height:1.5;
   margin-top:12px;
 }
+.watchlist-panel{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.watchlist-item:last-child{border-bottom:0}
+.watchlist-item-info{min-width:0;overflow-wrap:anywhere;color:var(--text)}
+.watchlist-remove{flex:0 0 auto;border:1px solid var(--border);border-radius:8px;background:#1b2940;color:var(--text);padding:7px 10px;font-size:11px}
 .result{display:none}
 .result.visible{display:block}
 .gauge-wrap{
@@ -379,6 +384,12 @@ footer{
   <button class="scan-button" id="monitorButton" type="button"
     style="margin-top:10px;background:#1b2940" data-i18n="monitorStart">START AUTO MONITORING</button>
   <div class="hint" id="monitorStatus" aria-live="polite" data-i18n="monitorOff">Automatic monitoring is off.</div>
+  <button class="scan-button" id="watchlistAddButton" type="button" style="margin-top:10px;background:#233b56">ADD TO MY WATCHLIST</button>
+  <div class="watchlist-panel" id="watchlistPanel">
+    <div class="panel-title" id="watchlistTitle">MY WATCHLIST</div>
+    <div id="watchlistItems" class="hint">Open CRYPTALIS in Telegram to manage your watchlist.</div>
+    <div class="hint" id="watchlistStatus" aria-live="polite"></div>
+  </div>
 
   <div class="hint" data-i18n="hint">
     Enter a token contract address to check available security indicators.
@@ -1472,6 +1483,7 @@ const supportedLanguages=["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 let currentLanguage="en";
 let lastAnalysis=null;
 let lastNativeAnalysis=null;
+let lastWatchlistItems=[];
 let animationFrame=null;
 let monitoring=false;
 let scanInProgress=false;
@@ -1544,6 +1556,7 @@ function saveLanguage(language){
 
   applyLanguage();
   syncNotificationLanguage();
+loadWatchlist();
 try{
   const savedMonitor=JSON.parse(localStorage.getItem("cryptalis_monitoring_v1")||"null");
   if(savedMonitor?.enabled&&/^0x[a-fA-F0-9]{40}$/.test(savedMonitor.address)&&networkNames[savedMonitor.chain]){
@@ -1576,6 +1589,7 @@ function applyLanguage(){
   }else if(lastNativeAnalysis){
     renderNativeAnalysis(lastNativeAnalysis);
   }
+  if(typeof watchlistPanel!=="undefined")renderWatchlist(lastWatchlistItems);
   if(typeof monitorButton!=="undefined")updateMonitorUi();
 }
 
@@ -2210,6 +2224,73 @@ function nativeErrorMessage(error){
   if(/one request per second|rate limit|429/i.test(message))return language.rate;
   return nativeText("scanError");
 }
+const watchlistUiText={
+en:{add:"ADD TO MY WATCHLIST",title:"MY WATCHLIST",empty:"No saved assets yet.",loading:"Loading watchlist…",added:"Asset added to your personal watchlist.",exists:"This asset is already in your watchlist.",removed:"Asset removed.",remove:"Remove",error:"Could not update the watchlist.",limit:"Your watchlist is limited to five assets.",telegram:"Open CRYPTALIS inside Telegram to manage your watchlist.",count:"assets"},
+ru:{add:"ДОБАВИТЬ В МОЙ СПИСОК",title:"МОЙ СПИСОК НАБЛЮДЕНИЯ",empty:"Пока нет сохранённых активов.",loading:"Загружаю список…",added:"Актив добавлен в твой список наблюдения.",exists:"Этот актив уже есть в списке.",removed:"Актив удалён.",remove:"Удалить",error:"Не удалось обновить список.",limit:"В списке может быть не более пяти активов.",telegram:"Открой CRYPTALIS в Telegram, чтобы управлять списком.",count:"активов"},
+es:{add:"AÑADIR A MI LISTA",title:"MI LISTA DE SEGUIMIENTO",empty:"Aún no hay activos guardados.",loading:"Cargando lista…",added:"Activo añadido a tu lista personal.",exists:"Este activo ya está en tu lista.",removed:"Activo eliminado.",remove:"Eliminar",error:"No se pudo actualizar la lista.",limit:"La lista admite un máximo de cinco activos.",telegram:"Abre CRYPTALIS en Telegram para gestionar tu lista.",count:"activos"},
+de:{add:"ZU MEINER WATCHLIST",title:"MEINE WATCHLIST",empty:"Noch keine Assets gespeichert.",loading:"Watchlist wird geladen…",added:"Asset zu deiner persönlichen Watchlist hinzugefügt.",exists:"Dieses Asset ist bereits in deiner Watchlist.",removed:"Asset entfernt.",remove:"Entfernen",error:"Watchlist konnte nicht aktualisiert werden.",limit:"Deine Watchlist ist auf fünf Assets begrenzt.",telegram:"Öffne CRYPTALIS in Telegram, um deine Watchlist zu verwalten.",count:"Assets"},
+fr:{add:"AJOUTER À MA LISTE",title:"MA LISTE DE SUIVI",empty:"Aucun actif enregistré pour le moment.",loading:"Chargement de la liste…",added:"Actif ajouté à votre liste personnelle.",exists:"Cet actif figure déjà dans votre liste.",removed:"Actif supprimé.",remove:"Supprimer",error:"Impossible de mettre à jour la liste.",limit:"Votre liste est limitée à cinq actifs.",telegram:"Ouvrez CRYPTALIS dans Telegram pour gérer votre liste.",count:"actifs"},
+pt:{add:"ADICIONAR À MINHA LISTA",title:"MINHA LISTA DE MONITORAMENTO",empty:"Ainda não há ativos salvos.",loading:"Carregando lista…",added:"Ativo adicionado à sua lista pessoal.",exists:"Este ativo já está na sua lista.",removed:"Ativo removido.",remove:"Remover",error:"Não foi possível atualizar a lista.",limit:"Sua lista está limitada a cinco ativos.",telegram:"Abra o CRYPTALIS no Telegram para gerenciar sua lista.",count:"ativos"},
+tr:{add:"İZLEME LİSTEME EKLE",title:"İZLEME LİSTEM",empty:"Henüz kaydedilmiş varlık yok.",loading:"Liste yükleniyor…",added:"Varlık kişisel izleme listene eklendi.",exists:"Bu varlık zaten listende.",removed:"Varlık kaldırıldı.",remove:"Kaldır",error:"Liste güncellenemedi.",limit:"İzleme listesi en fazla beş varlık içerebilir.",telegram:"Listenizi yönetmek için CRYPTALIS'i Telegram'da açın.",count:"varlık"},
+zh:{add:"添加到我的监控列表",title:"我的监控列表",empty:"尚无已保存的资产。",loading:"正在加载列表…",added:"资产已添加到个人监控列表。",exists:"该资产已在监控列表中。",removed:"资产已移除。",remove:"移除",error:"无法更新监控列表。",limit:"监控列表最多可包含五项资产。",telegram:"请在 Telegram 中打开 CRYPTALIS 以管理监控列表。",count:"项资产"},
+ar:{add:"إضافة إلى قائمة المراقبة",title:"قائمة المراقبة الخاصة بي",empty:"لا توجد أصول محفوظة بعد.",loading:"جارٍ تحميل القائمة…",added:"تمت إضافة الأصل إلى قائمتك الشخصية.",exists:"هذا الأصل موجود بالفعل في قائمتك.",removed:"تمت إزالة الأصل.",remove:"إزالة",error:"تعذر تحديث القائمة.",limit:"تقتصر القائمة على خمسة أصول.",telegram:"افتح CRYPTALIS داخل Telegram لإدارة قائمتك.",count:"أصول"},
+hi:{add:"मेरी वॉचलिस्ट में जोड़ें",title:"मेरी वॉचलिस्ट",empty:"अभी कोई संपत्ति सहेजी नहीं गई है।",loading:"वॉचलिस्ट लोड हो रही है…",added:"संपत्ति आपकी निजी वॉचलिस्ट में जोड़ दी गई।",exists:"यह संपत्ति पहले से आपकी सूची में है।",removed:"संपत्ति हटा दी गई।",remove:"हटाएँ",error:"वॉचलिस्ट अपडेट नहीं हो सकी।",limit:"वॉचलिस्ट में अधिकतम पाँच संपत्तियाँ हो सकती हैं।",telegram:"वॉचलिस्ट प्रबंधित करने के लिए Telegram में CRYPTALIS खोलें।",count:"संपत्तियाँ"}
+};
+function watchlistText(key){return watchlistUiText[currentLanguage]?.[key]??watchlistUiText.en[key]??key;}
+const watchlistPanel=document.getElementById("watchlistPanel");
+const watchlistTitle=document.getElementById("watchlistTitle");
+const watchlistItems=document.getElementById("watchlistItems");
+const watchlistStatus=document.getElementById("watchlistStatus");
+const watchlistAddButton=document.getElementById("watchlistAddButton");
+function renderWatchlist(items){
+  if(!watchlistItems)return;
+  lastWatchlistItems=Array.isArray(items)?items:[];
+  watchlistAddButton.textContent=watchlistText("add");
+  watchlistTitle.textContent=watchlistText("title")+" ("+lastWatchlistItems.length+"/5)";
+  watchlistItems.innerHTML="";
+  if(!tg?.initData){watchlistItems.textContent=watchlistText("telegram");return;}
+  if(!lastWatchlistItems.length){watchlistItems.textContent=watchlistText("empty");return;}
+  for(const item of lastWatchlistItems){
+    const row=document.createElement("div");row.className="watchlist-item";
+    const info=document.createElement("div");info.className="watchlist-item-info";
+    const chain=item.kind==="native"?String(item.chain).toUpperCase():networkNames[item.chainId]||"EVM";
+    info.textContent=(item.label||item.address)+" · "+chain+" · "+String(item.address).slice(0,12)+"…";
+    const remove=document.createElement("button");remove.type="button";remove.className="watchlist-remove";remove.textContent=watchlistText("remove");
+    remove.addEventListener("click",()=>removeWatchlistItem(item.id));
+    row.append(info,remove);watchlistItems.appendChild(row);
+  }
+}
+async function watchlistRequest(path,payload={}){
+  if(!notificationApiUrl||!tg?.initData)throw new Error("Telegram session unavailable");
+  const response=await fetch(notificationApiUrl+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...payload,initData:tg.initData,language:currentLanguage})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Watchlist request failed");
+  return data;
+}
+async function loadWatchlist(){
+  if(!tg?.initData||!notificationApiUrl){renderWatchlist([]);return;}
+  try{const data=await watchlistRequest("/watchlist/list");renderWatchlist(data.items||[]);}
+  catch(error){watchlistItems.textContent=watchlistText("error");console.warn("CRYPTALIS watchlist load failed:",error.message);}
+}
+async function addCurrentToWatchlist(){
+  const address=contractInput.value.trim(),selected=networkSelect.value;
+  const payload=selected.startsWith("native:")?{chain:selected.slice(7),address,label:address.slice(0,14)+"…"}:{chainId:selected,address,label:address.slice(0,14)+"…"};
+  watchlistStatus.textContent="";
+  try{
+    const data=await watchlistRequest("/watchlist/add",payload);
+    renderWatchlist(data.items||[]);
+    watchlistStatus.textContent=data.added?watchlistText("added"):watchlistText("exists");
+  }catch(error){
+    const message=String(error.message||"");
+    watchlistStatus.textContent=/limit/i.test(message)?watchlistText("limit"):watchlistText("error");
+    console.warn("CRYPTALIS watchlist add failed:",message);
+  }
+}
+async function removeWatchlistItem(id){
+  try{const data=await watchlistRequest("/watchlist/remove",{id});renderWatchlist(data.items||[]);watchlistStatus.textContent=watchlistText("removed");}
+  catch(error){watchlistStatus.textContent=watchlistText("error");console.warn("CRYPTALIS watchlist remove failed:",error.message);}
+}
+
 function requestNativeAddressValid(chain,address){
   if(chain==="tron")return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
   if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
@@ -2378,6 +2459,7 @@ confirmLanguage.addEventListener("click",()=>{
 });
 
 scanButton.addEventListener("click",scanToken);
+watchlistAddButton.addEventListener("click",addCurrentToWatchlist);
 networkSelect.addEventListener("change",()=>{
   updateMonitorUi();
   const placeholders={
