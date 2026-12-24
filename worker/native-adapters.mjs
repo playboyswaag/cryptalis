@@ -147,7 +147,7 @@ async function scanTon(address, env, fetchImpl) {
     signal("jettonMaster", "Jetton master contract", true),
     signal("mintable", "Minting enabled", mintable, mintable === true ? "medium" : "info"),
     signal("adminAddress", "Admin address", admin, admin ? "info" : "unknown", "An admin address is a control point; its existence alone is not proof of malicious intent."),
-    signal("metadataType", "Metadata source", metadataType, metadataType === "onchain" ? "info" : "medium"),
+    signal("metadataType", "Metadata source", metadataType, "info", "Off-chain metadata is not inherently malicious; verify content and provenance separately."),
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
   return result("ton", address, "TON Center", signals, signals.filter(x => x.value !== null).length / signals.length * 100, mintable === true ? 25 : 0, {
@@ -204,7 +204,7 @@ async function scanSolana(address, env, fetchImpl) {
   const signals = [
     signal("mintAuthority", "Mint authority present", mintAuthority, mintAuthority ? "medium" : "info", "A mint authority can create additional tokens."),
     signal("freezeAuthority", "Freeze authority present", freezeAuthority, freezeAuthority ? "medium" : "info", "A freeze authority can freeze token accounts."),
-    signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 50 ? "high" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
+    signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 80 ? "high" : largest !== null && largest >= 50 ? "medium" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
   ];
   const known = signals.filter(x => x.value !== null).length;
   const concentrationWeight = largest !== null && largest >= 80 ? 20 : largest !== null && largest >= 50 ? 10 : 0;
