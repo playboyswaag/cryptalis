@@ -1860,8 +1860,19 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   );
   if(!liquidityTrend||liquidityTrend.dropPercent===null)notApplicable.add("liquidityTrend");
   const applicableIndicators=indicators.filter(item=>!notApplicable.has(item.key));
-  const known=applicableIndicators.filter(item=>item.value!==null).length;
-  const total=applicableIndicators.length;
+  // Coverage measures the core GoPlus token-security checks only. Optional
+  // enrichment (address history, LP lock details and local liquidity history)
+  // remains visible as unknown, but must not suppress a usable core assessment.
+  const coreCoverageKeys=new Set([
+    "honeypot","cannotBuy","cannotSell","openSource","proxy","mintable","blacklist",
+    "hiddenOwner","buyTax","sellTax","transferTax","slippage","pausable","ownership",
+    "balance","selfdestruct","externalCall","isInDex","holderConcentration","dexLiquidity",
+    "antiWhale","antiWhaleModifiable","tradingCooldown","personalSlippage","fakeToken",
+    "sameCreatorScam","gasAbuse"
+  ]);
+  const coverageIndicators=applicableIndicators.filter(item=>coreCoverageKeys.has(item.key));
+  const known=coverageIndicators.filter(item=>item.value!==null).length;
+  const total=coverageIndicators.length;
   const coverage=total?Math.round((known/total)*100):0;
   const rawScore=applicableIndicators.reduce((sum,item)=>sum+item.weight,0);
   // A confirmed honeypot or an explicit buy restriction is a hard-stop

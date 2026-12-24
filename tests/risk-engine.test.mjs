@@ -77,3 +77,40 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
   assert.ok(result.total < result.indicators.length);
 });
+test("optional enrichment gaps do not suppress a complete core security assessment", () => {
+  const result = analyzeToken({
+    is_honeypot: "0",
+    cannot_buy: "0",
+    cannot_sell_all: "0",
+    is_open_source: "1",
+    is_proxy: "0",
+    is_mintable: "0",
+    is_blacklisted: "0",
+    hidden_owner: "0",
+    buy_tax: "0",
+    sell_tax: "0",
+    transfer_tax: "0",
+    slippage_modifiable: "0",
+    transfer_pausable: "0",
+    can_take_back_ownership: "0",
+    owner_change_balance: "0",
+    selfdestruct: "0",
+    external_call: "0",
+    is_in_dex: "1",
+    holders: [{ percent: "0.1" }],
+    dex: [{ liquidity: 100000 }],
+    is_anti_whale: "0",
+    anti_whale_modifiable: "0",
+    trading_cooldown: "0",
+    personal_slippage_modifiable: "0",
+    fake_token: "0",
+    honeypot_with_same_creator: "0",
+    gas_abuse: "0"
+  });
+  assert.equal(result.coverage, 100);
+  assert.equal(result.known, 27);
+  assert.equal(result.total, 27);
+  for (const key of ["creatorHistory", "ownerHistory", "lpLockedShare", "lpConcentration", "lpNextUnlock", "liquidityTrend"]) {
+    assert.equal(result.indicators.find(item => item.key === key).value, null);
+  }
+});
