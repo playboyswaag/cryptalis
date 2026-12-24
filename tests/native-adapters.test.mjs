@@ -8,7 +8,7 @@ function jsonResponse(data, status = 200) {
 
 test("upstream JSON reader cancels oversized streamed responses before buffering them fully", async () => {
   let cancelled = false;
-  const oversized = new Response(new ReadableStream({
+  const oversizedResponse = () => new Response(new ReadableStream({
     start(controller) {
       controller.enqueue(new Uint8Array(1_000_001));
       controller.enqueue(new Uint8Array(1_000_001));
@@ -18,7 +18,7 @@ test("upstream JSON reader cancels oversized streamed responses before buffering
   await assert.rejects(
     () => scanNativeAsset("bitcoin", "1BoatSLRHtKNngkdXEeobR76b53LETtpyT", {}, async url => {
       if (String(url).includes("validate-address")) return jsonResponse({ isvalid: true, address: "1BoatSLRHtKNngkdXEeobR76b53LETtpyT" });
-      return oversized;
+      return oversizedResponse();
     }),
     error => error.status === 502 && /size limit/.test(error.message)
   );
