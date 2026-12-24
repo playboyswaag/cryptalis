@@ -96,6 +96,120 @@ async function send(botToken, chatId, text) {
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
 }
+const PERSONAL_WATCHLIST_BATCH_SIZE = 25;
+const PERSONAL_WATCHLIST_CONCURRENCY = 4;
+let lastPersonalTonRequest = 0;
+
+function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
+function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
+async function sha256Hex(value){
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+ return [...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function scanPersonalEvm(chainId,address){
+ const url="https://api.gopluslabs.io/api/v1/token_security/"+encodeURIComponent(chainId)+"?contract_addresses="+encodeURIComponent(address.toLowerCase());
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let payload;
+ try{
+  const r=await fetch(url,{headers:{Accept:"application/json"},signal:controller.signal});
+  if(!r.ok)throw new Error("GoPlus HTTP "+r.status);
+  payload=await r.json();
+ }finally{clearTimeout(timer);}
+ if(String(payload?.code)!=="1"||!payload.result||typeof payload.result!=="object")throw new Error("GoPlus returned no usable token record");
+ const key=Object.keys(payload.result).find(k=>k.toLowerCase()===address.toLowerCase());
+ if(!key)throw new Error("GoPlus did not return the exact requested contract");
+ const d=payload.result[key],signals=[];
+ if(monitorFlag(d.is_honeypot))signals.push({name:"Honeypot detected",level:"CRITICAL"});
+ if(monitorFlag(d.cannot_buy))signals.push({name:"Buying may be restricted",level:"CRITICAL"});
+ if(monitorFlag(d.cannot_sell_all))signals.push({name:"Selling all tokens may be restricted",level:"HIGH"});
+ if(monitorFlag(d.is_airdrop_scam))signals.push({name:"Airdrop scam indicator",level:"HIGH"});
+ if(monitorFlag(d.fake_token?.value??d.fake_token))signals.push({name:"Possible fake token",level:"HIGH"});
+ if(monitorFlag(d.honeypot_with_same_creator))signals.push({name:"Creator linked to honeypot tokens",level:"HIGH"});
+ if(monitorFlag(d.is_blacklisted))signals.push({name:"Blacklist function detected",level:"MEDIUM"});
+ const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
+ const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
+ if(buyTax!==null&&buyTax>=50)signals.push({name:"Very high buy tax: "+buyTax.toFixed(2)+"%",level:"HIGH"});
+ else if(buyTax!==null&&buyTax>=20)signals.push({name:"High buy tax: "+buyTax.toFixed(2)+"%",level:"MEDIUM"});
+ if(sellTax!==null&&sellTax>=50)signals.push({name:"Very high sell tax: "+sellTax.toFixed(2)+"%",level:"HIGH"});
+ else if(sellTax!==null&&sellTax>=20)signals.push({name:"High sell tax: "+sellTax.toFixed(2)+"%",level:"MEDIUM"});
+ const holders=Array.isArray(d.holders)?d.holders:[];
+ const holderShares=holders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
+ const maxHolder=holderShares.length?Math.max(...holderShares):null;
+ if(maxHolder!==null&&maxHolder>=0.8)signals.push({name:"Holder concentration risk detected",level:"HIGH"});
+ else if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:"MEDIUM"});
+ const dex=Array.isArray(d.dex)?d.dex:[];
+ const liquidities=dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0);
+ const liquidity=liquidities.length?liquidities.reduce((a,b)=>a+b,0):null;
+ return {signals,liquidity};
+}
+async function sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity){
+ const lang=LANGS.includes(subscriber.language)?subscriber.language:"en",t=TEXT[lang];
+ const lines=signals.map(s=>"• <b>"+(t.levels[s.level]||esc(s.level))+"</b> — "+esc(signalText(s.name,lang))).join("\n");
+ const chainName=item.kind==="native"?({tron:"TRON",bitcoin:"Bitcoin",solana:"Solana",ton:"TON"}[item.chain]||item.chain):({1:"Ethereum",56:"BNB Chain",137:"Polygon",42161:"Arbitrum",8453:"Base",10:"Optimism",43114:"Avalanche",324:"zkSync Era",59144:"Linea"}[item.chainId]||item.chainId);
+ const msg=["🛡️ <b>"+t.title+"</b>",t.token+": <b>"+esc(item.label||"Watchlist asset")+"</b>",t.chain+": <code>"+esc(chainName)+"</code>",t.contract+": <code>"+esc(item.address)+"</code>","",lines,"",t.liquidity+": "+(liquidity==null?t.unknown:"$"+Number(liquidity).toLocaleString(lang,{maximumFractionDigits:2})),"",t.footer].join("\n");
+ await send(env.TELEGRAM_BOT_TOKEN,subscriber.chatId,msg);
+}
+async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
+ const isNative=item.kind==="native";
+ let scan;
+ if(isNative){
+  if(item.chain==="ton"&&!env.TONCENTER_API_KEY){
+   const wait=1100-(Date.now()-lastPersonalTonRequest);
+   if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
+   lastPersonalTonRequest=Date.now();
+  }
+  scan=await scanNativeAsset(item.chain,item.address,env);
+ }else{
+  scan=await scanPersonalEvm(item.chainId,item.address);
+ }
+ const stateKey="watchlist-state:"+userId+":"+await sha256Hex(item.id);
+ let previous={};try{previous=JSON.parse(await env.SUBSCRIBERS.get(stateKey)||"{}");}catch{}
+ const signals=isNative
+  ?(scan.signals||[]).filter(s=>["critical","high","medium"].includes(s.severity)).map(s=>({name:s.label||s.key,level:s.severity.toUpperCase()}))
+  :scan.signals;
+ const liquidity=isNative
+  ?(scan.signals||[]).find(s=>s.key==="liquidityUsd"&&typeof s.value==="number")?.value??null
+  :scan.liquidity;
+ if(liquidity!==null&&typeof previous.liquidity==="number"&&previous.liquidity>0){
+  const drop=Math.max(0,(1-liquidity/previous.liquidity)*100);
+  if(drop>=30)signals.push({name:"DEX liquidity dropped "+drop.toFixed(2)+"% since previous check",level:"HIGH"});
+ }
+ const fingerprint=signals.map(s=>s.name+":"+s.level).sort().join("|");
+ if(fingerprint&&fingerprint!==String(previous.fingerprint||"")){
+  if(!env.TELEGRAM_BOT_TOKEN)throw new Error("Missing TELEGRAM_BOT_TOKEN");
+  await sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity);
+ }
+ await env.SUBSCRIBERS.put(stateKey,JSON.stringify({fingerprint,liquidity:liquidity??previous.liquidity??null,checkedAt:new Date().toISOString()}),{expirationTtl:60*60*24*90});
+}
+async function runPersonalWatchlists(env){
+ if(!env.SUBSCRIBERS||!env.TELEGRAM_BOT_TOKEN)return;
+ const keys=[];let cursor;
+ do{
+  const page=await env.SUBSCRIBERS.list({prefix:"watchlist:user:",limit:1000,...(cursor?{cursor}:{})});
+  keys.push(...page.keys);cursor=page.list_complete?null:page.cursor;
+ }while(cursor);
+ const jobs=[];
+ for(const key of keys){
+  const userId=key.name.slice("watchlist:user:".length);
+  let items=[];try{items=JSON.parse(await env.SUBSCRIBERS.get(key.name)||"[]");}catch{}
+  if(!Array.isArray(items)||!items.length)continue;
+  const raw=await env.SUBSCRIBERS.get("subscriber:"+userId);if(!raw)continue;
+  let subscriber;try{subscriber=JSON.parse(raw);}catch{continue;}
+  for(const item of items)jobs.push({userId,subscriber,item});
+ }
+ if(!jobs.length)return;
+ const offset=Number(await env.SUBSCRIBERS.get("watchlist:scan-cursor")||"0")%jobs.length;
+ const batch=Array.from({length:Math.min(PERSONAL_WATCHLIST_BATCH_SIZE,jobs.length)},(_,i)=>jobs[(offset+i)%jobs.length]);
+ await env.SUBSCRIBERS.put("watchlist:scan-cursor",String((offset+batch.length)%jobs.length),{expirationTtl:60*60*24*30});
+ for(let i=0;i<batch.length;i+=PERSONAL_WATCHLIST_CONCURRENCY){
+  await Promise.all(batch.slice(i,i+PERSONAL_WATCHLIST_CONCURRENCY).map(async job=>{
+   try{await checkPersonalWatchlistAsset(env,job.userId,job.subscriber,job.item);}
+   catch(error){console.warn("Personal watchlist scan failed for "+job.item.id+": "+error.message);}
+  }));
+ }
+ console.log("Personal watchlists checked: "+batch.length+" asset(s) across "+new Set(batch.map(job=>job.userId)).size+" user(s).");
+}
+
 export default {
  async fetch(request,env) {
   const headers=cors(request);
