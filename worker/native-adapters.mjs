@@ -283,12 +283,13 @@ async function scanXrpl(assetId, env, fetchImpl) {
     signal("noFreeze", "Issuer permanently gave up freeze ability", noFreeze, "info"),
     signal("defaultRipple", "Default rippling enabled", defaultRipple, "info", "This is commonly required for issued trust-line tokens and is not a fraud indicator."),
     signal("trustlineCount", "Matching trust lines", lines.length, "info"),
+    signal("trustlineScanComplete", "Trust-line scan complete", complete, "info"),
     signal("frozenTrustlines", "Frozen matching trust lines", frozenTrustlines, frozenTrustlines > 0 ? "medium" : "info"),
     signal("largestTrustlineShare", "Largest trust-line balance share", largestShare, "info", "This is an issuer-side trust-line share, not beneficial-owner concentration.")
   ];
   const known = signals.filter(item => item.value !== null).length;
   const score = globalFreeze === true ? 85 : (clawback === true ? 55 : 0) + (requireAuth === true ? 10 : 0) + (frozenTrustlines > 0 ? 10 : 0);
-  return result("xrpl", assetId, "Configured XRPL RPC", signals, known / signals.length * 100, score, {
+  return result("xrpl", assetId, "Configured XRPL RPC", signals, complete ? known / signals.length * 100 : Math.min(69, known / signals.length * 100), score, {
     issuer: parsed.issuer,
     currency: parsed.currency,
     trustlineScanComplete: complete,
