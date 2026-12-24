@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "productGoal": {
+    "targetNetworkCount": 22,
+    "currentlyNamedNetworks": 20,
+    "note": "The recovered roadmap names 20 networks. Two additional slots remain intentionally unspecified until provider coverage and risk-data quality are evaluated."
+  },
+  "modules": [
+    {
+      "id": "evm",
+      "name": "EVM Scanner",
+      "status": "available",
+      "networks": [
+        "ethereum",
+        "bnb-chain",
+        "polygon",
+        "arbitrum",
+        "base",
+        "optimism",
+        "avalanche",
+        "zksync-era",
+        "linea"
+      ]
+    },
+    {
+      "id": "tron",
+      "name": "TRON Scanner",
+      "status": "planned",
+      "networks": [
+        "tron"
+      ]
+    },
+    {
+      "id": "non-evm",
+      "name": "Non-EVM Scanner",
+      "status": "planned",
+      "networks": [
+        "bitcoin",
+        "solana",
+        "ton",
+        "sui",
+        "aptos",
+        "cosmos-hub",
+        "near",
+        "polkadot",
+        "cardano",
+        "xrp-ledger"
+      ]
+    }
+  ],
+  "networks": [
+    {
+      "id": "ethereum",
+      "name": "Ethereum",
+      "family": "EVM",
+      "chainId": "1",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "bnb-chain",
+      "name": "BNB Chain",
+      "family": "EVM",
+      "chainId": "56",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "polygon",
+      "name": "Polygon",
+      "family": "EVM",
+      "chainId": "137",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "arbitrum",
+      "name": "Arbitrum",
+      "family": "EVM",
+      "chainId": "42161",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "family": "EVM",
+      "chainId": "8453",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "optimism",
+      "name": "Optimism",
+      "family": "EVM",
+      "chainId": "10",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "avalanche",
+      "name": "Avalanche",
+      "family": "EVM",
+      "chainId": "43114",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "zksync-era",
+      "name": "zkSync Era",
+      "family": "EVM",
+      "chainId": "324",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "linea",
+      "name": "Linea",
+      "family": "EVM",
+      "chainId": "59144",
+      "status": "available",
+      "adapter": "evm-goplus"
+    },
+    {
+      "id": "tron",
+      "name": "TRON",
+      "family": "TRON",
+      "status": "planned",
+      "adapter": "tron-native"
+    },
+    {
+      "id": "bitcoin",
+      "name": "Bitcoin",
+      "family": "UTXO",
+      "status": "planned",
+      "adapter": "bitcoin-utxo"
+    },
+    {
+      "id": "solana",
+      "name": "Solana",
+      "family": "ACCOUNT",
+      "status": "planned",
+      "adapter": "solana-account-token"
+    },
+    {
+      "id": "ton",
+      "name": "TON",
+      "family": "CELL",
+      "status": "planned",
+      "adapter": "ton-cell"
+    },
+    {
+      "id": "sui",
+      "name": "Sui",
+      "family": "OBJECT",
+      "status": "planned",
+      "adapter": "sui-object"
+    },
+    {
+      "id": "aptos",
+      "name": "Aptos",
+      "family": "RESOURCE",
+      "status": "planned",
+      "adapter": "aptos-resource"
+    },
+    {
+      "id": "cosmos-hub",
+      "name": "Cosmos Hub",
+      "family": "COSMOS",
+      "status": "planned",
+      "adapter": "cosmos-sdk"
+    },
+    {
+      "id": "near",
+      "name": "NEAR",
+      "family": "ACCOUNT",
+      "status": "planned",
+      "adapter": "near-account"
+    },
+    {
+      "id": "polkadot",
+      "name": "Polkadot",
+      "family": "SUBSTRATE",
+      "status": "planned",
+      "adapter": "substrate"
+    },
+    {
+      "id": "cardano",
+      "name": "Cardano",
+      "family": "EUTXO",
+      "status": "planned",
+      "adapter": "cardano-eutxo"
+    },
+    {
+      "id": "xrp-ledger",
+      "name": "XRP Ledger",
+      "family": "LEDGER",
+      "status": "planned",
+      "adapter": "xrpl-ledger"
+    }
+  ]
+}
