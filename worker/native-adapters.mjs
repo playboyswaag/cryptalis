@@ -226,7 +226,20 @@ function parseXrplAssetId(value) {
   if (!/^(?:[A-Za-z0-9]{3}|[A-Fa-f0-9]{40})$/.test(currency)) return null;
   return { issuer, currency };
 }
+let lastXrplPublicRequest = 0;
+let xrplPublicQueue = Promise.resolve();
+async function paceXrplPublicRequest(url) {
+  if (new URL(url).hostname !== "xrplcluster.com") return;
+  const task = xrplPublicQueue.then(async () => {
+    const wait = 1100 - (Date.now() - lastXrplPublicRequest);
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+    lastXrplPublicRequest = Date.now();
+  });
+  xrplPublicQueue = task.catch(() => {});
+  await task;
+}
 async function xrplRpc(url, method, params, fetchImpl) {
+  await paceXrplPublicRequest(url);
   const data = await fetchJson(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
