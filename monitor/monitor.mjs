@@ -19,6 +19,7 @@ const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
 
 const NOTIFICATION_API_URL = String(process.env.NOTIFICATION_API_URL || "").replace(/\/$/, "");
 const MONITOR_SECRET = process.env.MONITOR_SECRET;
+let lastUnauthenticatedTonRequest = 0;
 async function sendNotification(path, payload = {}) {
   if (!NOTIFICATION_API_URL || !MONITOR_SECRET) throw new Error("Missing NOTIFICATION_API_URL or MONITOR_SECRET repository secrets.");
   const r = await fetch(NOTIFICATION_API_URL + "/" + path, {
@@ -57,6 +58,11 @@ if (process.env.SEND_TELEGRAM_TEST === "true") {
 async function checkNative(item, chain) {
   const address = String(item.address ?? "").trim();
   const label = String(item.label ?? address);
+  if (chain === "ton" && !process.env.TONCENTER_API_KEY) {
+    const wait = 1100 - (Date.now() - lastUnauthenticatedTonRequest);
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+    lastUnauthenticatedTonRequest = Date.now();
+  }
   const scan = await scanNativeAsset(chain, address, process.env);
   const key = "native:" + chain + ":" + address;
   const previous = state[key] ?? {};
