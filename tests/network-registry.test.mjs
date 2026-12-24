@@ -19,7 +19,7 @@ test("the nine existing EVM GoPlus networks are the only fully available entries
   assert.ok(registry.networks.filter(network => network.family === "EVM").every(network => available.includes(network)));
 });
 
-test("TRON, Bitcoin, Solana and TON adapters are implemented but require production configuration", () => {
+test("TRON, Bitcoin, Solana, TON, XRP Ledger and Sui adapters are implemented but require production validation", () => {
   const implemented = registry.networks.filter(network => network.status === "implemented_unconfigured");
   assert.deepEqual(implemented.map(network => network.id).sort(), ["bitcoin", "solana", "sui", "ton", "tron", "xrp-ledger"]);
   assert.ok(implemented.every(network => network.adapter && network.family !== "EVM"));
