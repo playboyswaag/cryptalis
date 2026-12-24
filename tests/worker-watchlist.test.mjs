@@ -58,7 +58,7 @@ test("watchlist endpoints reject missing or forged Telegram initData", async () 
 test("authenticated user can add, list, deduplicate and remove an EVM asset", async () => {
   const env = createEnv();
   const initData = await makeInitData();
-  const address = "0x0000000000000000000000000000000000000001";
+  const address = "0x" + "ab".repeat(20);
   const first = await post("/watchlist/add", { initData, chainId: "1", address, label: "Example token", language: "ru" }, env);
   assert.equal(first.status, 200);
   assert.equal(first.data.added, true);
