@@ -287,12 +287,7 @@ export default {
     const cacheKey="native-scan-cache:"+hash;
     const cached=await env.SUBSCRIBERS.get(cacheKey);
     if(cached)return response({...JSON.parse(cached),cached:true},200,headers);
-    if(chain==="ton"&&!env.TONCENTER_API_KEY){
-     const throttleKey="native-scan-ton-last-request";
-     const last=Number(await env.SUBSCRIBERS.get(throttleKey)||"0");
-     if(Date.now()-last<1100)return response({error:"TON public API is limited to one request per second. Retry shortly or configure TONCENTER_API_KEY."},429,headers);
-     await env.SUBSCRIBERS.put(throttleKey,String(Date.now()),{expirationTtl:60});
-    }
+    if(chain==="ton"&&!env.TONCENTER_API_KEY)await pacePersonalTonRequest();
     const scan=await scanNativeAsset(chain,asset,env);
     await env.SUBSCRIBERS.put(cacheKey,JSON.stringify(scan),{expirationTtl:20});
     return response(scan,200,headers);
