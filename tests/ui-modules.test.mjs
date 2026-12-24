@@ -27,3 +27,13 @@ test("module selection updates the actual network selector and active card", () 
   assert.match(html, /networkSelect\.dispatchEvent\(new Event\("change"\)\)/);
   assert.match(html, /moduleEvmButton\.classList\.toggle\("active"/);
 });
+
+test("native networks receive chain-specific localized input and action labels", () => {
+  const block = html.slice(html.indexOf("const nativeInputText"), html.indexOf("const moduleEvmButton"));
+  for (const chain of ["tron","bitcoin","solana","ton","xrpl"]) {
+    assert.match(block, new RegExp(chain + "Label:"));
+    assert.match(block, new RegExp(chain + "Button:"));
+  }
+  assert.match(html, /function updateNativeInputLabel\(\)/);
+  assert.match(html, /contractLabel\.textContent=labels\[chain\+"Label"\]/);
+});
