@@ -76,6 +76,9 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
   assert.ok(result.total < result.indicators.length);
+  assert.equal(result.coverage, 100);
+  assert.equal(result.known, 1);
+  assert.equal(result.total, 1);
 });
 test("optional enrichment gaps do not suppress a complete core security assessment", () => {
   const result = analyzeToken({
@@ -113,4 +116,22 @@ test("optional enrichment gaps do not suppress a complete core security assessme
   for (const key of ["creatorHistory", "ownerHistory", "lpLockedShare", "lpConcentration", "lpNextUnlock", "liquidityTrend"]) {
     assert.equal(result.indicators.find(item => item.key === key).value, null);
   }
+});
+
+test("closed-source contracts are not penalized in coverage for checks GoPlus omits by design", () => {
+  const result = analyzeToken({
+    is_open_source: "0",
+    is_in_dex: "0",
+    cannot_buy: "0",
+    holders: [{ percent: "0.12" }],
+    fake_token: { value: "0" },
+    honeypot_with_same_creator: "0",
+    gas_abuse: "0"
+  });
+  assert.equal(result.coverage, 100);
+  assert.equal(result.known, 7);
+  assert.equal(result.total, 7);
+  assert.equal(result.score, 25);
+  assert.equal(result.critical, false);
+  assert.ok(result.indicators.find(x => x.key === "honeypot").value === null);
 });
