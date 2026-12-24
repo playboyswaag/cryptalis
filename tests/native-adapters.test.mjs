@@ -96,6 +96,7 @@ test("Solana scanner reads SPL mint authorities and reports token-account share 
   assert.equal(out.signals.find(x => x.key === "mintAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "freezeAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").value, 50);
+  assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").severity, "medium");
 });
 
 test("Solana refuses missing production RPC configuration instead of using public RPC", async () => {
