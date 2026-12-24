@@ -8,12 +8,13 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const BOT_TOKEN = "123456:unit-test-token";
 const enc = new TextEncoder();
 
-async function makeInitData(userId = 987654321, authDate = Math.floor(Date.now() / 1000)) {
+async function makeInitData(userId = 987654321, authDate = Math.floor(Date.now() / 1000), extraFields = []) {
   const values = new URLSearchParams({
     auth_date: String(authDate),
     query_id: "AAE-unit-test",
     user: JSON.stringify({ id: userId, first_name: "Test" })
   });
+  for (const [key, value] of extraFields) values.append(key, value);
   const check = [...values.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => k + "=" + v).join("\n");
   const key0 = await crypto.subtle.importKey("raw", enc.encode(BOT_TOKEN), { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
   const secret = await crypto.subtle.sign("HMAC", key0, enc.encode("WebAppData"));
@@ -51,6 +52,14 @@ async function post(path, body, env) {
 test("watchlist endpoints reject missing or forged Telegram initData", async () => {
   const env = createEnv();
   const result = await post("/watchlist/list", { initData: "auth_date=1&hash=invalid" }, env);
+  assert.equal(result.status, 401);
+  assert.equal(result.data.error, "Valid Telegram Mini App session required");
+});
+
+test("Telegram initData rejects duplicate optional fields even with a valid signature", async () => {
+  const env = createEnv();
+  const initData = await makeInitData(987654321, Math.floor(Date.now() / 1000), [["query_id", "duplicate-query"]]);
+  const result = await post("/watchlist/list", { initData }, env);
   assert.equal(result.status, 401);
   assert.equal(result.data.error, "Valid Telegram Mini App session required");
 });
@@ -289,3 +298,4 @@ test("native scan endpoint enforces per-user scan rate limit before provider acc
     globalThis.fetch = originalFetch;
   }
 });
+
