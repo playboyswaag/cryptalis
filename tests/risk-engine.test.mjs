@@ -56,7 +56,7 @@ test("administrative capabilities alone do not add fraud points", () => {
 });
 
 test("the complete embedded frontend script parses", () => {
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length > 0, "frontend script must exist");
   assert.doesNotThrow(() => new Function(scripts.at(-1)[1]));
 });
