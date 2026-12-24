@@ -100,6 +100,16 @@ async function send(botToken, chatId, text) {
 const PERSONAL_WATCHLIST_BATCH_SIZE = 25;
 const PERSONAL_WATCHLIST_CONCURRENCY = 4;
 let lastPersonalTonRequest = 0;
+let personalTonQueue = Promise.resolve();
+async function pacePersonalTonRequest(){
+ const task=personalTonQueue.then(async()=>{
+  const wait=1100-(Date.now()-lastPersonalTonRequest);
+  if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
+  lastPersonalTonRequest=Date.now();
+ });
+ personalTonQueue=task.catch(()=>{});
+ await task;
+}
 
 function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
 function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
@@ -154,11 +164,7 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
  const isNative=item.kind==="native";
  let scan;
  if(isNative){
-  if(item.chain==="ton"&&!env.TONCENTER_API_KEY){
-   const wait=1100-(Date.now()-lastPersonalTonRequest);
-   if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
-   lastPersonalTonRequest=Date.now();
-  }
+  if(item.chain==="ton"&&!env.TONCENTER_API_KEY)await pacePersonalTonRequest();
   scan=await scanNativeAsset(item.chain,item.address,env);
  }else{
   scan=await scanPersonalEvm(item.chainId,item.address);
