@@ -3,7 +3,7 @@ name: Deploy CRYPTALIS Notifications Worker
 on:
   push:
     branches:
-      - feature/per-user-telegram-language
+      - main
     paths:
       - "worker/**"
       - "wrangler.toml"
