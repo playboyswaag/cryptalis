@@ -158,3 +158,10 @@ For every one of these six adapters, require: (1) documented asset identifier fo
 - Polkadot Hub assets: https://developers.polkadot.com/reference/polkadot-hub/assets/
 - Cardano Token Metadata Server v2: https://developers.cardano.org/docs/build/native-tokens/token-registry/cardano-token-registry-server/
 - Cardano provider overview: https://developers.cardano.org/docs/developers/onboarding/lectures/beginner/providers-and-explorers/
+
+
+## Sui — GoPlus token security adapter
+
+GoPlus exposes a dedicated Sui endpoint at `GET https://api.gopluslabs.io/api/v1/sui/token_security?contract_addresses={coin_type}`. The parameter is a Sui coin type such as `0x2::sui::SUI` or `0x40402a987c2f8a71b755561bfbd16c2cbb991e27e609ad148809491c32bacab9::kui::KUI`. The response documents `metadata_modifiable`, `mintable`, `blacklist`, and `contract_upgradeable` capability records with `value` and `cap_owner`, plus `trusted_token`, `creator`, `name`, `symbol`, `decimals`, and `total_supply`. For capability status, GoPlus defines values 1 and 2 as available and 0 as unavailable; `cap_owner` may identify an address or values such as `Shared`, `Immutable`, or `Multiple`.
+
+The adapter treats absent capability fields as unknown, does not interpret absence of the trusted-token marker as malicious, and withholds a risk score below 70% coverage of the four core capability checks. GoPlus access tokens may be supplied server-side as optional `GOPLUS_ACCESS_TOKEN`; never expose them in the Mini App. The Sui Foundation's public GraphQL endpoints are rate-limited and intended for development; production integrations should use a dedicated GraphQL/gRPC provider or operate their own stack. This adapter currently relies on GoPlus's token-security result and remains unconfigured pending live production validation.
