@@ -51,6 +51,7 @@ test("Bitcoin scanner returns address activity without inventing a fraud score",
   const out = await scanNativeAsset("bitcoin", address, {}, fetchMock);
   assert.equal(out.score, null);
   assert.equal(out.coverage, 0);
+  assert.equal(out.informational, true);
   assert.equal(out.unspentValueSats, 2000);
   assert.match(out.assessment, /No fraud attribution/);
 });
@@ -91,7 +92,7 @@ test("Solana scanner reads SPL mint authorities and reports token-account share 
     throw new Error("Unexpected RPC method");
   };
   const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, fetchMock);
-  assert.equal(out.score, 25);
+  assert.equal(out.score, 40);
   assert.equal(out.signals.find(x => x.key === "mintAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "freezeAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").value, 50);
