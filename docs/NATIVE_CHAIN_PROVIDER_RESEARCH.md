@@ -51,6 +51,29 @@ This is implementation research, not a declaration that these chains are live in
 
 **Risk model:** mint/freeze authority, metadata/update authority where supported, holder distribution, liquidity/pool evidence, and verified malicious-activity reports. Avoid assigning EVM honeypot or ERC-20 tax scores to SPL assets.
 
+## XRP Ledger — issued trust-line token scanning
+
+**Primary candidate: an authenticated or dedicated XRPL JSON-RPC endpoint** configured as the Worker secret `XRPL_RPC_URL`.
+
+- Asset identifier is a pair: `issuerClassicAddress:CURRENCY`. The issuer address alone is not enough to distinguish a particular issued currency.
+- `account_info` returns the issuer's AccountRoot flags. Relevant controls include:
+  - `lsfGlobalFreeze`: all trust-line tokens issued by the account are frozen.
+  - `lsfAllowTrustLineClawback`: the issuer can claw back issued IOUs; this is a control capability and can have legitimate compliance uses.
+  - `lsfRequireAuth`: holders need explicit issuer authorization.
+  - `lsfNoFreeze`: issuer permanently gave up the ability to freeze trust lines; this is a protective restriction.
+  - `lsfDefaultRipple`: common/required configuration for issuers, not a fraud indicator.
+- `account_lines` returns the issuer's trust lines, including balances and freeze/deep-freeze flags. The adapter filters by exact currency, pages up to three 400-line pages, and marks coverage limited if a marker remains.
+- Largest trust-line balance share is not beneficial-owner concentration; the same owner may use multiple accounts and trust lines.
+- A three-character currency code or a 40-hex currency code must be paired with the exact issuer address. Verify the pair with the project's official issuer documentation; a familiar currency code alone does not establish authenticity.
+
+**Risk model:** global freeze is a critical operational restriction; clawback and required authorization are moderate issuer-control risks; trust-line freeze activity is a warning. None of these alone proves fraud. No EVM honeypot or ERC-20 tax concepts apply.
+
+Primary docs:
+- AccountRoot flags: https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/accountroot
+- account_info: https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/account_info
+- account_lines: https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/account_lines
+- Trust-line tokens: https://xrpl.org/docs/concepts/tokens/fungible-tokens/trust-line-tokens
+
 ## Common integration rules
 
 1. Keep all provider API keys in Cloudflare Worker secrets or another server-side secret store; never expose them in `index.html`.
