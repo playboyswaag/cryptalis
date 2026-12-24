@@ -22,8 +22,39 @@ async function fetchJson(url, init = {}, fetchImpl = fetch) {
       headers: { Accept: "application/json", ...(init.headers || {}) }
     });
     if (!response.ok) fail("Upstream provider returned HTTP " + response.status, 502);
-    const raw = await response.text();
-    if (raw.length > MAX_RESPONSE_BYTES) fail("Upstream response exceeded the size limit", 502);
+    let raw;
+    if (response.body?.getReader) {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let totalBytes = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          totalBytes += value.byteLength;
+          if (totalBytes > MAX_RESPONSE_BYTES) {
+            await reader.cancel();
+            fail("Upstream response exceeded the size limit", 502);
+          }
+          chunks.push(value);
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      const bytes = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      try { raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch { fail("Upstream provider returned invalid UTF-8", 502); }
+    } else {
+      raw = await response.text();
+      if (new TextEncoder().encode(raw).byteLength > MAX_RESPONSE_BYTES) {
+        fail("Upstream response exceeded the size limit", 502);
+      }
+    }
     try { return JSON.parse(raw); } catch { fail("Upstream provider returned invalid JSON", 502); }
   } catch (error) {
     if (error.name === "AbortError") fail("Upstream provider timed out", 504);
