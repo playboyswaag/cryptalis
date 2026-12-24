@@ -11,7 +11,7 @@ export function normalizeWatchlistEntry(body = {}) {
   if (NATIVE_CHAINS.has(chain)) {
     if (!isValidNativeAddress(chain, address)) throw new Error("Invalid " + chain.toUpperCase() + " address.");
     return {
-      id: "native:" + chain + ":" + address.toLowerCase(),
+      id: "native:" + chain + ":" + address,
       kind: "native",
       chain,
       address,
