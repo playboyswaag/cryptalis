@@ -99,10 +99,9 @@ async function verifyInitData(initData, token) {
   const enc = new TextEncoder();
   const key0 = await crypto.subtle.importKey("raw",enc.encode(token),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const secret = await crypto.subtle.sign("HMAC",key0,enc.encode("WebAppData"));
-  const key = await crypto.subtle.importKey("raw",secret,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const signed = new Uint8Array(await crypto.subtle.sign("HMAC",key,enc.encode(check)));
-  const actual = [...signed].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if (actual.length!==hash.length || ![...actual].every((c,i)=>c===hash[i].toLowerCase())) return null;
+  const key = await crypto.subtle.importKey("raw",secret,{name:"HMAC",hash:"SHA-256"},false,["verify"]);
+  const expected = Uint8Array.from(hash.match(/../g), byte => parseInt(byte,16));
+  if (!await crypto.subtle.verify("HMAC",key,expected,enc.encode(check))) return null;
   try {
     const user = JSON.parse(params.get("user") || "null");
     return Number.isSafeInteger(user?.id) && user.id > 0 ? user : null;
