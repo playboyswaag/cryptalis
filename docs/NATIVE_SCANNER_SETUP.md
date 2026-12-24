@@ -16,6 +16,7 @@ Example commands from a trusted local Wrangler environment:
 ```sh
 npx wrangler secret put TRONSCAN_API_KEY
 npx wrangler secret put SOLANA_RPC_URL
+npx wrangler secret put XRPL_RPC_URL
 npx wrangler secret put TONCENTER_API_KEY
 ```
 
@@ -45,5 +46,5 @@ Bitcoin address activity uses the public mempool.space REST API. It is intention
 ## Release state
 
 - EVM Scanner: existing nine EVM networks remain the only `available` networks.
-- TRON, Bitcoin, Solana, TON: adapter and Mini App integration implemented; provider configuration and live end-to-end checks remain.
+- TRON, Bitcoin, Solana, TON, XRP Ledger: adapter and Mini App integration implemented; provider configuration and live end-to-end checks remain.
 - Sui, Aptos, Cosmos Hub, NEAR, Polkadot, Cardano, XRP Ledger: remain planned.
