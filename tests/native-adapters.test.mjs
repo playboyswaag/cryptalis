@@ -147,7 +147,7 @@ test("XRP Ledger scanner checks issuer flags and matching trust lines", async ()
 
 test("XRP Ledger scanner rejects malformed issuer/currency identifiers", async () => {
   await assert.rejects(() => scanNativeAsset("xrpl", "rBad:USD", { XRPL_RPC_URL: "https://rpc.example.test" }), error => error.status === 400);
-  await assert.rejects(() => scanNativeAsset("xrpl", "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn:USD", {}), error => error.status === 503);
+
 });
 
 test("XRPL clawback capability is a moderate control warning, not a fraud verdict", async () => {
@@ -162,4 +162,20 @@ test("XRPL clawback capability is a moderate control warning, not a fraud verdic
   });
   assert.equal(out.score, 35);
   assert.equal(out.signals.find(x => x.key === "clawback").severity, "medium");
+});
+
+test("XRP Ledger uses the documented public endpoint as a best-effort fallback", async () => {
+  const issuer = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn";
+  const urls = [];
+  const out = await scanNativeAsset("xrpl", issuer + ":USD", {}, async (url, init) => {
+    urls.push(url);
+    const body = JSON.parse(init.body);
+    if (body.method === "account_info") return jsonResponse({ result: {
+      account_data: { Account: issuer, Flags: 0 },
+      account_flags: { lsfGlobalFreeze: false, lsfAllowTrustLineClawback: false, lsfRequireAuth: false, lsfNoFreeze: false, lsfDefaultRipple: true }
+    }});
+    return jsonResponse({ result: { lines: [] }});
+  });
+  assert.equal(out.provider, "XRPL public RPC (best effort)");
+  assert.ok(urls.every(url => url === "https://xrplcluster.com/"));
 });
