@@ -1,4 +1,5 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
+import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 const TEXT = {
   en:{title:"CRYPTALIS SECURITY ALERT",token:"Token",chain:"Network ID",contract:"Contract",liquidity:"DEX liquidity",unknown:"unknown",footer:"Automated risk indicators are not proof of fraud or a guarantee of safety.",levels:{CRITICAL:"CRITICAL",HIGH:"HIGH",MEDIUM:"MEDIUM",INFO:"INFO"}},
@@ -109,6 +110,35 @@ export default {
    const record={chatId:String(user.id),language,updatedAt:new Date().toISOString()};
    await env.SUBSCRIBERS.put("subscriber:"+user.id,JSON.stringify(record));
    return response({ok:true,language},200,headers);
+  }
+  if(url.pathname.startsWith("/watchlist/")) {
+   let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
+   const user=await verifyInitData(body.initData,env.TELEGRAM_BOT_TOKEN);
+   if(!user?.id)return response({error:"Valid Telegram Mini App session required"},401,headers);
+   const subscriberKey="subscriber:"+user.id;
+   if(!await env.SUBSCRIBERS.get(subscriberKey)){
+    const language=LANGS.includes(body.language)?body.language:"en";
+    await env.SUBSCRIBERS.put(subscriberKey,JSON.stringify({chatId:String(user.id),language,updatedAt:new Date().toISOString()}));
+   }
+   const key="watchlist:user:"+user.id;
+   let items=[];try{items=JSON.parse(await env.SUBSCRIBERS.get(key)||"[]");if(!Array.isArray(items))items=[];}catch{items=[];}
+   if(url.pathname==="/watchlist/list")return response({ok:true,items,maxItems:5},200,headers);
+   if(url.pathname==="/watchlist/add"){
+    try{
+     const entry=normalizeWatchlistEntry(body);
+     const updated=addWatchlistEntry(items,entry);
+     if(updated.added)await env.SUBSCRIBERS.put(key,JSON.stringify(updated.items));
+     return response({ok:true,added:updated.added,items:updated.items,maxItems:5},200,headers);
+    }catch(error){return response({error:error.message||"Invalid watchlist entry"},400,headers);}
+   }
+   if(url.pathname==="/watchlist/remove"){
+    const id=String(body.id||"");
+    if(!id)return response({error:"Watchlist item ID is required"},400,headers);
+    const updated=removeWatchlistEntry(items,id);
+    await env.SUBSCRIBERS.put(key,JSON.stringify(updated));
+    return response({ok:true,items:updated,maxItems:5},200,headers);
+   }
+   return response({error:"Not found"},404,headers);
   }
   if(url.pathname.startsWith("/scan/")) {
    let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
