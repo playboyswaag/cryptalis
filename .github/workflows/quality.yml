@@ -22,3 +22,5 @@ jobs:
         run: node --check worker/index.js
       - name: Run risk-engine regression tests
         run: node --test tests/risk-engine.test.mjs
+      - name: Run multichain registry tests
+        run: node --test tests/network-registry.test.mjs
