@@ -15,7 +15,7 @@ The watchlist is stored in the Cloudflare KV namespace bound as SUBSCRIBERS, und
 
 ## Background monitoring
 
-The Cloudflare Worker has a scheduled trigger every 15 minutes. It rotates through up to 25 personal watchlist assets per scheduled execution, with bounded concurrency. Each asset has an independent alert fingerprint and liquidity snapshot, so one user's alert state does not affect another user's alerts.
+The Cloudflare Worker has a scheduled trigger every 15 minutes. It rotates through up to 50 personal watchlist assets per scheduled execution, with bounded concurrency. Each asset has an independent alert fingerprint and liquidity snapshot, so one user's alert state does not affect another user's alerts.
 
 - New medium, high, or critical risk findings can trigger a Telegram alert.
 - Repeated unchanged findings are deduplicated.
