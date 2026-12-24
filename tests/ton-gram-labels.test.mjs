@@ -5,7 +5,7 @@ import fs from "node:fs";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("TON stays the blockchain identifier while GRAM is identified as its native coin", () => {
-  assert.match(html, /value="native:ton">TON · Jetton \(GRAM\)<\/option>/);
+  assert.match(html, /value="native:ton">TON · Jettons \(native GRAM\)<\/option>/);
   assert.match(html, /TON's native coin is Gram \(GRAM\)/);
   assert.match(html, /Основная монета сети TON — Gram \(GRAM\)/);
 });
