@@ -1,11 +1,8 @@
 import fs from "node:fs/promises";
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const WATCHLIST_PATH = "monitor/watchlist.json";
 const STATE_PATH = "monitor/state.json";
 
-if (!BOT_TOKEN || !CHAT_ID) throw new Error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID repository secrets.");
 
 const watchlist = JSON.parse(await fs.readFile(WATCHLIST_PATH, "utf8"));
 const state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
@@ -17,14 +14,19 @@ const num = v => v === undefined || v === null || v === "" || !Number.isFinite(N
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
 
-async function sendTelegram(text) {
-  const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-    method:"POST", headers:{"content-type":"application/json"},
-    body:JSON.stringify({chat_id:CHAT_ID,text,parse_mode:"HTML",disable_web_page_preview:true}),
-    signal:AbortSignal.timeout(20000)
+const NOTIFICATION_API_URL = String(process.env.NOTIFICATION_API_URL || "").replace(/\/$/, "");
+const MONITOR_SECRET = process.env.MONITOR_SECRET;
+async function sendNotification(path, payload = {}) {
+  if (!NOTIFICATION_API_URL || !MONITOR_SECRET) throw new Error("Missing NOTIFICATION_API_URL or MONITOR_SECRET repository secrets.");
+  const r = await fetch(NOTIFICATION_API_URL + "/" + path, {
+    method:"POST", headers:{"content-type":"application/json","authorization":"Bearer " + MONITOR_SECRET},
+    body:JSON.stringify(payload), signal:AbortSignal.timeout(30000)
   });
   const j = await r.json().catch(()=>({}));
-  if (!r.ok || j.ok !== true) throw new Error("Telegram send failed: " + JSON.stringify(j));
+  if (!r.ok || j.ok !== true) throw new Error("Notification service failed: " + JSON.stringify(j));
+  console.log("Telegram delivery: sent=" + (j.sent ?? 0) + ", failed=" + (j.failed ?? 0));
+  if (Number(j.sent ?? 0) === 0) throw new Error("No Telegram subscribers received the notification. Check user registration and that each user has started the bot.");
+  if (Number(j.failed ?? 0) > 0) throw new Error("Telegram delivery was partial: " + j.failed + " subscriber(s) failed. Check Worker logs before treating this alert as fully delivered.");
 }
 
 async function fetchAddressSecurity(chain, address) {
@@ -45,16 +47,8 @@ async function fetchAddressSecurity(chain, address) {
 }
 
 if (process.env.SEND_TELEGRAM_TEST === "true") {
-  const testMessage = [
-    "🛡️ <b>CRYPTALIS — TELEGRAM TEST</b>",
-    "",
-    "Telegram delivery is working.",
-    "This is a manual connection test, not a token-risk alert.",
-    "",
-    "If you received this message, the configured bot token and chat ID can deliver messages."
-  ].join("\n");
-  await sendTelegram(testMessage);
-  console.log("Telegram test message delivered successfully.");
+  await sendNotification("test");
+  console.log("Localized Telegram test delivered to registered subscribers.");
 }
 
 async function check(item) {
@@ -134,18 +128,10 @@ async function check(item) {
   }
 
   if (shouldAlert) {
-    const lines=signals.map(([name,level])=>"• <b>"+esc(level)+"</b> — "+esc(name)).join("\n");
-    const msg=[
-      "🛡️ <b>CRYPTALIS MONITOR ALERT</b>",
-      "Token: <b>"+esc(label)+"</b>",
-      "Chain ID: <code>"+chain+"</code>",
-      "Contract: <code>"+esc(address)+"</code>",
-      "",lines,"",
-      "DEX liquidity: "+(liquidity===null?"unknown":"$"+liquidity.toLocaleString("en-US",{maximumFractionDigits:2})),
-      "",
-      "Automated risk signals are not proof of fraud or a guarantee of safety."
-    ].join("\n");
-    await sendTelegram(msg);
+    await sendNotification("notify", {
+      label, chainId:chain, address, liquidity,
+      signals:signals.map(([name,level])=>({name,level}))
+    });
     console.log("Telegram alert delivered successfully for "+label+".");
   } else if (fingerprint) {
     console.log("No new alert: the current alert fingerprint was already recorded.");
