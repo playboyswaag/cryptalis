@@ -1848,7 +1848,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   indicators.push(makeIndicator("trustList",trustList,0,t("trustDetail")));
   indicators.push(makeIndicator("otherPotentialRisks",otherPotentialRisks,0,otherPotentialRisks!==null?t("otherRiskDetail"):""));
   indicators.push(makeIndicator("lpLockedShare",isInDex===false?null:lpLockedShare,0,t("lpLockDetail")));
-  indicators.push(makeIndicator("lpConcentration",isInDex===false?null:lpConcentration,lpConcentrationRisk(lpConcentration),lpConcentration!==null?t("lpConcentrationDetail"):""));
+  indicators.push(makeIndicator("lpConcentration",isInDex===false?null:lpConcentration,isInDex===false?0:lpConcentrationRisk(lpConcentration),lpConcentration!==null?t("lpConcentrationDetail"):""));
   indicators.push(makeIndicator("lpNextUnlock",isInDex===false?null:lpNextUnlock,0,lpNextUnlock!==null?t("lpUnlockDetail"):""));
   indicators.push(makeIndicator("lpPoolCount",isInDex===false?null:lpPoolCount,0,t("lpPoolCountDetail")));
   indicators.push(makeIndicator("liquidityTrend",liquidityTrend?.dropPercent??null,liquidityTrend?.riskWeight??0,liquidityTrend?.dropPercent!==null&&liquidityTrend?.dropPercent!==undefined?t("liquidityTrendDetail"):t("liquidityHistoryFirst")));
