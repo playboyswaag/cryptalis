@@ -84,3 +84,7 @@ For native checks, the monitor imports the same chain-native adapters used by th
 - Bitcoin uses mempool.space public REST endpoints.
 
 Native monitor alerts are generated only for medium/high/critical findings. Informational-only observations (including Bitcoin transaction counts) do not create fraud alerts. Repeated signal fingerprints are deduplicated. A reported TRON liquidity drop of 30% or more is also alertable.
+
+## Personal watchlists
+
+Personal watchlists are monitored by a separate Cloudflare Worker Cron trigger, not by this repository-wide GitHub Actions watchlist. Users can add/remove up to five assets from the Mini App. Alerts are sent only to the matching subscriber and localized to their selected language. See [PERSONAL_WATCHLISTS.md](../docs/PERSONAL_WATCHLISTS.md) for storage, limits, and provider requirements.
