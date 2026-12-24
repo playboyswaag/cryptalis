@@ -298,3 +298,4 @@ test("native scan endpoint enforces per-user scan rate limit before provider acc
     globalThis.fetch = originalFetch;
   }
 });
+
