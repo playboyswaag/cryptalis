@@ -130,6 +130,30 @@ async function scanPersonalEvm(chainId,address){
  const key=Object.keys(payload.result).find(k=>k.toLowerCase()===address.toLowerCase());
  if(!key)throw new Error("GoPlus did not return the exact requested contract");
  const d=payload.result[key],signals=[];
+ const creatorAddress=String(d.creator_address||"").trim().toLowerCase();
+ const ownerAddress=String(d.owner_address||"").trim().toLowerCase();
+ const trackedAddresses=[...new Set([creatorAddress,ownerAddress].filter(a=>/^0x[a-f0-9]{40}$/.test(a)))];
+ const historyResults=await Promise.all(trackedAddresses.map(async address=>{
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+   try{
+    const r=await fetch("https://api.gopluslabs.io/api/v1/address_security/"+encodeURIComponent(address)+"?chain_id="+encodeURIComponent(chainId),{headers:{Accept:"application/json"},signal:controller.signal});
+    if(!r.ok)return [address,null];
+    const payload=await r.json();
+    return [address,String(payload?.code)==="1"&&payload.result&&typeof payload.result==="object"?payload.result:null];
+   }finally{clearTimeout(timer);}
+  }catch{return [address,null];}
+ }));
+ for(const [address,security] of historyResults){
+  if(!security)continue;
+  const role=address===creatorAddress&&address===ownerAddress?"Creator/owner":address===creatorAddress?"Creator":"Owner";
+  if(monitorFlag(security.honeypot_related_address))signals.push({name:role+" address linked to honeypot activity",level:"HIGH"});
+  const maliciousFlags=["phishing_activities","stealing_attack","blackmail_activities","cybercrime","malicious_mining_activities","money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"];
+  if(maliciousFlags.some(key=>monitorFlag(security[key])))signals.push({name:role+" address has malicious-activity indicators",level:"HIGH"});
+  if(monitorFlag(security.sanctioned))signals.push({name:role+" address is marked as sanctioned",level:"HIGH"});
+  const maliciousCount=monitorNumber(security.number_of_malicious_contracts_created);
+  if(maliciousCount!==null&&maliciousCount>0)signals.push({name:role+" address created "+maliciousCount+" contract(s) flagged as malicious",level:maliciousCount>=3?"HIGH":"MEDIUM"});
+ }
  if(monitorFlag(d.is_honeypot))signals.push({name:"Honeypot detected",level:"CRITICAL"});
  if(monitorFlag(d.cannot_buy))signals.push({name:"Buying may be restricted",level:"CRITICAL"});
  if(monitorFlag(d.cannot_sell_all))signals.push({name:"Selling all tokens may be restricted",level:"HIGH"});
