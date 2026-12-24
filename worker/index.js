@@ -195,7 +195,7 @@ async function scanPersonalEvm(chainId,address){
  if(sellTax!==null&&sellTax>=50)signals.push({name:"Very high sell tax: "+sellTax.toFixed(2)+"%",level:"HIGH"});
  else if(sellTax!==null&&sellTax>=20)signals.push({name:"High sell tax: "+sellTax.toFixed(2)+"%",level:"MEDIUM"});
  const holders=Array.isArray(d.holders)?d.holders:[];
- const excludedHolderTag=/\\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\\b/i;
+ const excludedHolderTag=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\b/i;
  const eligibleHolders=holders.filter(holder=>monitorFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(String(holder?.tag||"")));
  const holderShares=eligibleHolders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
  const maxHolder=holderShares.length?Math.max(...holderShares):null;
