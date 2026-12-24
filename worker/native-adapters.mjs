@@ -243,11 +243,11 @@ async function xrplRpc(url, method, params, fetchImpl) {
 async function scanXrpl(assetId, env, fetchImpl) {
   const parsed = parseXrplAssetId(assetId);
   if (!parsed) fail("Use XRP Ledger asset format issuerAddress:CURRENCY", 400);
-  if (!env.XRPL_RPC_URL) fail("XRPL_RPC_URL is not configured", 503);
+  const rpcUrl = env.XRPL_RPC_URL || "https://xrplcluster.com/";
   let endpoint;
-  try { endpoint = new URL(env.XRPL_RPC_URL); } catch { fail("XRPL_RPC_URL is invalid", 503); }
+  try { endpoint = new URL(rpcUrl); } catch { fail("XRPL_RPC_URL is invalid", 503); }
   if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("XRPL RPC must use HTTPS", 503);
-  const accountInfo = await xrplRpc(env.XRPL_RPC_URL, "account_info", {
+  const accountInfo = await xrplRpc(rpcUrl, "account_info", {
     account: parsed.issuer, ledger_index: "validated"
   }, fetchImpl);
   const account = accountInfo.account_data;
@@ -265,7 +265,7 @@ async function scanXrpl(assetId, env, fetchImpl) {
   let complete = true;
   for (let page = 0; page < 3; page++) {
     const params = { account: parsed.issuer, ledger_index: "validated", limit: 400, ...(marker ? { marker } : {}) };
-    const response = await xrplRpc(env.XRPL_RPC_URL, "account_lines", params, fetchImpl);
+    const response = await xrplRpc(rpcUrl, "account_lines", params, fetchImpl);
     if (!Array.isArray(response.lines)) fail("XRPL returned an invalid trust-line response", 502);
     lines.push(...response.lines.filter(line => String(line.currency).toUpperCase() === parsed.currency.toUpperCase()));
     marker = response.marker || null;
@@ -289,7 +289,7 @@ async function scanXrpl(assetId, env, fetchImpl) {
   ];
   const known = signals.filter(item => item.value !== null).length;
   const score = globalFreeze === true ? 85 : (clawback === true ? 35 : 0) + (requireAuth === true ? 10 : 0) + (frozenTrustlines > 0 ? 10 : 0);
-  return result("xrpl", assetId, "Configured XRPL RPC", signals, complete ? known / signals.length * 100 : Math.min(69, known / signals.length * 100), score, {
+  return result("xrpl", assetId, env.XRPL_RPC_URL ? "Configured XRPL RPC" : "XRPL public RPC (best effort)", signals, complete ? known / signals.length * 100 : Math.min(69, known / signals.length * 100), score, {
     issuer: parsed.issuer,
     currency: parsed.currency,
     trustlineScanComplete: complete,
