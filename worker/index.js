@@ -187,8 +187,8 @@ async function scanPersonalEvm(chainId,address){
  if(monitorFlag(d.personal_slippage_modifiable))signals.push({name:"Personal slippage can be modified",level:"HIGH"});
  if(monitorFlag(d.gas_abuse))signals.push({name:"Gas abuse indicator",level:"HIGH"});
  if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:"MEDIUM"});
- if(d.is_open_source===false||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:"MEDIUM"});
- const isInDex=d.is_in_dex===false||d.is_in_dex==="0"?false:true;
+ if(d.is_open_source===false||d.is_open_source===0||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:"MEDIUM"});
+ const isInDex=d.is_in_dex===false||d.is_in_dex===0||d.is_in_dex==="0"||d.is_in_dex==="false"?false:true;
  const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
  const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
  if(isInDex&&buyTax!==null&&buyTax>=50)signals.push({name:"Very high buy tax: "+buyTax.toFixed(2)+"%",level:"HIGH"});
