@@ -2378,11 +2378,26 @@ async function removeWatchlistItem(id){
   catch(error){watchlistStatus.textContent=watchlistText("error");console.warn("CRYPTALIS watchlist remove failed:",error.message);}
 }
 
+function isValidSolanaPublicKey(address){
+  if(typeof address!=="string"||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address))return false;
+  const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let decoded=0n;
+  for(const character of address){
+    const digit=alphabet.indexOf(character);
+    if(digit<0)return false;
+    decoded=decoded*58n+BigInt(digit);
+  }
+  let byteLength=0;
+  while(decoded>0n){byteLength++;decoded>>=8n;}
+  let leadingZeroBytes=0;
+  while(address[leadingZeroBytes]==="1")leadingZeroBytes++;
+  return leadingZeroBytes+byteLength===32;
+}
 function requestNativeAddressValid(chain,address){
   if(chain==="tron")return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
   if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
   if(chain==="ton")return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(address);
-  if(chain==="solana")return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+  if(chain==="solana")return isValidSolanaPublicKey(address);
   if(chain==="xrpl"){const parts=address.split(":");return parts.length===2&&/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(parts[0])&&/^(?:[A-Za-z0-9]{3}|[A-Fa-f0-9]{40})$/.test(parts[1]);}
   return false;
 }
