@@ -248,3 +248,44 @@ test("Telegram initData rejects duplicate security fields and malformed user ide
   const unsafeUser = await makeInitData(Number.MAX_SAFE_INTEGER + 1);
   assert.equal((await post("/register", { initData: unsafeUser }, env)).status, 401);
 });
+
+
+test("watchlist mutations are rate-limited per Telegram user", async () => {
+  const env = createEnv();
+  const userId = 987654327;
+  const initData = await makeInitData(userId);
+  const bucket = Math.floor(Date.now() / 300000);
+  env.store.set("watchlist-rate:" + userId + ":" + bucket, "20");
+  const result = await post("/watchlist/add", {
+    initData,
+    chainId: "1",
+    address: "0x" + "ab".repeat(20)
+  }, env);
+  assert.equal(result.status, 429);
+  assert.match(result.data.error, /limit/i);
+});
+
+test("native scan endpoint enforces per-user scan rate limit before provider access", async () => {
+  const env = createEnv();
+  const userId = 987654328;
+  const initData = await makeInitData(userId);
+  const bucket = Math.floor(Date.now() / 300000);
+  env.store.set("native-scan-rate:" + userId + ":" + bucket, "12");
+  const originalFetch = globalThis.fetch;
+  let providerCalls = 0;
+  globalThis.fetch = async () => {
+    providerCalls++;
+    throw new Error("Provider must not be called after rate limit");
+  };
+  try {
+    const result = await post("/scan/solana", {
+      initData,
+      address: "So11111111111111111111111111111111111111112"
+    }, env);
+    assert.equal(result.status, 429);
+    assert.match(result.data.error, /limit/i);
+    assert.equal(providerCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
