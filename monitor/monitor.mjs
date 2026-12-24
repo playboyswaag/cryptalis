@@ -1,4 +1,6 @@
 import fs from "node:fs/promises";
+import { scanNativeAsset } from "../worker/native-adapters.mjs";
+import { createNativeMonitorSnapshot } from "./native-monitor.mjs";
 
 const WATCHLIST_PATH = "monitor/watchlist.json";
 const STATE_PATH = "monitor/state.json";
@@ -9,6 +11,7 @@ const state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
 if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be an array.");
 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
+const NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton"]);
 const flag = v => v === true || v === 1 || v === "1";
 const num = v => v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v);
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -51,7 +54,36 @@ if (process.env.SEND_TELEGRAM_TEST === "true") {
   console.log("Localized Telegram test delivered to registered subscribers.");
 }
 
+async function checkNative(item, chain) {
+  const address = String(item.address ?? "").trim();
+  const label = String(item.label ?? address);
+  const scan = await scanNativeAsset(chain, address, process.env);
+  const key = "native:" + chain + ":" + address;
+  const previous = state[key] ?? {};
+  const snapshot = createNativeMonitorSnapshot(scan, previous);
+  console.log("Checked " + label + " (" + chain.toUpperCase() + "); provider=" + scan.provider + "; securityCoverage=" + scan.coverage + "%; alertSignals=" + snapshot.alertSignals.length);
+  for (const signal of snapshot.alertSignals) console.log("  [" + signal.level + "] " + signal.name);
+  if (snapshot.shouldAlert) {
+    await sendNotification("notify", {
+      label, chainId: chain.toUpperCase(), address, liquidity: snapshot.liquidity,
+      signals: snapshot.alertSignals
+    });
+    console.log("Native-chain Telegram alert delivered successfully for " + label + ".");
+  } else if (snapshot.fingerprint) {
+    console.log("No new native alert: the current alert fingerprint was already recorded.");
+  } else {
+    console.log("No supported native security alert required for " + label + ".");
+  }
+  state[key] = {
+    liquidity: snapshot.liquidity ?? previous.liquidity ?? null,
+    fingerprint: snapshot.fingerprint,
+    checkedAt: new Date().toISOString()
+  };
+}
+
 async function check(item) {
+  const nativeChain = String(item.chain ?? "").toLowerCase();
+  if (NATIVE_CHAINS.has(nativeChain)) return checkNative(item, nativeChain);
   const chain = String(item.chainId ?? "");
   const address = String(item.address ?? "").trim();
   const label = String(item.label ?? address);
