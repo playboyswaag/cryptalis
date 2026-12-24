@@ -1729,7 +1729,10 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   let holderConcentration=null;
 
   if(holderPercents.length){
-    holderConcentration=Math.min(1,holderPercents.reduce((sum,value)=>sum+value,0));
+    // Concentration means the largest eligible holder, not the combined share
+    // of the returned top-holder sample. Summing holders can falsely report
+    // near-total concentration even when ownership is well distributed.
+    holderConcentration=Math.max(...holderPercents);
   }else{
     const fallback=[ownerPercent,creatorPercent]
       .filter(value=>value!==null&&value>=0&&value<=1);
@@ -1816,7 +1819,9 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const total=applicableIndicators.length;
   const coverage=total?Math.round((known/total)*100):0;
   const rawScore=indicators.reduce((sum,item)=>sum+item.weight,0);
-  const critical=honeypot===true;
+  // A confirmed honeypot or an explicit buy restriction is a hard-stop
+  // signal and must never be softened by incomplete coverage.
+  const critical=honeypot===true||cannotBuy===true;
   const score=Math.min(100,critical?Math.max(60,rawScore):rawScore);
 
   return {indicators,known,total,coverage,score,buyTax,sellTax,transferTax,holderConcentration,dexLiquidity,lpLockedShare,lpConcentration,lpNextUnlock,lpPoolCount,critical};
