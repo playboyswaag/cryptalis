@@ -8,6 +8,7 @@ Set these as **Worker runtime secrets**, not GitHub Pages variables and not fron
 
 - `TRONSCAN_API_KEY` — required for TRONSCAN mainnet security checks. Obtain it from the official TRONSCAN developer portal.
 - `SOLANA_RPC_URL` — required HTTPS URL for a production Solana RPC provider that supports `getAccountInfo`, `getTokenSupply`, and `getTokenLargestAccounts`. Public Solana RPC endpoints are not suitable for this workload.
+- `XRPL_RPC_URL` — required HTTPS XRP Ledger JSON-RPC endpoint supporting `account_info` and `account_lines`.
 - `TONCENTER_API_KEY` — recommended. TON Center permits only 1 request per second without an API key; the Worker also enforces a global cooldown when no key is configured.
 
 Example commands from a trusted local Wrangler environment:
