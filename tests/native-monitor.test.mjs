@@ -43,3 +43,11 @@ test("TRON liquidity is preserved for monitoring state", () => {
   assert.equal(snapshot.liquidity, 12345);
   assert.equal(snapshot.shouldAlert, false);
 });
+
+test("native liquidity decline of 30 percent or more triggers an alert", () => {
+  const snapshot = createNativeMonitorSnapshot({ signals: [
+    { key: "liquidityUsd", label: "Reported Sun liquidity (USD)", value: 600, severity: "info" }
+  ]}, { liquidity: 1000, fingerprint: "" });
+  assert.equal(snapshot.shouldAlert, true);
+  assert.match(snapshot.fingerprint, /DEX liquidity dropped 40.00%/);
+});
