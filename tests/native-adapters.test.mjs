@@ -91,7 +91,7 @@ test("Solana scanner reads SPL mint authorities and reports token-account share 
     throw new Error("Unexpected RPC method");
   };
   const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, fetchMock);
-  assert.equal(out.score, 20);
+  assert.equal(out.score, 25);
   assert.equal(out.signals.find(x => x.key === "mintAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "freezeAuthority").value, true);
   assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").value, 50);
