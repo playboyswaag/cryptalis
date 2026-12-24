@@ -165,3 +165,25 @@ For every one of these six adapters, require: (1) documented asset identifier fo
 GoPlus exposes a dedicated Sui endpoint at `GET https://api.gopluslabs.io/api/v1/sui/token_security?contract_addresses={coin_type}`. The parameter is a Sui coin type such as `0x2::sui::SUI` or `0x40402a987c2f8a71b755561bfbd16c2cbb991e27e609ad148809491c32bacab9::kui::KUI`. The response documents `metadata_modifiable`, `mintable`, `blacklist`, and `contract_upgradeable` capability records with `value` and `cap_owner`, plus `trusted_token`, `creator`, `name`, `symbol`, `decimals`, and `total_supply`. For capability status, GoPlus defines values 1 and 2 as available and 0 as unavailable; `cap_owner` may identify an address or values such as `Shared`, `Immutable`, or `Multiple`.
 
 The adapter treats absent capability fields as unknown, does not interpret absence of the trusted-token marker as malicious, and withholds a risk score below 70% coverage of the four core capability checks. GoPlus access tokens may be supplied server-side as optional `GOPLUS_ACCESS_TOKEN`; never expose them in the Mini App. The Sui Foundation's public GraphQL endpoints are rate-limited and intended for development; production integrations should use a dedicated GraphQL/gRPC provider or operate their own stack. This adapter currently relies on GoPlus's token-security result and remains unconfigured pending live production validation.
+
+
+## Aptos — FA and legacy Coin data model readiness
+
+Aptos assets must be separated into the legacy Coin standard and the newer Fungible Asset (FA) standard. For FA assets, the metadata object carries `name`, `symbol`, and `decimals`; holder stores are separate objects. The official Indexer exposes current metadata through `fungible_asset_metadata` and asset activity through `fungible_asset_activities`. Use `current_fungible_asset_balances` for current balances; legacy `coin_infos` and `current_coin_balances` tables are deprecated in favor of the newer tables. The Indexer API is GraphQL and should be queried with pagination and bounded result sizes.
+
+The FA framework defines capability references including `MintRef`, `TransferRef`, and `BurnRef`. These references are generated during object creation and can be stored by the asset's package in different resources or objects. A generic metadata or Indexer query does not prove that no such capability exists. Therefore, a scanner must report mint/freeze/transfer control as unknown unless it has actually inspected the relevant on-chain resources and package logic; it must not infer that a token is immutable merely because a capability was not returned by a metadata endpoint.
+
+Supply handling needs special care: FA assets may use `Supply` or `ConcurrentSupply`; migrated Coin assets can represent the same underlying asset through both Coin and FA forms. Avoid double-counting supply. Treat creator concentration, metadata fields, and holder balances as separate signals, and never equate a single store address with a beneficial owner without attribution.
+
+Recommended readiness path:
+1. Accept a canonical FA metadata object address or a validated legacy Coin type, keeping the asset standard explicit.
+2. Fetch metadata and on-chain resources from a production Aptos REST provider.
+3. Query current balances through the Indexer GraphQL API with pagination; compute largest-holder share only from a complete, bounded result and label it as account concentration.
+4. Inspect the resource/package paths that can hold capability references before making any claim about minting, freezing, transfer restrictions, or metadata mutability.
+5. Keep unavailable controls unknown and do not produce a fraud score from metadata/supply alone.
+
+Official references:
+- Aptos Fungible Asset standard: https://aptos.dev/build/smart-contracts/fungible-asset
+- Aptos Indexer API reference: https://aptos.dev/build/indexer/indexer-api/indexer-reference
+- Aptos Indexer API access: https://aptos.guide/build/indexer/indexer-api
+- Aptos framework fungible asset resources: https://aptos-labs.github.io/framework-book/aptos-framework/fungible_asset.html
