@@ -1864,7 +1864,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   // and proxy contracts. Do not count those documented omissions as provider
   // failures; the individual rows remain visible as unknown in the report.
   const sourceDependentKeys=[
-    "honeypot","proxy","mintable","blacklist","hiddenOwner","slippage","pausable",
+    "honeypot","mintable","blacklist","hiddenOwner","slippage","pausable",
     "ownership","balance","selfdestruct","externalCall","antiWhale","antiWhaleModifiable",
     "tradingCooldown","personalSlippage"
   ];
@@ -2063,7 +2063,7 @@ function renderAnalysis(analysis,skipAnimation=false){
     scoreElement.textContent="—";
     statusElement.textContent=t("limited");
     statusElement.className="status limited";
-    resultNote.textContent=t("resultLimited");
+    resultNote.textContent=t("resultLimited")+" ("+analysis.known+"/"+analysis.total+" "+t("coverageText")+")";
     needle.style.transform="rotate(-90deg)";
   }else{
     if(analysis.critical){
@@ -2109,9 +2109,10 @@ function extractTokenData(payload,address){
   }
 
   if(String(payload.code)!=="1"){
-    const error=new Error(
-      payload.message||"API_ERROR"
-    );
+    const providerMessage=typeof payload.message==="string"&&payload.message.trim()
+      ?payload.message.trim().slice(0,180)
+      :"API_ERROR";
+    const error=new Error(providerMessage);
     error.kind="api";
     throw error;
   }
@@ -2561,7 +2562,7 @@ async function scanToken(options={}){
     else if(error.kind==="empty"){
       showError(t("noData"));
     }else if(error.kind==="api"){
-      showError(t("apiError"));
+      showError(t("apiError")+" ("+error.message+")");
     }else if(error.kind==="http"){
       showError(t("httpError")+" ("+error.message+")");
     }else if(error.kind==="timeout"){
