@@ -40,3 +40,12 @@ test("enforces the per-user five-asset limit and supports removal", () => {
   assert.equal(removed.length, 4);
   assert.ok(!removed.some(item => item.id === list[0].id));
 });
+
+test("case-sensitive base58 addresses remain distinct while bech32 addresses canonicalize", () => {
+  const solUpper = normalizeWatchlistEntry({ chain: "solana", address: "So11111111111111111111111111111111111111112" });
+  const solLower = normalizeWatchlistEntry({ chain: "solana", address: "so11111111111111111111111111111111111111112" });
+  assert.notEqual(solUpper.id, solLower.id);
+  const btcLower = normalizeWatchlistEntry({ chain: "bitcoin", address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" });
+  const btcUpper = normalizeWatchlistEntry({ chain: "bitcoin", address: "BC1QXY2KGDYGJRSQTZQ2N0YRF2493P83KKFJHX0WLH" });
+  assert.equal(btcLower.id, btcUpper.id);
+});
