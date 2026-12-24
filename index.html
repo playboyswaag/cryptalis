@@ -350,15 +350,23 @@ footer{
 
   <label for="network" data-i18n="network">Blockchain network</label>
   <select id="network">
-    <option value="1">Ethereum</option>
-    <option value="56">BNB Chain</option>
-    <option value="137">Polygon</option>
-    <option value="42161">Arbitrum</option>
-    <option value="8453">Base</option>
-    <option value="10">Optimism</option>
-    <option value="43114">Avalanche</option>
-    <option value="324">zkSync Era</option>
-    <option value="59144">Linea</option>
+    <optgroup label="EVM Scanner">
+      <option value="1">Ethereum</option>
+      <option value="56">BNB Chain</option>
+      <option value="137">Polygon</option>
+      <option value="42161">Arbitrum</option>
+      <option value="8453">Base</option>
+      <option value="10">Optimism</option>
+      <option value="43114">Avalanche</option>
+      <option value="324">zkSync Era</option>
+      <option value="59144">Linea</option>
+    </optgroup>
+    <optgroup label="Native-chain scanners">
+      <option value="native:tron">TRON · TRC-20</option>
+      <option value="native:bitcoin">Bitcoin · address</option>
+      <option value="native:solana">Solana · SPL Token</option>
+      <option value="native:ton">TON · Jetton</option>
+    </optgroup>
   </select>
 
   <label for="contract" data-i18n="contract">Token contract address</label>
@@ -1434,7 +1442,11 @@ const networkNames={
 "10":"Optimism",
 "43114":"Avalanche",
 "324":"zkSync Era",
-"59144":"Linea"
+"59144":"Linea",
+"native:tron":"TRON",
+"native:bitcoin":"Bitcoin",
+"native:solana":"Solana",
+"native:ton":"TON"
 };
 
 const languageSelect=document.getElementById("language");
@@ -1459,6 +1471,7 @@ const needle=document.getElementById("needle");
 const supportedLanguages=["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 let currentLanguage="en";
 let lastAnalysis=null;
+let lastNativeAnalysis=null;
 let animationFrame=null;
 let monitoring=false;
 let scanInProgress=false;
@@ -1560,6 +1573,8 @@ function applyLanguage(){
 
   if(lastAnalysis){
     renderAnalysis(lastAnalysis,true);
+  }else if(lastNativeAnalysis){
+    renderNativeAnalysis(lastNativeAnalysis);
   }
   if(typeof monitorButton!=="undefined")updateMonitorUi();
 }
@@ -2162,6 +2177,76 @@ async function requestTokenData(chain,address){
   }
 }
 
+const nativeUiText={
+en:{source:"Data source",nativeLimited:"Not enough verified security evidence for a risk score. Available chain data is shown below.",nativeInfoOnly:"Bitcoin address activity is informational only; it is not a fraud or safety verdict.",admin:"Admin address",unknown:"Unknown",yes:"Yes",no:"No",assessment:"Assessment",providerLevel:"Provider security level",mintable:"Supply can be increased",blacklist:"Blacklist capability",openSource:"Source code open",proxy:"Proxy contract",url:"Name or symbol contains URL",dex:"Listed on Sun.io",liquidity:"Reported liquidity (USD)",valid:"Address validity",tx:"Confirmed transactions",received:"Confirmed received (sats)",spent:"Confirmed spent (sats)",utxo:"Unspent outputs",pending:"Unconfirmed transactions",jetton:"Jetton master contract",metadata:"Metadata source",supply:"Total supply (base units)",mintAuthority:"Mint authority present",freezeAuthority:"Freeze authority present",largest:"Largest token account share",provider:"Provider classification",scanError:"Native-chain scan failed. Check the address and try again."},
+ru:{source:"Источник данных",nativeLimited:"Недостаточно проверенных данных безопасности для оценки риска. Ниже показаны доступные данные сети.",nativeInfoOnly:"Данные активности Bitcoin носят информационный характер и не являются вердиктом о мошенничестве или безопасности.",admin:"Адрес администратора",unknown:"Неизвестно",yes:"Да",no:"Нет",assessment:"Оценка",providerLevel:"Уровень безопасности провайдера",mintable:"Возможен выпуск новых токенов",blacklist:"Функция чёрного списка",openSource:"Исходный код открыт",proxy:"Прокси-контракт",url:"URL в названии или символе",dex:"Есть листинг на Sun.io",liquidity:"Заявленная ликвидность (USD)",valid:"Адрес действителен",tx:"Подтверждённые транзакции",received:"Получено подтверждённых сатоши",spent:"Потрачено подтверждённых сатоши",utxo:"Непотраченные выходы",pending:"Неподтверждённые транзакции",jetton:"Контракт Jetton Master",metadata:"Источник метаданных",supply:"Общее предложение (базовые единицы)",mintAuthority:"Есть полномочие выпуска",freezeAuthority:"Есть полномочие заморозки",largest:"Доля крупнейшего аккаунта токена",provider:"Классификация провайдера",scanError:"Не удалось проверить сеть. Проверь адрес и попробуй снова."},
+es:{source:"Fuente de datos",nativeLimited:"No hay suficientes pruebas de seguridad verificadas para calcular el riesgo. Se muestran los datos disponibles.",nativeInfoOnly:"La actividad de una dirección Bitcoin es solo informativa; no determina fraude ni seguridad.",admin:"Dirección del administrador",unknown:"Desconocido",yes:"Sí",no:"No",assessment:"Evaluación",providerLevel:"Nivel de seguridad del proveedor",mintable:"Se puede aumentar la oferta",blacklist:"Capacidad de lista negra",openSource:"Código fuente abierto",proxy:"Contrato proxy",url:"URL en nombre o símbolo",dex:"Listado en Sun.io",liquidity:"Liquidez reportada (USD)",valid:"Dirección válida",tx:"Transacciones confirmadas",received:"Valor recibido confirmado (sats)",spent:"Valor gastado confirmado (sats)",utxo:"Salidas no gastadas",pending:"Transacciones sin confirmar",jetton:"Contrato Jetton Master",metadata:"Fuente de metadatos",supply:"Oferta total (unidades base)",mintAuthority:"Autoridad de emisión presente",freezeAuthority:"Autoridad de congelación presente",largest:"Participación de la mayor cuenta",provider:"Clasificación del proveedor",scanError:"No se pudo analizar la red. Comprueba la dirección."},
+de:{source:"Datenquelle",nativeLimited:"Nicht genügend verifizierte Sicherheitsdaten für eine Risikobewertung. Verfügbare Netzwerkdaten werden angezeigt.",nativeInfoOnly:"Bitcoin-Adressaktivität ist nur informativ und kein Betrugs- oder Sicherheitsurteil.",admin:"Administratoradresse",unknown:"Unbekannt",yes:"Ja",no:"Nein",assessment:"Bewertung",providerLevel:"Sicherheitsstufe des Anbieters",mintable:"Angebot kann erhöht werden",blacklist:"Blacklist-Funktion",openSource:"Quellcode offen",proxy:"Proxy-Vertrag",url:"URL in Name oder Symbol",dex:"Auf Sun.io gelistet",liquidity:"Gemeldete Liquidität (USD)",valid:"Adresse gültig",tx:"Bestätigte Transaktionen",received:"Bestätigter Eingang (Sats)",spent:"Bestätigter Ausgang (Sats)",utxo:"Nicht ausgegebene Outputs",pending:"Unbestätigte Transaktionen",jetton:"Jetton-Master-Vertrag",metadata:"Metadatenquelle",supply:"Gesamtangebot (Basiseinheiten)",mintAuthority:"Mint-Berechtigung vorhanden",freezeAuthority:"Freeze-Berechtigung vorhanden",largest:"Anteil des größten Token-Kontos",provider:"Anbieterklassifizierung",scanError:"Netzwerkprüfung fehlgeschlagen. Adresse prüfen."},
+fr:{source:"Source des données",nativeLimited:"Les preuves de sécurité vérifiées sont insuffisantes pour calculer le risque. Les données disponibles sont affichées.",nativeInfoOnly:"L’activité d’une adresse Bitcoin est informative uniquement et ne constitue pas un verdict de fraude ou de sécurité.",admin:"Adresse administrateur",unknown:"Inconnu",yes:"Oui",no:"Non",assessment:"Évaluation",providerLevel:"Niveau de sécurité du fournisseur",mintable:"Offre pouvant être augmentée",blacklist:"Capacité de liste noire",openSource:"Code source ouvert",proxy:"Contrat proxy",url:"URL dans le nom ou le symbole",dex:"Référencé sur Sun.io",liquidity:"Liquidité déclarée (USD)",valid:"Adresse valide",tx:"Transactions confirmées",received:"Valeur reçue confirmée (sats)",spent:"Valeur dépensée confirmée (sats)",utxo:"Sorties non dépensées",pending:"Transactions non confirmées",jetton:"Contrat Jetton Master",metadata:"Source des métadonnées",supply:"Offre totale (unités de base)",mintAuthority:"Autorité de création présente",freezeAuthority:"Autorité de gel présente",largest:"Part du plus grand compte de jetons",provider:"Classification du fournisseur",scanError:"Échec de l’analyse réseau. Vérifiez l’adresse."},
+pt:{source:"Fonte dos dados",nativeLimited:"Não há evidências de segurança verificadas suficientes para calcular o risco. Os dados disponíveis são exibidos.",nativeInfoOnly:"A atividade de endereço Bitcoin é apenas informativa; não determina fraude nem segurança.",admin:"Endereço do administrador",unknown:"Desconhecido",yes:"Sim",no:"Não",assessment:"Avaliação",providerLevel:"Nível de segurança do provedor",mintable:"A oferta pode ser aumentada",blacklist:"Capacidade de lista negra",openSource:"Código-fonte aberto",proxy:"Contrato proxy",url:"URL no nome ou símbolo",dex:"Listado na Sun.io",liquidity:"Liquidez informada (USD)",valid:"Endereço válido",tx:"Transações confirmadas",received:"Valor recebido confirmado (sats)",spent:"Valor gasto confirmado (sats)",utxo:"Saídas não gastas",pending:"Transações não confirmadas",jetton:"Contrato Jetton Master",metadata:"Fonte dos metadados",supply:"Oferta total (unidades base)",mintAuthority:"Autoridade de emissão presente",freezeAuthority:"Autoridade de congelamento presente",largest:"Participação da maior conta de tokens",provider:"Classificação do provedor",scanError:"Falha ao analisar a rede. Verifique o endereço."},
+tr:{source:"Veri kaynağı",nativeLimited:"Risk puanı için yeterli doğrulanmış güvenlik kanıtı yok. Mevcut ağ verileri aşağıda gösterilir.",nativeInfoOnly:"Bitcoin adres etkinliği yalnızca bilgilendiricidir; dolandırıcılık veya güvenlik hükmü değildir.",admin:"Yönetici adresi",unknown:"Bilinmiyor",yes:"Evet",no:"Hayır",assessment:"Değerlendirme",providerLevel:"Sağlayıcı güvenlik seviyesi",mintable:"Arz artırılabilir",blacklist:"Kara liste özelliği",openSource:"Kaynak kodu açık",proxy:"Proxy sözleşmesi",url:"Ad veya sembolde URL",dex:"Sun.io üzerinde listeli",liquidity:"Bildirilen likidite (USD)",valid:"Adres geçerli",tx:"Onaylanmış işlemler",received:"Onaylanmış alınan (sats)",spent:"Onaylanmış harcanan (sats)",utxo:"Harcanmamış çıktılar",pending:"Onaysız işlemler",jetton:"Jetton Master sözleşmesi",metadata:"Meta veri kaynağı",supply:"Toplam arz (temel birimler)",mintAuthority:"Token basma yetkisi var",freezeAuthority:"Dondurma yetkisi var",largest:"En büyük token hesabının payı",provider:"Sağlayıcı sınıflandırması",scanError:"Ağ taraması başarısız. Adresi kontrol et."},
+zh:{source:"数据来源",nativeLimited:"经过验证的安全证据不足，无法给出风险评分。下方显示可用的链上数据。",nativeInfoOnly:"比特币地址活动仅供参考，不构成欺诈或安全结论。",admin:"管理员地址",unknown:"未知",yes:"是",no:"否",assessment:"评估",providerLevel:"服务商安全等级",mintable:"可增加代币供应量",blacklist:"黑名单功能",openSource:"源代码已公开",proxy:"代理合约",url:"名称或符号包含网址",dex:"已在 Sun.io 上架",liquidity:"报告流动性（美元）",valid:"地址有效",tx:"已确认交易",received:"已确认接收（聪）",spent:"已确认支出（聪）",utxo:"未花费输出",pending:"未确认交易",jetton:"Jetton 主合约",metadata:"元数据来源",supply:"总供应量（基础单位）",mintAuthority:"存在铸币权限",freezeAuthority:"存在冻结权限",largest:"最大代币账户占比",provider:"服务商分类",scanError:"网络扫描失败，请检查地址。"},
+ar:{source:"مصدر البيانات",nativeLimited:"لا توجد أدلة أمنية موثقة كافية لحساب درجة المخاطر. تُعرض بيانات الشبكة المتاحة أدناه.",nativeInfoOnly:"نشاط عنوان Bitcoin معلوماتي فقط، ولا يمثل حكمًا بالاحتيال أو الأمان.",admin:"عنوان المسؤول",unknown:"غير معروف",yes:"نعم",no:"لا",assessment:"التقييم",providerLevel:"مستوى أمان المزود",mintable:"يمكن زيادة المعروض",blacklist:"إمكانية القائمة السوداء",openSource:"المصدر مفتوح",proxy:"عقد وسيط",url:"عنوان URL في الاسم أو الرمز",dex:"مدرج على Sun.io",liquidity:"السيولة المبلغ عنها (USD)",valid:"العنوان صالح",tx:"المعاملات المؤكدة",received:"القيمة المستلمة المؤكدة (ساتوشي)",spent:"القيمة المنفقة المؤكدة (ساتوشي)",utxo:"المخرجات غير المنفقة",pending:"المعاملات غير المؤكدة",jetton:"عقد Jetton Master",metadata:"مصدر البيانات الوصفية",supply:"إجمالي المعروض (وحدات أساسية)",mintAuthority:"توجد صلاحية الإصدار",freezeAuthority:"توجد صلاحية التجميد",largest:"حصة أكبر حساب رمزي",provider:"تصنيف المزود",scanError:"تعذر فحص الشبكة. تحقق من العنوان."},
+hi:{source:"डेटा स्रोत",nativeLimited:"जोखिम स्कोर के लिए पर्याप्त सत्यापित सुरक्षा प्रमाण नहीं हैं। उपलब्ध नेटवर्क डेटा नीचे दिखाया गया है।",nativeInfoOnly:"Bitcoin पता गतिविधि केवल जानकारी है; यह धोखाधड़ी या सुरक्षा का निर्णय नहीं है।",admin:"व्यवस्थापक पता",unknown:"अज्ञात",yes:"हाँ",no:"नहीं",assessment:"मूल्यांकन",providerLevel:"प्रदाता सुरक्षा स्तर",mintable:"आपूर्ति बढ़ाई जा सकती है",blacklist:"ब्लैकलिस्ट क्षमता",openSource:"सोर्स कोड खुला है",proxy:"प्रॉक्सी कॉन्ट्रैक्ट",url:"नाम या प्रतीक में URL",dex:"Sun.io पर सूचीबद्ध",liquidity:"रिपोर्ट की गई लिक्विडिटी (USD)",valid:"पता मान्य",tx:"पुष्ट लेनदेन",received:"पुष्ट प्राप्त राशि (sats)",spent:"पुष्ट खर्च राशि (sats)",utxo:"अव्ययित आउटपुट",pending:"अपुष्ट लेनदेन",jetton:"Jetton Master कॉन्ट्रैक्ट",metadata:"मेटाडेटा स्रोत",supply:"कुल आपूर्ति (आधार इकाइयाँ)",mintAuthority:"मिंट अधिकार मौजूद",freezeAuthority:"फ्रीज़ अधिकार मौजूद",largest:"सबसे बड़े टोकन खाते का हिस्सा",provider:"प्रदाता वर्गीकरण",scanError:"नेटवर्क स्कैन विफल। पता जाँचें."}
+};
+const nativeKeyMap={providerTokenLevel:"providerLevel",mintable:"mintable",blacklist:"blacklist",openSource:"openSource",proxy:"proxy",nameContainsUrl:"url",dexListed:"dex",liquidityUsd:"liquidity",addressValid:"valid",confirmedTransactions:"tx",confirmedReceivedSats:"received",confirmedSpentSats:"spent",unspentOutputs:"utxo",mempoolTransactions:"pending",jettonMaster:"jetton",adminAddress:"admin",metadataType:"metadata",totalSupply:"supply",mintAuthority:"mintAuthority",freezeAuthority:"freezeAuthority",largestTokenAccountShare:"largest"};
+function nativeText(key){return nativeUiText[currentLanguage]?.[key]??nativeUiText.en[key]??key;}
+function requestNativeAddressValid(chain,address){
+  if(chain==="tron")return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
+  if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
+  if(chain==="ton")return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(address);
+  if(chain==="solana")return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+  return false;
+}
+async function requestNativeScan(chain,address){
+  if(!notificationApiUrl)throw new Error("Native scan API is not configured");
+  if(!tg?.initData)throw new Error("Open CRYPTALIS inside Telegram to use native-chain scanners");
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(notificationApiUrl+"/scan/"+encodeURIComponent(chain),{
+      method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({address,initData:tg.initData}),signal:controller.signal
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+    return data;
+  }finally{window.clearTimeout(timeout);}
+}
+function renderNativeAnalysis(data){
+  resultBox.classList.add("visible");
+  coverageElement.textContent=data.informational?"—":Math.round(data.coverage||0)+"% ("+(data.knownSignals||0)+"/"+(data.totalSignals||0)+")";
+  const enough=Number(data.coverage)>=70&&data.score!==null&&data.score!==undefined;
+  if(!enough){
+    document.documentElement.style.setProperty("--risk-color","var(--blue)");
+    scoreElement.textContent="—";needle.style.transform="rotate(-90deg)";
+    statusElement.textContent=t("limited");statusElement.className="status limited";
+    resultNote.textContent=data.chain==="bitcoin"?nativeText("nativeInfoOnly"):nativeText("nativeLimited");
+  }else{
+    const score=Math.max(0,Math.min(100,Number(data.score)||0));
+    document.documentElement.style.setProperty("--risk-color",score<=20?"var(--green)":score<=50?"var(--yellow)":"var(--orange)");
+    scoreElement.textContent=String(score);
+    needle.style.transform="rotate("+(-90+(score/100)*180)+"deg)";
+    statusElement.textContent=score<=20?t("low"):score<=50?t("medium"):t("high");
+    statusElement.className="status "+(score<=20?"low":score<=50?"medium":"high");
+    resultNote.textContent=nativeText("assessment")+": "+(data.providerClassification||data.status);
+  }
+  checksElement.innerHTML="";
+  const sourceRow=document.createElement("div");sourceRow.className="check-row";
+  const sourceName=document.createElement("span");sourceName.className="check-name";sourceName.textContent=nativeText("source");
+  const sourceValue=document.createElement("span");sourceValue.className="check-value info";sourceValue.textContent=data.provider||"—";
+  sourceRow.append(sourceName,sourceValue);checksElement.appendChild(sourceRow);
+  for(const item of data.signals||[]){
+    const row=document.createElement("div");row.className="check-row";
+    const name=document.createElement("span");name.className="check-name";name.textContent=nativeText(nativeKeyMap[item.key]||item.key);
+    const value=document.createElement("span");value.className="check-value";
+    if(item.value===null||item.value===undefined){value.classList.add("unknown");value.textContent=nativeText("unknown");}
+    else if(typeof item.value==="boolean"){value.classList.add(item.value?"warning":"good");value.textContent=item.value?nativeText("yes"):nativeText("no");}
+    else {value.classList.add(item.severity==="critical"||item.severity==="high"?"bad":item.severity==="medium"?"warning":"info");value.textContent=typeof item.value==="number"?item.value.toLocaleString(currentLanguage,{maximumFractionDigits:4}):String(item.value);}
+    row.append(name,value);checksElement.appendChild(row);
+  }
+}
+
 function recordLiquiditySnapshot(chain,address,liquidity){
   if(liquidity===null||!Number.isFinite(liquidity)||liquidity<0)return null;
   const key="cryptalis_liquidity_history_v1:"+chain+":"+address.toLowerCase();
@@ -2188,8 +2273,10 @@ async function scanToken(options={}){
 
   const address=(options.address??contractInput.value).trim();
   const chain=options.chain??networkSelect.value;
+  const nativeChain=chain.startsWith("native:")?chain.slice(7):null;
+  const validAddress=nativeChain?requestNativeAddressValid(nativeChain,address):/^0x[a-fA-F0-9]{40}$/.test(address);
 
-  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+  if(!validAddress){
     if(!silent)showError(t("invalidAddress"));
     return false;
   }
@@ -2201,6 +2288,7 @@ async function scanToken(options={}){
 
   resultBox.classList.remove("visible");
   lastAnalysis=null;
+  lastNativeAnalysis=null;
 
   if(animationFrame!==null){
     cancelAnimationFrame(animationFrame);
@@ -2208,6 +2296,13 @@ async function scanToken(options={}){
   }
 
   try{
+    if(nativeChain){
+      const nativeData=await requestNativeScan(nativeChain,address);
+      lastNativeAnalysis=nativeData;
+      networkNameElement.textContent=networkNames[chain]||nativeChain;
+      renderNativeAnalysis(nativeData);
+      return true;
+    }
     const tokenData=await requestTokenData(
       chain,
       address
@@ -2224,6 +2319,7 @@ async function scanToken(options={}){
     const analysis=analyzeToken(tokenData,addressHistory,liquidityTrend);
 
     lastAnalysis=analysis;
+    lastNativeAnalysis=null;
 
     networkNameElement.textContent=
       networkNames[chain]||chain;
@@ -2234,7 +2330,8 @@ async function scanToken(options={}){
     console.error("CRYPTALIS scan error:",error);
 
     if(silent){console.warn("CRYPTALIS automatic monitoring check failed:",error);return false;}
-    if(error.kind==="empty"){
+    if(nativeChain){showError(nativeText("scanError"));console.warn("CRYPTALIS native scan error:",error.message);}
+    else if(error.kind==="empty"){
       showError(t("noData"));
     }else if(error.kind==="api"){
       showError(t("apiError"));
@@ -2262,8 +2359,18 @@ confirmLanguage.addEventListener("click",()=>{
 });
 
 scanButton.addEventListener("click",scanToken);
+networkSelect.addEventListener("change",()=>{
+  updateMonitorUi();
+  const placeholders={
+    "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",
+    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address"
+  };
+  contractInput.placeholder=placeholders[networkSelect.value]||"";
+});
 
 function updateMonitorUi(){
+  const nativeSelected=networkSelect.value.startsWith("native:");
+  monitorButton.disabled=nativeSelected&&!monitoring;
   monitorButton.textContent=monitoring?t("monitorStop"):t("monitorStart");
   monitorStatus.textContent=!monitoring?t("monitorOff"):
     document.hidden?t("monitorPaused"):t("monitorOn");
@@ -2284,6 +2391,7 @@ function scheduleMonitor(delay=MONITOR_INTERVAL){
 function startMonitoring(){
   const address=contractInput.value.trim();
   const chain=networkSelect.value;
+  if(chain.startsWith("native:")){monitorStatus.textContent=nativeText("nativeLimited");return;}
   if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
     monitorStatus.textContent=t("monitorNeedScan");return;
   }

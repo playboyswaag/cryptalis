@@ -19,8 +19,10 @@ jobs:
         with:
           node-version: "22"
       - name: Check Worker syntax
-        run: node --check worker/index.js
+        run: node --check worker/index.js && node --check worker/native-adapters.mjs
       - name: Run risk-engine regression tests
         run: node --test tests/risk-engine.test.mjs
       - name: Run multichain registry tests
         run: node --test tests/network-registry.test.mjs
+      - name: Run native adapter tests
+        run: node --test tests/native-adapters.test.mjs
