@@ -2359,11 +2359,18 @@ confirmLanguage.addEventListener("click",()=>{
 });
 
 scanButton.addEventListener("click",scanToken);
-networkSelect.addEventListener("change",()=>{updateMonitorUi();});
+networkSelect.addEventListener("change",()=>{
+  updateMonitorUi();
+  const placeholders={
+    "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",
+    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address"
+  };
+  contractInput.placeholder=placeholders[networkSelect.value]||"";
+});
 
 function updateMonitorUi(){
   const nativeSelected=networkSelect.value.startsWith("native:");
-  monitorButton.disabled=nativeSelected;
+  monitorButton.disabled=nativeSelected&&!monitoring;
   monitorButton.textContent=monitoring?t("monitorStop"):t("monitorStart");
   monitorStatus.textContent=!monitoring?t("monitorOff"):
     document.hidden?t("monitorPaused"):t("monitorOn");
