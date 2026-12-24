@@ -104,3 +104,48 @@ test("Worker enforces five assets per user and rejects invalid networks", async 
   const invalid = await post("/watchlist/add", { initData, chain: "sui", address: "0xabc" }, env);
   assert.equal(invalid.status, 400);
 });
+
+test("scheduled personal monitor sends localized alerts only for a user's watchlist asset", async () => {
+  const store = new Map([
+    ["watchlist:user:123", JSON.stringify([{
+      id: "evm:1:0x" + "ab".repeat(20), kind: "evm", chain: "evm", chainId: "1",
+      address: "0x" + "ab".repeat(20), label: "My token"
+    }])],
+    ["subscriber:123", JSON.stringify({ chatId: "123", language: "ru" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramMessage = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        ["0x" + "ab".repeat(20)]: { is_honeypot: "1", dex: [] }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramMessage = JSON.parse(init.body);
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.ok(telegramMessage);
+    assert.match(telegramMessage.text, /HONEYPOT|ПРЕДУПРЕЖДЕНИЕ/i);
+    assert.match(telegramMessage.text, /Honeypot обнаружен|ловушка/i);
+    assert.ok([...store.keys()].some(key => key.startsWith("watchlist-state:123:")));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
