@@ -56,7 +56,15 @@ test("watchlist endpoints reject missing or forged Telegram initData", async () 
   assert.equal(result.data.error, "Valid Telegram Mini App session required");
 });
 
-test("Telegram initData rejects duplicate optional fields even with a valid signature", async () => {\n  const env = createEnv();\n  const initData = await makeInitData(987654321, Math.floor(Date.now() / 1000), [["query_id", "duplicate-query"]]);\n  const result = await post("/watchlist/list", { initData }, env);\n  assert.equal(result.status, 401);\n  assert.equal(result.data.error, "Valid Telegram Mini App session required");\n});\n\ntest("authenticated user can add, list, deduplicate and remove an EVM asset", async () => {
+test("Telegram initData rejects duplicate optional fields even with a valid signature", async () => {
+  const env = createEnv();
+  const initData = await makeInitData(987654321, Math.floor(Date.now() / 1000), [["query_id", "duplicate-query"]]);
+  const result = await post("/watchlist/list", { initData }, env);
+  assert.equal(result.status, 401);
+  assert.equal(result.data.error, "Valid Telegram Mini App session required");
+});
+
+test("authenticated user can add, list, deduplicate and remove an EVM asset", async () => {
   const env = createEnv();
   const initData = await makeInitData();
   const address = "0x" + "ab".repeat(20);
