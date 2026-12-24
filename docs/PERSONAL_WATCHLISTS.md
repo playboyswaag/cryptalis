@@ -33,6 +33,7 @@ The existing repository-wide monitor/watchlist.json monitor remains separate and
 - Native scan requests are separately rate-limited.
 - TRON requires Cloudflare Worker secret TRONSCAN_API_KEY.
 - Solana requires Cloudflare Worker secret SOLANA_RPC_URL.
+- XRP Ledger issued assets use issuer-address plus currency-code identifiers and require XRPL_RPC_URL.
 - TON recommends TONCENTER_API_KEY; unauthenticated requests are paced to respect the public one-request-per-second limit.
 - Bitcoin uses mempool.space public REST endpoints.
 
