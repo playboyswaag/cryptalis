@@ -218,6 +218,85 @@ async function scanSolana(address, env, fetchImpl) {
   });
 }
 
+function parseXrplAssetId(value) {
+  const parts = String(value || "").trim().split(":");
+  if (parts.length !== 2) return null;
+  const [issuer, currency] = parts;
+  if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(issuer)) return null;
+  if (!/^(?:[A-Za-z0-9]{3}|[A-Fa-f0-9]{40})$/.test(currency)) return null;
+  return { issuer, currency };
+}
+async function xrplRpc(url, method, params, fetchImpl) {
+  const data = await fetchJson(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ method, params: [params] })
+  }, fetchImpl);
+  if (data.error) fail("XRPL RPC error: " + String(data.error.message || data.error), 502);
+  const result = data.result;
+  if (!result || result.status === "error" || result.error) {
+    const code = String(result?.error || result?.error_code || "unknown");
+    fail("XRPL " + method + " failed: " + code, code === "actNotFound" ? 404 : 502);
+  }
+  return result;
+}
+async function scanXrpl(assetId, env, fetchImpl) {
+  const parsed = parseXrplAssetId(assetId);
+  if (!parsed) fail("Use XRP Ledger asset format issuerAddress:CURRENCY", 400);
+  if (!env.XRPL_RPC_URL) fail("XRPL_RPC_URL is not configured", 503);
+  let endpoint;
+  try { endpoint = new URL(env.XRPL_RPC_URL); } catch { fail("XRPL_RPC_URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("XRPL RPC must use HTTPS", 503);
+  const accountInfo = await xrplRpc(env.XRPL_RPC_URL, "account_info", {
+    account: parsed.issuer, ledger_index: "validated"
+  }, fetchImpl);
+  const account = accountInfo.account_data;
+  if (!account || account.Account !== parsed.issuer) fail("XRPL issuer account was not found", 404);
+  const flags = Number(account.Flags);
+  const flagMap = accountInfo.account_flags && typeof accountInfo.account_flags === "object" ? accountInfo.account_flags : {};
+  const flag = (name, mask) => typeof flagMap[name] === "boolean" ? flagMap[name] : Number.isFinite(flags) ? (flags & mask) !== 0 : null;
+  const globalFreeze = flag("lsfGlobalFreeze", 4194304);
+  const clawback = flag("lsfAllowTrustLineClawback", 2147483648);
+  const requireAuth = flag("lsfRequireAuth", 262144);
+  const noFreeze = flag("lsfNoFreeze", 2097152);
+  const defaultRipple = flag("lsfDefaultRipple", 8388608);
+  const lines = [];
+  let marker = null;
+  let complete = true;
+  for (let page = 0; page < 3; page++) {
+    const params = { account: parsed.issuer, ledger_index: "validated", limit: 400, ...(marker ? { marker } : {}) };
+    const response = await xrplRpc(env.XRPL_RPC_URL, "account_lines", params, fetchImpl);
+    if (!Array.isArray(response.lines)) fail("XRPL returned an invalid trust-line response", 502);
+    lines.push(...response.lines.filter(line => String(line.currency).toUpperCase() === parsed.currency.toUpperCase()));
+    marker = response.marker || null;
+    if (!marker) break;
+    if (page === 2) complete = false;
+  }
+  const balances = lines.map(line => Math.abs(Number(line.balance))).filter(value => Number.isFinite(value) && value > 0);
+  const totalBalance = balances.reduce((sum, value) => sum + value, 0);
+  const largestShare = complete && totalBalance > 0 && balances.length ? Math.max(...balances) / totalBalance : null;
+  const frozenTrustlines = lines.filter(line => line.freeze === true || line.deep_freeze === true).length;
+  const signals = [
+    signal("globalFreeze", "Issuer global freeze enabled", globalFreeze, globalFreeze === true ? "critical" : "info", "A global freeze affects all trust-line tokens issued by this account."),
+    signal("clawback", "Issuer clawback enabled", clawback, clawback === true ? "medium" : "info", "The issuer can claw back issued trust-line token balances."),
+    signal("requireAuth", "Authorized trust lines required", requireAuth, requireAuth === true ? "medium" : "info", "Holders may need explicit issuer authorization to hold this asset."),
+    signal("noFreeze", "Issuer permanently gave up freeze ability", noFreeze, "info"),
+    signal("defaultRipple", "Default rippling enabled", defaultRipple, "info", "This is commonly required for issued trust-line tokens and is not a fraud indicator."),
+    signal("trustlineCount", "Matching trust lines", lines.length, "info"),
+    signal("trustlineScanComplete", "Trust-line scan complete", complete, "info"),
+    signal("frozenTrustlines", "Frozen matching trust lines", frozenTrustlines, frozenTrustlines > 0 ? "medium" : "info"),
+    signal("largestTrustlineShare", "Largest trust-line balance share", largestShare, "info", "This is an issuer-side trust-line share, not beneficial-owner concentration.")
+  ];
+  const known = signals.filter(item => item.value !== null).length;
+  const score = globalFreeze === true ? 85 : (clawback === true ? 35 : 0) + (requireAuth === true ? 10 : 0) + (frozenTrustlines > 0 ? 10 : 0);
+  return result("xrpl", assetId, "Configured XRPL RPC", signals, complete ? known / signals.length * 100 : Math.min(69, known / signals.length * 100), score, {
+    issuer: parsed.issuer,
+    currency: parsed.currency,
+    trustlineScanComplete: complete,
+    ledgerIndex: accountInfo.ledger_index ?? null
+  });
+}
+
 export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetch) {
   const asset = String(address || "").trim();
   if (!asset || asset.length > 128) fail("Asset address is required", 400);
@@ -226,6 +305,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "bitcoin": return scanBitcoin(asset, fetchImpl);
     case "ton": return scanTon(asset, env, fetchImpl);
     case "solana": return scanSolana(asset, env, fetchImpl);
+    case "xrpl": return scanXrpl(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -237,6 +317,7 @@ export function isValidNativeAddress(chain, address) {
     case "bitcoin": return validateBitcoinAddress(value);
     case "ton": return validateTonAddress(value);
     case "solana": return validateSolanaAddress(value);
+    case "xrpl": return parseXrplAssetId(value) !== null;
     default: return false;
   }
 }

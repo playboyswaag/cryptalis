@@ -195,8 +195,8 @@
       "id": "xrp-ledger",
       "name": "XRP Ledger",
       "family": "LEDGER",
-      "status": "planned",
-      "adapter": "xrpl-ledger"
+      "status": "implemented_unconfigured",
+      "adapter": "xrpl-issued-assets"
     }
   ]
 }

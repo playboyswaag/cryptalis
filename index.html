@@ -371,6 +371,7 @@ footer{
       <option value="native:bitcoin">Bitcoin · address</option>
       <option value="native:solana">Solana · SPL Token</option>
       <option value="native:ton">TON · Jetton</option>
+      <option value="native:xrpl">XRP Ledger · issued token</option>
     </optgroup>
   </select>
 
@@ -1457,7 +1458,8 @@ const networkNames={
 "native:tron":"TRON",
 "native:bitcoin":"Bitcoin",
 "native:solana":"Solana",
-"native:ton":"TON"
+"native:ton":"TON",
+"native:xrpl":"XRP Ledger"
 };
 
 const languageSelect=document.getElementById("language");
@@ -2203,8 +2205,20 @@ zh:{source:"数据来源",nativeLimited:"经过验证的安全证据不足，无
 ar:{source:"مصدر البيانات",nativeLimited:"لا توجد أدلة أمنية موثقة كافية لحساب درجة المخاطر. تُعرض بيانات الشبكة المتاحة أدناه.",nativeInfoOnly:"نشاط عنوان Bitcoin معلوماتي فقط، ولا يمثل حكمًا بالاحتيال أو الأمان.",admin:"عنوان المسؤول",unknown:"غير معروف",yes:"نعم",no:"لا",assessment:"التقييم",providerLevel:"مستوى أمان المزود",mintable:"يمكن زيادة المعروض",blacklist:"إمكانية القائمة السوداء",openSource:"المصدر مفتوح",proxy:"عقد وسيط",url:"عنوان URL في الاسم أو الرمز",dex:"مدرج على Sun.io",liquidity:"السيولة المبلغ عنها (USD)",valid:"العنوان صالح",tx:"المعاملات المؤكدة",received:"القيمة المستلمة المؤكدة (ساتوشي)",spent:"القيمة المنفقة المؤكدة (ساتوشي)",utxo:"المخرجات غير المنفقة",pending:"المعاملات غير المؤكدة",jetton:"عقد Jetton Master",metadata:"مصدر البيانات الوصفية",supply:"إجمالي المعروض (وحدات أساسية)",mintAuthority:"توجد صلاحية الإصدار",freezeAuthority:"توجد صلاحية التجميد",largest:"حصة أكبر حساب رمزي",provider:"تصنيف المزود",scanError:"تعذر فحص الشبكة. تحقق من العنوان."},
 hi:{source:"डेटा स्रोत",nativeLimited:"जोखिम स्कोर के लिए पर्याप्त सत्यापित सुरक्षा प्रमाण नहीं हैं। उपलब्ध नेटवर्क डेटा नीचे दिखाया गया है।",nativeInfoOnly:"Bitcoin पता गतिविधि केवल जानकारी है; यह धोखाधड़ी या सुरक्षा का निर्णय नहीं है।",admin:"व्यवस्थापक पता",unknown:"अज्ञात",yes:"हाँ",no:"नहीं",assessment:"मूल्यांकन",providerLevel:"प्रदाता सुरक्षा स्तर",mintable:"आपूर्ति बढ़ाई जा सकती है",blacklist:"ब्लैकलिस्ट क्षमता",openSource:"सोर्स कोड खुला है",proxy:"प्रॉक्सी कॉन्ट्रैक्ट",url:"नाम या प्रतीक में URL",dex:"Sun.io पर सूचीबद्ध",liquidity:"रिपोर्ट की गई लिक्विडिटी (USD)",valid:"पता मान्य",tx:"पुष्ट लेनदेन",received:"पुष्ट प्राप्त राशि (sats)",spent:"पुष्ट खर्च राशि (sats)",utxo:"अव्ययित आउटपुट",pending:"अपुष्ट लेनदेन",jetton:"Jetton Master कॉन्ट्रैक्ट",metadata:"मेटाडेटा स्रोत",supply:"कुल आपूर्ति (आधार इकाइयाँ)",mintAuthority:"मिंट अधिकार मौजूद",freezeAuthority:"फ्रीज़ अधिकार मौजूद",largest:"सबसे बड़े टोकन खाते का हिस्सा (लाभकारी मालिक का नहीं)",provider:"प्रदाता वर्गीकरण",scanError:"नेटवर्क स्कैन विफल। पता जाँचें."}
 };
-const nativeKeyMap={providerTokenLevel:"providerLevel",mintable:"mintable",blacklist:"blacklist",openSource:"openSource",proxy:"proxy",nameContainsUrl:"url",dexListed:"dex",liquidityUsd:"liquidity",addressValid:"valid",confirmedTransactions:"tx",confirmedReceivedSats:"received",confirmedSpentSats:"spent",unspentOutputs:"utxo",mempoolTransactions:"pending",jettonMaster:"jetton",adminAddress:"admin",metadataType:"metadata",totalSupply:"supply",mintAuthority:"mintAuthority",freezeAuthority:"freezeAuthority",largestTokenAccountShare:"largest"};
-function nativeText(key){return nativeUiText[currentLanguage]?.[key]??nativeUiText.en[key]??key;}
+const nativeKeyMap={globalFreeze:"globalFreeze",clawback:"clawback",requireAuth:"requireAuth",noFreeze:"noFreeze",defaultRipple:"defaultRipple",trustlineCount:"trustlineCount",trustlineScanComplete:"trustlineScanComplete",frozenTrustlines:"frozenTrustlines",largestTrustlineShare:"largestTrustlineShare",providerTokenLevel:"providerLevel",mintable:"mintable",blacklist:"blacklist",openSource:"openSource",proxy:"proxy",nameContainsUrl:"url",dexListed:"dex",liquidityUsd:"liquidity",addressValid:"valid",confirmedTransactions:"tx",confirmedReceivedSats:"received",confirmedSpentSats:"spent",unspentOutputs:"utxo",mempoolTransactions:"pending",jettonMaster:"jetton",adminAddress:"admin",metadataType:"metadata",totalSupply:"supply",mintAuthority:"mintAuthority",freezeAuthority:"freezeAuthority",largestTokenAccountShare:"largest"};
+const nativeExtraLabels={
+en:{globalFreeze:"Issuer global freeze enabled",clawback:"Issuer clawback enabled",requireAuth:"Authorized trust lines required",noFreeze:"Issuer permanently gave up freeze ability",defaultRipple:"Default rippling enabled",trustlineCount:"Matching trust lines",trustlineScanComplete:"Trust-line scan complete",frozenTrustlines:"Frozen matching trust lines",largestTrustlineShare:"Largest trust-line balance share"},
+ru:{globalFreeze:"Эмитент включил глобальную заморозку токенов",clawback:"Эмитент может отзывать выпущенные токены",requireAuth:"Для хранения токена требуется разрешение эмитента",noFreeze:"Эмитент навсегда отказался от возможности заморозки",defaultRipple:"Включён стандартный rippling",trustlineCount:"Количество соответствующих trust line",trustlineScanComplete:"Полнота проверки trust line",frozenTrustlines:"Замороженные trust line",largestTrustlineShare:"Доля крупнейшего баланса trust line"},
+es:{globalFreeze:"El emisor activó la congelación global de tokens",clawback:"El emisor puede recuperar tokens emitidos",requireAuth:"Se requiere autorización del emisor para mantener el token",noFreeze:"El emisor renunció permanentemente a la capacidad de congelar",defaultRipple:"El rippling predeterminado está habilitado",trustlineCount:"Líneas de confianza coincidentes",trustlineScanComplete:"Análisis completo de líneas de confianza",frozenTrustlines:"Líneas de confianza congeladas",largestTrustlineShare:"Participación del mayor saldo de trust line"},
+de:{globalFreeze:"Der Emittent hat den globalen Token-Freeze aktiviert",clawback:"Der Emittent kann ausgegebene Token zurückholen",requireAuth:"Zum Halten des Tokens ist eine Emittentenfreigabe erforderlich",noFreeze:"Der Emittent hat dauerhaft auf die Freeze-Funktion verzichtet",defaultRipple:"Standardmäßiges Rippling ist aktiviert",trustlineCount:"Passende Trustlines",trustlineScanComplete:"Trustline-Prüfung vollständig",frozenTrustlines:"Eingefrorene Trustlines",largestTrustlineShare:"Anteil des größten Trustline-Guthabens"},
+fr:{globalFreeze:"L’émetteur a activé le gel global des jetons",clawback:"L’émetteur peut récupérer les jetons émis",requireAuth:"L’autorisation de l’émetteur est requise pour détenir le jeton",noFreeze:"L’émetteur a définitivement renoncé au gel",defaultRipple:"Le rippling par défaut est activé",trustlineCount:"Lignes de confiance correspondantes",trustlineScanComplete:"Analyse des lignes de confiance terminée",frozenTrustlines:"Lignes de confiance gelées",largestTrustlineShare:"Part du plus grand solde de trust line"},
+pt:{globalFreeze:"O emissor ativou o congelamento global de tokens",clawback:"O emissor pode recuperar tokens emitidos",requireAuth:"É necessária autorização do emissor para manter o token",noFreeze:"O emissor renunciou permanentemente à capacidade de congelar",defaultRipple:"O rippling padrão está habilitado",trustlineCount:"Linhas de confiança correspondentes",trustlineScanComplete:"Verificação de linhas de confiança concluída",frozenTrustlines:"Linhas de confiança congeladas",largestTrustlineShare:"Participação do maior saldo de trust line"},
+tr:{globalFreeze:"İhraççı küresel token dondurmayı etkinleştirdi",clawback:"İhraççı çıkarılan tokenları geri alabilir",requireAuth:"Token tutmak için ihraççı onayı gerekir",noFreeze:"İhraççı dondurma yetkisinden kalıcı olarak vazgeçti",defaultRipple:"Varsayılan rippling etkin",trustlineCount:"Eşleşen trust line sayısı",trustlineScanComplete:"Trust line taraması tamamlandı",frozenTrustlines:"Dondurulmuş trust line sayısı",largestTrustlineShare:"En büyük trust line bakiyesi payı"},
+zh:{globalFreeze:"发行方已启用代币全局冻结",clawback:"发行方可以收回已发行代币",requireAuth:"持有该代币需要发行方授权",noFreeze:"发行方已永久放弃冻结权限",defaultRipple:"已启用默认 Ripple 路由",trustlineCount:"匹配的信任线数量",trustlineScanComplete:"信任线扫描已完成",frozenTrustlines:"被冻结的信任线数量",largestTrustlineShare:"最大信任线余额占比"},
+ar:{globalFreeze:"فعّل المُصدر التجميد العام للرموز",clawback:"يمكن للمُصدر استرداد الرموز المُصدرة",requireAuth:"يلزم تفويض المُصدر للاحتفاظ بالرمز",noFreeze:"تخلى المُصدر نهائيًا عن صلاحية التجميد",defaultRipple:"تم تفعيل التوجيه الافتراضي",trustlineCount:"عدد خطوط الثقة المطابقة",trustlineScanComplete:"اكتمل فحص خطوط الثقة",frozenTrustlines:"عدد خطوط الثقة المجمدة",largestTrustlineShare:"حصة أكبر رصيد في خط الثقة"},
+hi:{globalFreeze:"जारीकर्ता ने टोकन ग्लोबल फ्रीज़ सक्षम किया",clawback:"जारीकर्ता जारी किए गए टोकन वापस ले सकता है",requireAuth:"टोकन रखने के लिए जारीकर्ता की अनुमति आवश्यक है",noFreeze:"जारीकर्ता ने फ्रीज़ अधिकार स्थायी रूप से छोड़ दिया",defaultRipple:"डिफ़ॉल्ट रिपलिंग सक्षम है",trustlineCount:"मिलती-जुलती ट्रस्ट लाइन्स",trustlineScanComplete:"ट्रस्ट लाइन स्कैन पूरा हुआ",frozenTrustlines:"फ्रीज़ की गई ट्रस्ट लाइन्स",largestTrustlineShare:"सबसे बड़े ट्रस्ट लाइन बैलेंस का हिस्सा"}
+};
+function nativeText(key){return nativeUiText[currentLanguage]?.[key]??nativeExtraLabels[currentLanguage]?.[key]??nativeUiText.en[key]??nativeExtraLabels.en[key]??key;}
 const nativeErrorText={
 en:{config:"This scanner needs a server-side data provider that has not been configured yet.",rate:"The data provider is rate-limited. Wait a moment and retry."},
 ru:{config:"Для этого сканера ещё не настроен серверный поставщик данных.",rate:"Провайдер ограничивает частоту запросов. Подожди немного и повтори."},
@@ -2296,6 +2310,7 @@ function requestNativeAddressValid(chain,address){
   if(chain==="bitcoin")return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
   if(chain==="ton")return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[A-Za-z0-9_-]{46})$/.test(address);
   if(chain==="solana")return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+  if(chain==="xrpl"){const parts=address.split(":");return parts.length===2&&/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(parts[0])&&/^(?:[A-Za-z0-9]{3}|[A-Fa-f0-9]{40})$/.test(parts[1]);}
   return false;
 }
 async function requestNativeScan(chain,address){
@@ -2464,7 +2479,7 @@ networkSelect.addEventListener("change",()=>{
   updateMonitorUi();
   const placeholders={
     "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",
-    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address"
+    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address","native:xrpl":"XRPL issuer address:CURRENCY"
   };
   contractInput.placeholder=placeholders[networkSelect.value]||"";
 });

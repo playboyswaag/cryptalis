@@ -74,12 +74,13 @@ The scheduled monitor can also accept native-chain watchlist records. Add an ent
 }
 ```
 
-Supported native `chain` values: `tron`, `bitcoin`, `solana`, and `ton`. Bitcoin entries are address-activity checks only and do not produce fraud alerts without a separate attribution source. TON entries must be Jetton master addresses; Solana entries must be SPL Token mint addresses.
+Supported native `chain` values: `tron`, `bitcoin`, `solana`, `ton`, and `xrpl`. Bitcoin entries are address-activity checks only and do not produce fraud alerts without a separate attribution source. TON entries must be Jetton master addresses; Solana entries must be SPL Token mint addresses.
 
 For native checks, the monitor imports the same chain-native adapters used by the Mini App. Add the corresponding GitHub Actions repository secrets when enabling assets that need them:
 
 - `TRONSCAN_API_KEY` — required for TRON mainnet security data.
 - `SOLANA_RPC_URL` — required HTTPS RPC endpoint supporting token mint, supply, and largest-token-account methods.
+- `XRPL_RPC_URL` — required HTTPS XRPL JSON-RPC endpoint for issuer flags and trust-line data.
 - `TONCENTER_API_KEY` — recommended; without it, the Worker adapter and monitor honor a one-request-per-second public API cooldown.
 - Bitcoin uses mempool.space public REST endpoints.
 
