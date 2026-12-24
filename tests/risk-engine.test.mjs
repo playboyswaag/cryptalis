@@ -71,8 +71,9 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
     lp_holders: [{ is_locked: false, percent: "0.9", tag: "" }]
   });
   assert.equal(result.score, 0);
-  for (const key of ["buyTax","sellTax","transferTax","dexLiquidity","lpConcentration"]) {
-    assert.ok(!result.indicators.find(x => x.key === key) || !result.indicators.find(x => x.key === key).value || result.indicators.find(x => x.key === key).weight > 0);
-  }
-  assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, 0.9);
+  assert.ok(result.indicators.find(x => x.key === "buyTax").weight > 0);
+  assert.equal(result.lpConcentration, 0.9);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 15);
+  assert.ok(result.total < result.indicators.length);
 });
