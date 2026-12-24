@@ -1,0 +1,129 @@
+const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
+const TEXT = {
+  en:{title:"CRYPTALIS SECURITY ALERT",token:"Token",chain:"Network ID",contract:"Contract",liquidity:"DEX liquidity",unknown:"unknown",footer:"Automated risk indicators are not proof of fraud or a guarantee of safety.",levels:{CRITICAL:"CRITICAL",HIGH:"HIGH",MEDIUM:"MEDIUM",INFO:"INFO"}},
+  ru:{title:"CRYPTALIS — ПРЕДУПРЕЖДЕНИЕ БЕЗОПАСНОСТИ",token:"Токен",chain:"ID сети",contract:"Контракт",liquidity:"Ликвидность DEX",unknown:"неизвестно",footer:"Автоматические признаки риска не доказывают мошенничество и не гарантируют безопасность.",levels:{CRITICAL:"КРИТИЧЕСКИЙ",HIGH:"ВЫСОКИЙ",MEDIUM:"СРЕДНИЙ",INFO:"ИНФО"}},
+  es:{title:"CRYPTALIS — ALERTA DE SEGURIDAD",token:"Token",chain:"ID de red",contract:"Contrato",liquidity:"Liquidez DEX",unknown:"desconocida",footer:"Los indicadores automáticos no prueban fraude ni garantizan seguridad.",levels:{CRITICAL:"CRÍTICO",HIGH:"ALTO",MEDIUM:"MEDIO",INFO:"INFO"}},
+  de:{title:"CRYPTALIS — SICHERHEITSWARNUNG",token:"Token",chain:"Netzwerk-ID",contract:"Vertrag",liquidity:"DEX-Liquidität",unknown:"unbekannt",footer:"Automatische Risikoindikatoren beweisen keinen Betrug und garantieren keine Sicherheit.",levels:{CRITICAL:"KRITISCH",HIGH:"HOCH",MEDIUM:"MITTEL",INFO:"INFO"}},
+  fr:{title:"CRYPTALIS — ALERTE DE SÉCURITÉ",token:"Jeton",chain:"ID du réseau",contract:"Contrat",liquidity:"Liquidité DEX",unknown:"inconnue",footer:"Les indicateurs automatiques ne prouvent pas une fraude et ne garantissent pas la sécurité.",levels:{CRITICAL:"CRITIQUE",HIGH:"ÉLEVÉ",MEDIUM:"MOYEN",INFO:"INFO"}},
+  pt:{title:"CRYPTALIS — ALERTA DE SEGURANÇA",token:"Token",chain:"ID da rede",contract:"Contrato",liquidity:"Liquidez DEX",unknown:"desconhecida",footer:"Indicadores automáticos não provam fraude nem garantem segurança.",levels:{CRITICAL:"CRÍTICO",HIGH:"ALTO",MEDIUM:"MÉDIO",INFO:"INFO"}},
+  tr:{title:"CRYPTALIS — GÜVENLİK UYARISI",token:"Token",chain:"Ağ kimliği",contract:"Sözleşme",liquidity:"DEX likiditesi",unknown:"bilinmiyor",footer:"Otomatik risk göstergeleri dolandırıcılığı kanıtlamaz ve güvenliği garanti etmez.",levels:{CRITICAL:"KRİTİK",HIGH:"YÜKSEK",MEDIUM:"ORTA",INFO:"BİLGİ"}},
+  zh:{title:"CRYPTALIS — 安全警报",token:"代币",chain:"网络 ID",contract:"合约",liquidity:"DEX 流动性",unknown:"未知",footer:"自动风险指标并不能证明欺诈，也不保证安全。",levels:{CRITICAL:"严重",HIGH:"高",MEDIUM:"中",INFO:"信息"}},
+  ar:{title:"CRYPTALIS — تنبيه أمني",token:"الرمز",chain:"معرّف الشبكة",contract:"العقد",liquidity:"سيولة DEX",unknown:"غير معروف",footer:"مؤشرات المخاطر الآلية لا تثبت الاحتيال ولا تضمن السلامة.",levels:{CRITICAL:"حرج",HIGH:"مرتفع",MEDIUM:"متوسط",INFO:"معلومات"}},
+  hi:{title:"CRYPTALIS — सुरक्षा चेतावनी",token:"टोकन",chain:"नेटवर्क ID",contract:"कॉन्ट्रैक्ट",liquidity:"DEX लिक्विडिटी",unknown:"अज्ञात",footer:"स्वचालित जोखिम संकेत धोखाधड़ी का प्रमाण नहीं हैं और सुरक्षा की गारंटी नहीं देते।",levels:{CRITICAL:"गंभीर",HIGH:"उच्च",MEDIUM:"मध्यम",INFO:"जानकारी"}}
+};
+const SIGNALS = {
+  "Honeypot detected":{ru:"Honeypot обнаружен — возможна ловушка",es:"Honeypot detectado — posible trampa",de:"Honeypot erkannt — mögliche Falle",fr:"Honeypot détecté — piège possible",pt:"Honeypot detectado — possível armadilha",tr:"Honeypot tespit edildi — olası tuzak",zh:"检测到 Honeypot — 可能是陷阱",ar:"تم اكتشاف Honeypot — فخ محتمل",hi:"Honeypot मिला — संभावित जाल"},
+  "Minting capability detected":{ru:"Обнаружена возможность выпуска токенов",es:"Se detectó capacidad de emisión de tokens",de:"Token-Ausgabefunktion erkannt",fr:"Capacité de création de jetons détectée",pt:"Capacidade de emissão de tokens detectada",tr:"Token basma özelliği tespit edildi",zh:"检测到代币增发能力",ar:"تم اكتشاف إمكانية إصدار الرموز",hi:"टोकन जारी करने की क्षमता मिली"},
+  "Airdrop scam indicator":{ru:"Признак мошеннического airdrop",es:"Indicador de estafa de airdrop",de:"Hinweis auf Airdrop-Betrug",fr:"Indicateur d'arnaque airdrop",pt:"Indicador de golpe de airdrop",tr:"Airdrop dolandırıcılığı göstergesi",zh:"空投诈骗指标",ar:"مؤشر احتيال إسقاط جوي",hi:"एयरड्रॉप घोटाले का संकेत"},
+  "Possible fake token":{ru:"Возможен поддельный токен",es:"Posible token falso",de:"Möglicherweise gefälschter Token",fr:"Jeton potentiellement faux",pt:"Possível token falso",tr:"Sahte token olabilir",zh:"可能是假代币",ar:"رمز مزيف محتمل",hi:"संभावित नकली टोकन"},
+  "Creator linked to honeypot tokens":{ru:"Создатель связан с honeypot-токенами",es:"Creador vinculado a tokens honeypot",de:"Ersteller mit Honeypot-Token verbunden",fr:"Créateur lié à des jetons honeypot",pt:"Criador associado a tokens honeypot",tr:"Oluşturucu honeypot tokenlarla bağlantılı",zh:"创建者与 Honeypot 代币有关联",ar:"المنشئ مرتبط برموز Honeypot",hi:"निर्माता Honeypot टोकन से जुड़ा है"},
+  "Gas abuse indicator":{ru:"Обнаружен признак злоупотребления gas",es:"Indicador de abuso de gas",de:"Hinweis auf Gas-Missbrauch",fr:"Indicateur d'abus de gas",pt:"Indicador de abuso de gas",tr:"Gas kötüye kullanım göstergesi",zh:"Gas 滥用指标",ar:"مؤشر إساءة استخدام الغاز",hi:"Gas दुरुपयोग संकेत"},
+  "Personal slippage can be modified":{ru:"Персональный slippage можно менять",es:"El slippage personal puede modificarse",de:"Persönlicher Slippage ist änderbar",fr:"Le slippage personnel peut être modifié",pt:"O slippage pessoal pode ser alterado",tr:"Kişisel slippage değiştirilebilir",zh:"个人滑点可被修改",ar:"يمكن تعديل الانزلاق السعري الشخصي",hi:"व्यक्तिगत स्लिपेज बदला जा सकता है"},
+  "Selling all tokens may be restricted":{ru:"Продажа всех токенов может быть ограничена",es:"La venta de todos los tokens puede estar restringida",de:"Der Verkauf aller Token kann eingeschränkt sein",fr:"La vente de tous les jetons peut être limitée",pt:"A venda de todos os tokens pode ser restrita",tr:"Tüm tokenların satışı kısıtlanabilir",zh:"可能限制卖出全部代币",ar:"قد يكون بيع جميع الرموز مقيدًا",hi:"सभी टोकन बेचने पर रोक हो सकती है"},
+  "Buying may be restricted":{ru:"Покупка может быть ограничена",es:"La compra puede estar restringida",de:"Kauf kann eingeschränkt sein",fr:"L'achat peut être limité",pt:"A compra pode ser restrita",tr:"Alım kısıtlanabilir",zh:"购买可能受限",ar:"قد يكون الشراء مقيدًا",hi:"खरीद सीमित हो सकती है"},
+  "Blacklist function detected":{ru:"Обнаружена функция чёрного списка",es:"Se detectó una función de lista negra",de:"Blacklist-Funktion erkannt",fr:"Fonction de liste noire détectée",pt:"Função de lista negra detectada",tr:"Kara liste işlevi tespit edildi",zh:"检测到黑名单功能",ar:"تم اكتشاف وظيفة القائمة السوداء",hi:"ब्लैकलिस्ट फ़ंक्शन मिला"},
+  "Creator/owner address linked to honeypot activity":{ru:"Адрес создателя/владельца связан с honeypot",es:"La dirección del creador/propietario está vinculada a honeypot",de:"Ersteller-/Besitzeradresse mit Honeypot-Aktivität verbunden",fr:"Adresse du créateur/propriétaire liée à un honeypot",pt:"Endereço do criador/proprietário ligado a honeypot",tr:"Oluşturucu/sahip adresi honeypot ile bağlantılı",zh:"创建者/所有者地址与 Honeypot 活动有关",ar:"عنوان المنشئ/المالك مرتبط بنشاط Honeypot",hi:"निर्माता/मालिक का पता Honeypot गतिविधि से जुड़ा है"}
+};
+const esc = v => String(v ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function signalText(name, lang) {
+  if (SIGNALS[name]) return SIGNALS[name][lang] || name;
+  let m;
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address linked to honeypot activity$/))) {
+    return ({ru:"Адрес создателя/владельца связан с активностью Honeypot",es:"La dirección del creador/propietario está vinculada a actividad honeypot",de:"Ersteller-/Besitzeradresse ist mit Honeypot-Aktivität verbunden",fr:"L'adresse du créateur/propriétaire est liée à une activité honeypot",pt:"O endereço do criador/proprietário está ligado a atividade honeypot",tr:"Oluşturucu/sahip adresi honeypot etkinliğiyle bağlantılı",zh:"创建者/所有者地址与 Honeypot 活动有关",ar:"عنوان المنشئ/المالك مرتبط بنشاط Honeypot",hi:"निर्माता/मालिक का पता Honeypot गतिविधि से जुड़ा है"}[lang] || name);
+  }
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address has malicious-activity indicators/))) {
+    const role = lang==="ru" ? ({Creator:"Адрес создателя",Owner:"Адрес владельца","Creator/owner":"Адрес создателя/владельца"}[m[1]]) : ({es:"Dirección",de:"Adresse",fr:"Adresse",pt:"Endereço",tr:"Adres",zh:"地址",ar:"عنوان",hi:"पता"}[lang] || "Address");
+    const suffix = ({ru:"имеет признаки вредоносной активности",es:"presenta indicadores de actividad maliciosa",de:"zeigt Hinweise auf bösartige Aktivitäten",fr:"présente des indicateurs d'activité malveillante",pt:"apresenta indicadores de atividade maliciosa",tr:"kötü amaçlı etkinlik göstergeleri içeriyor",zh:"存在恶意活动迹象",ar:"تظهر عليه مؤشرات نشاط ضار",hi:"में दुर्भावनापूर्ण गतिविधि के संकेत हैं"}[lang] || "has malicious-activity indicators");
+    return role+" "+suffix;
+  }
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address is marked as sanctioned/))) {
+    const role = ({ru:"Адрес создателя/владельца",es:"Dirección del creador/propietario",de:"Ersteller-/Besitzeradresse",fr:"Adresse du créateur/propriétaire",pt:"Endereço do criador/proprietário",tr:"Oluşturucu/sahip adresi",zh:"创建者/所有者地址",ar:"عنوان المنشئ/المالك",hi:"निर्माता/मालिक का पता"}[lang] || "Creator/owner address");
+    return role+" "+({ru:"отмечен как санкционный",es:"marcada como sancionada",de:"als sanktioniert markiert",fr:"signalée comme sanctionnée",pt:"marcado como sancionado",tr:"yaptırım listesinde işaretli",zh:"被标记为受制裁",ar:"مُدرج ضمن العقوبات",hi:"प्रतिबंधित के रूप में चिह्नित"}[lang]||"is marked as sanctioned");
+  }
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address created ([0-9.]+) contract[(]s[)] flagged as malicious/))) {
+    return ({ru:"Адрес создателя/владельца создал "+m[2]+" контракт(ов), отмеченных как вредоносные",es:"La dirección del creador/propietario creó "+m[2]+" contrato(s) marcados como maliciosos",de:"Ersteller-/Besitzeradresse erstellte "+m[2]+" als bösartig markierte Verträge",fr:"L'adresse du créateur/propriétaire a créé "+m[2]+" contrat(s) signalé(s) comme malveillant(s)",pt:"O endereço do criador/proprietário criou "+m[2]+" contrato(s) sinalizado(s) como malicioso(s)",tr:"Oluşturucu/sahip adresi kötü amaçlı işaretlenmiş "+m[2]+" sözleşme oluşturdu",zh:"创建者/所有者地址创建了 "+m[2]+" 个被标记为恶意的合约",ar:"أنشأ عنوان المنشئ/المالك "+m[2]+" عقدًا تم تصنيفها على أنها ضارة",hi:"निर्माता/मालिक के पते ने "+m[2]+" दुर्भावनापूर्ण चिह्नित कॉन्ट्रैक्ट बनाए"}[lang] || name);
+  }
+  if ((m=name.match(/^(Very high|High) (buy|sell) tax: ([0-9.]+%)/))) {
+    const side=({buy:{ru:"покупки",es:"compra",de:"Kauf",fr:"achat",pt:"compra",tr:"alış",zh:"买入",ar:"الشراء",hi:"खरीद"},sell:{ru:"продажи",es:"venta",de:"Verkauf",fr:"vente",pt:"venda",tr:"satış",zh:"卖出",ar:"البيع",hi:"बिक्री"}}[m[2]]);
+    return ({ru:(m[1]==="Very high"?"Очень высокий налог на ":"Высокий налог на ")+side.ru+": "+m[3],es:(m[1]==="Very high"?"Impuesto muy alto de ":"Impuesto alto de ")+side.es+": "+m[3],de:(m[1]==="Very high"?"Sehr hohe Steuer beim ":"Hohe Steuer beim ")+side.de+": "+m[3],fr:(m[1]==="Very high"?"Taxe très élevée à la ":"Taxe élevée à la ")+side.fr+": "+m[3],pt:(m[1]==="Very high"?"Imposto muito alto na ":"Imposto alto na ")+side.pt+": "+m[3],tr:(m[1]==="Very high"?"Çok yüksek ":"Yüksek ")+side.tr+" vergisi: "+m[3],zh:(m[1]==="Very high"?"极高":"高")+side.zh+"税："+m[3],ar:(m[1]==="Very high"?"ضريبة مرتفعة جدًا على ":"ضريبة مرتفعة على ")+side.ar+": "+m[3],hi:(m[1]==="Very high"?"बहुत अधिक ":"अधिक ")+side.hi+" टैक्स: "+m[3]}[lang] || name);
+  }
+  if (name.startsWith("DEX liquidity dropped ")) {
+    const value=name.match(/[0-9.]+%/)?.[0] || "";
+    return ({ru:"Ликвидность DEX снизилась на "+value+" с предыдущей проверки",es:"La liquidez DEX cayó un "+value+" desde la última comprobación",de:"DEX-Liquidität seit der letzten Prüfung um "+value+" gesunken",fr:"La liquidité DEX a baissé de "+value+" depuis le dernier contrôle",pt:"A liquidez DEX caiu "+value+" desde a última verificação",tr:"DEX likiditesi son kontrolden bu yana "+value+" düştü",zh:"DEX 流动性较上次检查下降 "+value,ar:"انخفضت سيولة DEX بنسبة "+value+" منذ الفحص السابق",hi:"पिछली जाँच से DEX लिक्विडिटी "+value+" घटी"}[lang] || name);
+  }
+  return name;
+}
+async function verifyInitData(initData, token) {
+  if (!initData || !token) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+  const authDate = Number(params.get("auth_date"));
+  if (!hash || !Number.isFinite(authDate) || Math.abs(Date.now()/1000-authDate)>86400) return null;
+  params.delete("hash");
+  const check = [...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
+  const enc = new TextEncoder();
+  const key0 = await crypto.subtle.importKey("raw",enc.encode(token),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const secret = await crypto.subtle.sign("HMAC",key0,enc.encode("WebAppData"));
+  const key = await crypto.subtle.importKey("raw",secret,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const signed = new Uint8Array(await crypto.subtle.sign("HMAC",key,enc.encode(check)));
+  const actual = [...signed].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if (actual.length!==hash.length || ![...actual].every((c,i)=>c===hash[i])) return null;
+  try { return JSON.parse(params.get("user") || "null"); } catch { return null; }
+}
+function cors(request) {
+  const origin=request.headers.get("Origin") || "";
+  const allowed=["https://playboyswaag.github.io","https://web.telegram.org","https://telegram.org"];
+  return {"Access-Control-Allow-Origin":allowed.includes(origin)?origin:"https://playboyswaag.github.io","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"};
+}
+function response(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"content-type":"application/json; charset=utf-8"}});}
+async function send(botToken, chatId, text) {
+  const r=await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text,parse_mode:"HTML",disable_web_page_preview:true})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
+}
+export default {
+ async fetch(request,env) {
+  const headers=cors(request);
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
+  const url=new URL(request.url);
+  if(request.method!=="POST")return response({error:"Method not allowed"},405,headers);
+  if(url.pathname==="/register") {
+   let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
+   const user=await verifyInitData(body.initData,env.TELEGRAM_BOT_TOKEN);
+   if(!user?.id)return response({error:"Invalid or expired Telegram session"},401,headers);
+   const language=LANGS.includes(body.language)?body.language:"en";
+   const record={chatId:String(user.id),language,updatedAt:new Date().toISOString()};
+   await env.SUBSCRIBERS.put("subscriber:"+user.id,JSON.stringify(record));
+   return response({ok:true,language},200,headers);
+  }
+  if(url.pathname==="/test") {
+   const auth=request.headers.get("Authorization")||"";
+   if(!env.MONITOR_SECRET||auth!=="Bearer "+env.MONITOR_SECRET)return response({error:"Unauthorized"},401,headers);
+   if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
+   const listed=await env.SUBSCRIBERS.list({prefix:"subscriber:"});
+   let sent=0,failed=0;
+   const messages={en:"Telegram notifications are connected. This is a delivery test, not a token-risk alert.",ru:"Telegram-уведомления подключены. Это проверка доставки, а не предупреждение о риске токена.",es:"Las notificaciones de Telegram están conectadas. Esta es una prueba de entrega, no una alerta de riesgo.",de:"Telegram-Benachrichtigungen sind verbunden. Dies ist ein Zustellungstest, keine Token-Risikowarnung.",fr:"Les notifications Telegram sont connectées. Ceci est un test de livraison, pas une alerte de risque.",pt:"As notificações do Telegram estão conectadas. Este é um teste de entrega, não um alerta de risco.",tr:"Telegram bildirimleri bağlandı. Bu bir teslimat testidir, token risk uyarısı değildir.",zh:"Telegram 通知已连接。这是投递测试，不是代币风险警报。",ar:"تم ربط إشعارات Telegram. هذا اختبار تسليم وليس تنبيهًا بشأن مخاطر الرمز.",hi:"Telegram सूचनाएँ जुड़ गई हैं। यह डिलीवरी टेस्ट है, टोकन जोखिम चेतावनी नहीं।"};
+   for(const key of listed.keys){const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}const lang=LANGS.includes(sub.language)?sub.language:"en";try{await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,"🛡️ <b>"+TEXT[lang].title+"</b>\n\n"+messages[lang]);sent++;}catch(e){failed++;console.warn("Telegram test failed for "+key.name+": "+e.message);}}
+   return response({ok:true,sent,failed},200,headers);
+  }
+  if(url.pathname==="/notify") {
+   const auth=request.headers.get("Authorization")||"";
+   if(!env.MONITOR_SECRET||auth!=="Bearer "+env.MONITOR_SECRET)return response({error:"Unauthorized"},401,headers);
+   let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
+   if(!Array.isArray(body.signals)||!body.signals.length)return response({error:"No signals"},400,headers);
+   if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
+   const listed=await env.SUBSCRIBERS.list({prefix:"subscriber:"});
+   let sent=0,failed=0;
+   for(const key of listed.keys){
+    const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;
+    let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}
+    const lang=LANGS.includes(sub.language)?sub.language:"en",t=TEXT[lang];
+    const lines=body.signals.map(s=>"• <b>"+(t.levels[s.level]||esc(s.level))+"</b> — "+esc(signalText(String(s.name||""),lang))).join("\n");
+    const msg=["🛡️ <b>"+t.title+"</b>",t.token+": <b>"+esc(body.label||"Unknown")+"</b>",t.chain+": <code>"+esc(body.chainId||"")+"</code>",t.contract+": <code>"+esc(body.address||"")+"</code>","",lines,"",t.liquidity+": "+(body.liquidity==null?t.unknown:"$"+Number(body.liquidity).toLocaleString(lang,{maximumFractionDigits:2})),"",t.footer].join("\n");
+    try{await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,msg);sent++;}catch(e){failed++;console.warn("Telegram delivery failed for subscriber "+key.name+": "+e.message);}
+   }
+   return response({ok:true,sent,failed},200,headers);
+  }
+  return response({error:"Not found"},404,headers);
+ }
+};
