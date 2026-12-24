@@ -8,9 +8,9 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const BOT_TOKEN = "123456:unit-test-token";
 const enc = new TextEncoder();
 
-async function makeInitData(userId = 987654321) {
+async function makeInitData(userId = 987654321, authDate = Math.floor(Date.now() / 1000)) {
   const values = new URLSearchParams({
-    auth_date: String(Math.floor(Date.now() / 1000)),
+    auth_date: String(authDate),
     query_id: "AAE-unit-test",
     user: JSON.stringify({ id: userId, first_name: "Test" })
   });
@@ -214,4 +214,23 @@ test("personal EVM monitor ignores DEX-only taxes and LP/locked holder concentra
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test("Telegram initData rejects expired and excessively future-dated auth timestamps", async () => {
+  const env = createEnv();
+  const now = Math.floor(Date.now() / 1000);
+  const expired = await makeInitData(987654322, now - 86401);
+  const future = await makeInitData(987654323, now + 301);
+  const slightClockSkew = await makeInitData(987654324, now + 120);
+  assert.equal((await post("/register", { initData: expired }, env)).status, 401);
+  assert.equal((await post("/register", { initData: future }, env)).status, 401);
+  assert.equal((await post("/register", { initData: slightClockSkew }, env)).status, 200);
+});
+
+test("native scan endpoint rejects missing or forged Telegram initData before provider access", async () => {
+  const env = createEnv();
+  const result = await post("/scan/solana", { address: "So11111111111111111111111111111111111111112" }, env);
+  assert.equal(result.status, 401);
+  assert.equal(result.data.error, "Valid Telegram Mini App session required");
 });
