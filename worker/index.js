@@ -28,19 +28,19 @@ const esc = v => String(v ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function signalText(name, lang) {
   if (SIGNALS[name]) return SIGNALS[name][lang] || name;
   let m;
-  if ((m=name.match(/^(Creator\/owner|Creator|Owner) address linked to honeypot activity$/))) {
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address linked to honeypot activity$/))) {
     return ({ru:"Адрес создателя/владельца связан с активностью Honeypot",es:"La dirección del creador/propietario está vinculada a actividad honeypot",de:"Ersteller-/Besitzeradresse ist mit Honeypot-Aktivität verbunden",fr:"L'adresse du créateur/propriétaire est liée à une activité honeypot",pt:"O endereço do criador/proprietário está ligado a atividade honeypot",tr:"Oluşturucu/sahip adresi honeypot etkinliğiyle bağlantılı",zh:"创建者/所有者地址与 Honeypot 活动有关",ar:"عنوان المنشئ/المالك مرتبط بنشاط Honeypot",hi:"निर्माता/मालिक का पता Honeypot गतिविधि से जुड़ा है"}[lang] || name);
   }
-  if ((m=name.match(/^(Creator\/owner|Creator|Owner) address has malicious-activity indicators/))) {
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address has malicious-activity indicators/))) {
     const role = lang==="ru" ? ({Creator:"Адрес создателя",Owner:"Адрес владельца","Creator/owner":"Адрес создателя/владельца"}[m[1]]) : ({es:"Dirección",de:"Adresse",fr:"Adresse",pt:"Endereço",tr:"Adres",zh:"地址",ar:"عنوان",hi:"पता"}[lang] || "Address");
     const suffix = ({ru:"имеет признаки вредоносной активности",es:"presenta indicadores de actividad maliciosa",de:"zeigt Hinweise auf bösartige Aktivitäten",fr:"présente des indicateurs d'activité malveillante",pt:"apresenta indicadores de atividade maliciosa",tr:"kötü amaçlı etkinlik göstergeleri içeriyor",zh:"存在恶意活动迹象",ar:"تظهر عليه مؤشرات نشاط ضار",hi:"में दुर्भावनापूर्ण गतिविधि के संकेत हैं"}[lang] || "has malicious-activity indicators");
     return role+" "+suffix;
   }
-  if ((m=name.match(/^(Creator\/owner|Creator|Owner) address is marked as sanctioned/))) {
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address is marked as sanctioned/))) {
     const role = ({ru:"Адрес создателя/владельца",es:"Dirección del creador/propietario",de:"Ersteller-/Besitzeradresse",fr:"Adresse du créateur/propriétaire",pt:"Endereço do criador/proprietário",tr:"Oluşturucu/sahip adresi",zh:"创建者/所有者地址",ar:"عنوان المنشئ/المالك",hi:"निर्माता/मालिक का पता"}[lang] || "Creator/owner address");
     return role+" "+({ru:"отмечен как санкционный",es:"marcada como sancionada",de:"als sanktioniert markiert",fr:"signalée comme sanctionnée",pt:"marcado como sancionado",tr:"yaptırım listesinde işaretli",zh:"被标记为受制裁",ar:"مُدرج ضمن العقوبات",hi:"प्रतिबंधित के रूप में चिह्नित"}[lang]||"is marked as sanctioned");
   }
-  if ((m=name.match(/^(Creator\/owner|Creator|Owner) address created ([0-9.]+) contract\(s\) flagged as malicious/))) {
+  if ((m=name.match(/^(Creator[/]owner|Creator|Owner) address created ([0-9.]+) contract[(]s[)] flagged as malicious/))) {
     return ({ru:"Адрес создателя/владельца создал "+m[2]+" контракт(ов), отмеченных как вредоносные",es:"La dirección del creador/propietario creó "+m[2]+" contrato(s) marcados como maliciosos",de:"Ersteller-/Besitzeradresse erstellte "+m[2]+" als bösartig markierte Verträge",fr:"L'adresse du créateur/propriétaire a créé "+m[2]+" contrat(s) signalé(s) comme malveillant(s)",pt:"O endereço do criador/proprietário criou "+m[2]+" contrato(s) sinalizado(s) como malicioso(s)",tr:"Oluşturucu/sahip adresi kötü amaçlı işaretlenmiş "+m[2]+" sözleşme oluşturdu",zh:"创建者/所有者地址创建了 "+m[2]+" 个被标记为恶意的合约",ar:"أنشأ عنوان المنشئ/المالك "+m[2]+" عقدًا تم تصنيفها على أنها ضارة",hi:"निर्माता/मालिक के पते ने "+m[2]+" दुर्भावनापूर्ण चिह्नित कॉन्ट्रैक्ट बनाए"}[lang] || name);
   }
   if ((m=name.match(/^(Very high|High) (buy|sell) tax: ([0-9.]+%)/))) {
