@@ -65,7 +65,22 @@ function validateTonAddress(address) {
   return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[ A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
 }
 function validateSolanaAddress(address) {
-  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
+  const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let decoded = 0n;
+  for (const character of address) {
+    const digit = alphabet.indexOf(character);
+    if (digit < 0) return false;
+    decoded = decoded * 58n + BigInt(digit);
+  }
+  let byteLength = 0;
+  while (decoded > 0n) {
+    byteLength++;
+    decoded >>= 8n;
+  }
+  let leadingZeroBytes = 0;
+  while (address[leadingZeroBytes] === "1") leadingZeroBytes++;
+  return leadingZeroBytes + byteLength === 32;
 }
 
 async function scanTron(address, env, fetchImpl) {
@@ -186,8 +201,14 @@ async function scanSolana(address, env, fetchImpl) {
   if (!value || !SOLANA_TOKEN_PROGRAMS.has(value.owner)) fail("Address is not an SPL Token mint owned by a supported token program", 422);
   const bytes = decodeBase64(value.data?.[0] || "");
   if (bytes.length < 82) fail("SPL mint account data is incomplete", 422);
-  const mintAuthority = readU32LE(bytes, 0) !== 0;
-  const freezeAuthority = readU32LE(bytes, 46) !== 0;
+  if (bytes[45] !== 1) fail("SPL mint account is not initialized", 422);
+  const mintAuthorityOption = readU32LE(bytes, 0);
+  const freezeAuthorityOption = readU32LE(bytes, 46);
+  if (![0, 1].includes(mintAuthorityOption) || ![0, 1].includes(freezeAuthorityOption)) {
+    fail("SPL mint account contains invalid authority option tags", 422);
+  }
+  const mintAuthority = mintAuthorityOption === 1;
+  const freezeAuthority = freezeAuthorityOption === 1;
   const totalAmount = supply?.value?.amount;
   const decimals = supply?.value?.decimals;
   if (typeof totalAmount !== "string" || !Number.isInteger(decimals)) fail("Solana RPC returned incomplete token supply data", 502);
