@@ -219,7 +219,7 @@ async function scanPersonalEvm(chainId,address){
 async function sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity){
  const lang=LANGS.includes(subscriber.language)?subscriber.language:"en",t=TEXT[lang];
  const lines=signals.map(s=>"• <b>"+(t.levels[s.level]||esc(s.level))+"</b> — "+esc(signalText(s.name,lang))).join("\n");
- const chainName=item.kind==="native"?({tron:"TRON",bitcoin:"Bitcoin",solana:"Solana",ton:"TON",xrpl:"XRP Ledger"}[item.chain]||item.chain):({1:"Ethereum",56:"BNB Chain",137:"Polygon",42161:"Arbitrum",8453:"Base",10:"Optimism",43114:"Avalanche",324:"zkSync Era",59144:"Linea"}[item.chainId]||item.chainId);
+ const chainName=item.kind==="native"?({tron:"TRON",bitcoin:"Bitcoin",solana:"Solana",ton:"TON",xrpl:"XRP Ledger",sui:"Sui"}[item.chain]||item.chain):({1:"Ethereum",56:"BNB Chain",137:"Polygon",42161:"Arbitrum",8453:"Base",10:"Optimism",43114:"Avalanche",324:"zkSync Era",59144:"Linea"}[item.chainId]||item.chainId);
  const msg=["🛡️ <b>"+t.title+"</b>",t.token+": <b>"+esc(item.label||"Watchlist asset")+"</b>",t.chain+": <code>"+esc(chainName)+"</code>",t.contract+": <code>"+esc(item.address)+"</code>","",lines,"",t.liquidity+": "+(liquidity==null?t.unknown:"$"+Number(liquidity).toLocaleString(lang,{maximumFractionDigits:2})),"",t.footer].join("\n");
  await send(env.TELEGRAM_BOT_TOKEN,subscriber.chatId,msg);
 }
