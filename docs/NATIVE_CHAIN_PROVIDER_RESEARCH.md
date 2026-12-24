@@ -94,3 +94,67 @@ Primary docs:
 - TON Jettons: https://docs.ton.org/contracts/standard/tokens/jettons/how-it-works
 - Solana getTokenLargestAccounts: https://solana.com/developers/docs/rpc/http/gettokenlargestaccounts
 - Solana RPC methods: https://solana.com/developers/docs/rpc/http
+
+
+## Remaining six networks — provider selection and implementation constraints
+
+These six entries complete the fixed 20-network product scope. They are research targets only; none should be marked live until a chain-native adapter, fixtures, and production-provider checks are merged.
+
+### Sui
+
+- Use a provider-backed **GraphQL RPC or gRPC** endpoint. Do not build a new mainnet adapter around Sui JSON-RPC: Sui Foundation mainnet full nodes disabled JSON-RPC in July 2026 and the official docs direct new integrations to GraphQL/gRPC.
+- GraphQL exposes coin metadata and address/object/balance queries; gRPC is the recommended high-performance backend interface.
+- Public Foundation endpoints are development-only and rate-limited. Configure a production provider endpoint server-side as `SUI_GRAPHQL_URL` or a gRPC service adapter.
+- Risk evidence should include coin metadata, supply, package/object ownership and upgrade/capability controls only where the provider exposes them. Do not assume every Move coin has ERC-20-like owner or mint fields.
+
+### Aptos
+
+- Use an Aptos fullnode REST endpoint for account/resource and fungible-asset metadata reads; use Indexer/GraphQL where holder distribution and richer asset queries are required.
+- Aptos Fungible Asset (FA) is object-based and is the modern standard; legacy Coin assets remain relevant. Normalize both standards explicitly rather than assuming a single token identifier format.
+- Metadata objects include creator, name, symbol and decimals; supply and mint/freeze controls must be read from the corresponding on-chain object/resource or indexed fields, not guessed from metadata alone.
+- Production configuration should be a server-side `APTOS_NODE_URL`, with optional separately configured indexer endpoint. Bound pagination and provider quotas.
+
+### Cosmos Hub
+
+- Use a Cosmos SDK REST or gRPC endpoint for the Hub. The bank module exposes denom metadata and total supply queries; the denom is the native asset identifier, not an EVM contract address.
+- Query `/cosmos/bank/v1beta1/denoms_metadata/{denom}` and `/cosmos/bank/v1beta1/supply/by_denom?denom={denom}` where supported by the node's API version.
+- These bank queries provide metadata and supply, not a complete token issuer security model. Cosmos Hub native denomination and IBC vouchers need different treatment; validate the denom trace before associating an IBC denom with an origin chain.
+- Configure `COSMOS_REST_URL` or a gRPC gateway endpoint server-side. Do not infer fraud from the mere existence of a denom or governance-controlled supply.
+
+### NEAR
+
+- Use NEAR JSON-RPC `query` with `call_function` for NEP-141 fungible-token view methods.
+- Standard methods include `ft_metadata` and `ft_total_supply`; NEP-141 defines total supply as a decimal string representing an unsigned 128-bit integer.
+- A contract may not implement NEP-141, and a malicious contract can imitate method names. Confirm method responses and standard compatibility; distinguish contract account IDs from wallet accounts.
+- Configure `NEAR_RPC_URL` server-side and enforce request timeouts and strict base64/function-call response parsing.
+
+### Polkadot
+
+- Scope the first adapter specifically to **Polkadot Asset Hub**, not every parachain or every Substrate chain.
+- Use an Asset Hub RPC provider and the runtime Assets pallet interfaces to query asset details, metadata, account balances, and admin roles. Asset IDs are chain-local integers and must be paired with the network identifier.
+- Administrative roles (owner, issuer, admin, freezer) represent capabilities, not proof of fraud. Report each role explicitly and avoid importing EVM honeypot/tax signals.
+- Configure `POLKADOT_ASSETHUB_RPC_URL` server-side. Runtime metadata can change across upgrades; pin/test the metadata version and fail closed on unsupported call shapes.
+
+### Cardano
+
+- Identify native assets by the pair `policy_id + asset_name_hex`; the concatenated subject is not an EVM contract address.
+- Use a Cardano node/indexer provider (for example, Koios or another supported provider) for on-chain policy, supply, mint/burn and UTXO data. Resolve human-readable metadata through the Cardano Foundation Token Metadata Server API v2 at `https://v2.tokens.cardano.org/api/v2/subjects/{subject}`.
+- Do not select Blockfrost as the sole long-term production dependency: its published notice schedules Cardano mainnet API access to end on 31 January 2027. Provider choice must account for that sunset.
+- CIP-26 metadata is off-chain registry data; CIP-68 is on-chain datum metadata. Preserve metadata provenance and validation errors. Metadata presence or a ticker match is not proof of authenticity.
+- Configure a separate server-side Cardano data provider URL/key; the public metadata server does not replace a chain indexer.
+
+### Cross-chain readiness gate
+
+For every one of these six adapters, require: (1) documented asset identifier format, (2) production endpoint and secret/configuration plan, (3) provider timeout/size/pagination limits, (4) deterministic fixture tests including malformed and unavailable responses, (5) explicit coverage and unknown values, and (6) user-facing copy that distinguishes informational chain data from a fraud verdict.
+
+### Additional primary documentation
+
+- Sui data access and GraphQL/gRPC migration: https://docs.sui.io/develop/accessing-data/data-serving
+- Sui GraphQL migration cookbook: https://docs.sui.io/develop/accessing-data/graphql/graphql-migration-cookbook
+- Aptos Fungible Asset standard: https://aptos.dev/build/smart-contracts/fungible-asset
+- Aptos Indexer API: https://aptos.dev/build/indexer/indexer-api/indexer-reference
+- Cosmos SDK bank module: https://github.com/cosmos/cosmos-sdk/tree/main/x/bank
+- NEP-141 standard: https://github.com/near/NEPs/blob/master/neps/nep-0141.md
+- Polkadot Hub assets: https://developers.polkadot.com/reference/polkadot-hub/assets/
+- Cardano Token Metadata Server v2: https://developers.cardano.org/docs/build/native-tokens/token-registry/cardano-token-registry-server/
+- Cardano provider overview: https://developers.cardano.org/docs/developers/onboarding/lectures/beginner/providers-and-explorers/
