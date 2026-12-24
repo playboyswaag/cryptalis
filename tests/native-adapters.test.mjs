@@ -236,6 +236,7 @@ test("Sui scanner uses GoPlus native capability fields and reports capability ow
   assert.equal(out.score, 50);
   assert.equal(out.signals.find(x => x.key === "suiUpgradeable").value, true);
   assert.equal(out.capabilityOwners.upgrade, "Shared");
+  assert.equal(out.signals.find(x => x.key === "suiUpgradeCapOwner").value, "Shared");
   assert.equal(out.signals.find(x => x.key === "suiSymbol").value, "KUI");
 });
 
