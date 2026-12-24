@@ -89,7 +89,12 @@ function signalText(name, lang) {
 async function verifyInitData(initData, token) {
   if (!initData || !token) return null;
   const params = new URLSearchParams(initData);
-  if (params.getAll("hash").length !== 1 || params.getAll("auth_date").length !== 1 || params.getAll("user").length !== 1) return null;
+  const seenKeys = new Set();
+  for (const key of params.keys()) {
+    if (seenKeys.has(key)) return null;
+    seenKeys.add(key);
+  }
+  if (!params.has("hash") || !params.has("auth_date") || !params.has("user")) return null;
   const hash = params.get("hash");
   const authDate = Number(params.get("auth_date"));
   const now = Date.now()/1000;
