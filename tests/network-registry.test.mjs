@@ -4,7 +4,9 @@ import fs from "node:fs";
 
 const registry = JSON.parse(fs.readFileSync(new URL("../networks/registry.json", import.meta.url), "utf8"));
 
-test("multichain registry has unique network identifiers", () => {
+test("multichain registry has exactly twenty named networks and a fixed product target", () => {
+  assert.equal(registry.productGoal.targetNetworkCount, 20);
+  assert.equal(registry.productGoal.currentlyNamedNetworks, 20);
   const ids = registry.networks.map(network => network.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 20);
