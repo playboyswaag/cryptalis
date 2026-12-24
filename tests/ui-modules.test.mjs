@@ -21,6 +21,7 @@ test("scanner module selector includes localized labels for all supported langua
   for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
     assert.match(block, new RegExp("^" + lang + ":", "m"));
   }
+  assert.equal((block.match(/BTC · SOL · TON · XRP · SUI/g) || []).length, 10);
 });
 
 test("module selection updates the actual network selector and active card", () => {
