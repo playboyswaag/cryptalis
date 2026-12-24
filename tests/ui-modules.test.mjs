@@ -37,3 +37,16 @@ test("native networks receive chain-specific localized input and action labels",
   assert.match(html, /function updateNativeInputLabel\(\)/);
   assert.match(html, /contractLabel\.textContent=labels\[chain\+"Label"\]/);
 });
+
+
+test("Solana UI validation checks decoded 32-byte public-key length", async () => {
+  const vm = await import("node:vm");
+  const match = html.match(/function isValidSolanaPublicKey\\(address\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, "Solana public-key validator is present");
+  const validate = vm.runInNewContext("(" + match[0].replace(/^function /, "function ") + ")");
+  assert.equal(validate("11111111111111111111111111111111"), true);
+  assert.equal(validate("So11111111111111111111111111111111111111112"), true);
+  assert.equal(validate("1111111111111111111111111111111"), false);
+  assert.equal(validate("111111111111111111111111111111111111111111111"), false);
+  assert.equal(validate("0OIl111111111111111111111111111111"), false);
+});
