@@ -234,3 +234,17 @@ test("native scan endpoint rejects missing or forged Telegram initData before pr
   assert.equal(result.status, 401);
   assert.equal(result.data.error, "Valid Telegram Mini App session required");
 });
+
+test("Telegram initData rejects duplicate security fields and malformed user identities", async () => {
+  const env = createEnv();
+  const valid = await makeInitData(987654325);
+  const duplicateHash = valid + "&hash=" + "0".repeat(64);
+  const duplicateAuthDate = valid + "&auth_date=" + Math.floor(Date.now() / 1000);
+  const duplicateUser = valid + "&user=" + encodeURIComponent(JSON.stringify({ id: 987654326 }));
+  assert.equal((await post("/register", { initData: duplicateHash }, env)).status, 401);
+  assert.equal((await post("/register", { initData: duplicateAuthDate }, env)).status, 401);
+  assert.equal((await post("/register", { initData: duplicateUser }, env)).status, 401);
+
+  const unsafeUser = await makeInitData(Number.MAX_SAFE_INTEGER + 1);
+  assert.equal((await post("/register", { initData: unsafeUser }, env)).status, 401);
+});
