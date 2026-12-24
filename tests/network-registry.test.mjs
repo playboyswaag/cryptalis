@@ -10,18 +10,24 @@ test("multichain registry has unique network identifiers", () => {
   assert.equal(ids.length, 20);
 });
 
-test("the nine existing EVM GoPlus networks are the only available entries", () => {
+test("the nine existing EVM GoPlus networks are the only fully available entries", () => {
   const available = registry.networks.filter(network => network.status === "available");
   assert.equal(available.length, 9);
   assert.ok(available.every(network => network.family === "EVM" && network.adapter === "evm-goplus"));
   assert.ok(registry.networks.filter(network => network.family === "EVM").every(network => available.includes(network)));
 });
 
-test("planned non-EVM networks have chain-native adapters and no EVM chain IDs", () => {
+test("TRON, Bitcoin, Solana and TON adapters are implemented but require production configuration", () => {
+  const implemented = registry.networks.filter(network => network.status === "implemented_unconfigured");
+  assert.deepEqual(implemented.map(network => network.id).sort(), ["bitcoin", "solana", "ton", "tron"]);
+  assert.ok(implemented.every(network => network.adapter && network.family !== "EVM"));
+});
+
+test("remaining non-EVM networks stay planned until their adapters exist", () => {
   const planned = registry.networks.filter(network => network.status === "planned");
-  assert.equal(planned.length, 11);
-  assert.ok(planned.every(network => !network.chainId && network.adapter !== "evm-goplus"));
-  for (const id of ["tron", "bitcoin", "solana", "ton", "sui"]) {
+  assert.equal(planned.length, 7);
+  assert.ok(planned.every(network => network.adapter !== "evm-goplus"));
+  for (const id of ["sui", "aptos", "cosmos-hub", "near", "polkadot", "cardano", "xrp-ledger"]) {
     assert.ok(planned.some(network => network.id === id), id + " must remain on the roadmap");
   }
 });
