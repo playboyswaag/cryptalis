@@ -2,7 +2,7 @@ import { isValidNativeAddress } from "./native-adapters.mjs";
 
 export const MAX_WATCHLIST_ITEMS = 5;
 const EVM_CHAIN_IDS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
-const NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton","xrpl"]);
+const NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton","xrpl","sui"]);
 
 export function normalizeWatchlistEntry(body = {}) {
   const address = String(body.address || "").trim();
