@@ -80,6 +80,7 @@ For native checks, the monitor imports the same chain-native adapters used by th
 
 - `TRONSCAN_API_KEY` — required for TRON mainnet security data.
 - `SOLANA_RPC_URL` — required HTTPS RPC endpoint supporting token mint, supply, and largest-token-account methods.
+- `XRPL_RPC_URL` — required HTTPS XRPL JSON-RPC endpoint for issuer flags and trust-line data.
 - `TONCENTER_API_KEY` — recommended; without it, the Worker adapter and monitor honor a one-request-per-second public API cooldown.
 - Bitcoin uses mempool.space public REST endpoints.
 
