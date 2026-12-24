@@ -1,0 +1,9 @@
+name = "cryptalis-notifications"
+main = "worker/index.js"
+compatibility_date = "2026-12-24"
+
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SUBSCRIBERS"
+id = "9df7804643b542c4b36b8efefaee830e"
