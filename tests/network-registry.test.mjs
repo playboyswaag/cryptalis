@@ -19,15 +19,15 @@ test("the nine existing EVM GoPlus networks are the only fully available entries
 
 test("TRON, Bitcoin, Solana and TON adapters are implemented but require production configuration", () => {
   const implemented = registry.networks.filter(network => network.status === "implemented_unconfigured");
-  assert.deepEqual(implemented.map(network => network.id).sort(), ["bitcoin", "solana", "ton", "tron"]);
+  assert.deepEqual(implemented.map(network => network.id).sort(), ["bitcoin", "solana", "ton", "tron", "xrp-ledger"]);
   assert.ok(implemented.every(network => network.adapter && network.family !== "EVM"));
 });
 
 test("remaining non-EVM networks stay planned until their adapters exist", () => {
   const planned = registry.networks.filter(network => network.status === "planned");
-  assert.equal(planned.length, 7);
+  assert.equal(planned.length, 6);
   assert.ok(planned.every(network => network.adapter !== "evm-goplus"));
-  for (const id of ["sui", "aptos", "cosmos-hub", "near", "polkadot", "cardano", "xrp-ledger"]) {
+  for (const id of ["sui", "aptos", "cosmos-hub", "near", "polkadot", "cardano"]) {
     assert.ok(planned.some(network => network.id === id), id + " must remain on the roadmap");
   }
 });
