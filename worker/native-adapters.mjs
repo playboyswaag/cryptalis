@@ -278,7 +278,7 @@ async function scanXrpl(assetId, env, fetchImpl) {
   const frozenTrustlines = lines.filter(line => line.freeze === true || line.deep_freeze === true).length;
   const signals = [
     signal("globalFreeze", "Issuer global freeze enabled", globalFreeze, globalFreeze === true ? "critical" : "info", "A global freeze affects all trust-line tokens issued by this account."),
-    signal("clawback", "Issuer clawback enabled", clawback, clawback === true ? "high" : "info", "The issuer can claw back issued trust-line token balances."),
+    signal("clawback", "Issuer clawback enabled", clawback, clawback === true ? "medium" : "info", "The issuer can claw back issued trust-line token balances."),
     signal("requireAuth", "Authorized trust lines required", requireAuth, requireAuth === true ? "medium" : "info", "Holders may need explicit issuer authorization to hold this asset."),
     signal("noFreeze", "Issuer permanently gave up freeze ability", noFreeze, "info"),
     signal("defaultRipple", "Default rippling enabled", defaultRipple, "info", "This is commonly required for issued trust-line tokens and is not a fraud indicator."),
@@ -288,7 +288,7 @@ async function scanXrpl(assetId, env, fetchImpl) {
     signal("largestTrustlineShare", "Largest trust-line balance share", largestShare, "info", "This is an issuer-side trust-line share, not beneficial-owner concentration.")
   ];
   const known = signals.filter(item => item.value !== null).length;
-  const score = globalFreeze === true ? 85 : (clawback === true ? 55 : 0) + (requireAuth === true ? 10 : 0) + (frozenTrustlines > 0 ? 10 : 0);
+  const score = globalFreeze === true ? 85 : (clawback === true ? 35 : 0) + (requireAuth === true ? 10 : 0) + (frozenTrustlines > 0 ? 10 : 0);
   return result("xrpl", assetId, "Configured XRPL RPC", signals, complete ? known / signals.length * 100 : Math.min(69, known / signals.length * 100), score, {
     issuer: parsed.issuer,
     currency: parsed.currency,
