@@ -195,12 +195,15 @@ async function scanPersonalEvm(chainId,address){
  if(sellTax!==null&&sellTax>=50)signals.push({name:"Very high sell tax: "+sellTax.toFixed(2)+"%",level:"HIGH"});
  else if(sellTax!==null&&sellTax>=20)signals.push({name:"High sell tax: "+sellTax.toFixed(2)+"%",level:"MEDIUM"});
  const holders=Array.isArray(d.holders)?d.holders:[];
- const holderShares=holders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
+ const excludedHolderTag=/\\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\\b/i;
+ const eligibleHolders=holders.filter(holder=>monitorFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(String(holder?.tag||"")));
+ const holderShares=eligibleHolders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
  const maxHolder=holderShares.length?Math.max(...holderShares):null;
  if(maxHolder!==null&&maxHolder>=0.8)signals.push({name:"Holder concentration risk detected",level:"HIGH"});
  else if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:"MEDIUM"});
+ const isInDex=d.is_in_dex===false||d.is_in_dex==="0"?false:true;
  const dex=Array.isArray(d.dex)?d.dex:[];
- const liquidities=dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0);
+ const liquidities=isInDex?dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0):[];
  const liquidity=liquidities.length?liquidities.reduce((a,b)=>a+b,0):null;
  return {signals,liquidity};
 }
