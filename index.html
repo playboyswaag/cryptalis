@@ -371,6 +371,7 @@ footer{
       <option value="native:bitcoin">Bitcoin · address</option>
       <option value="native:solana">Solana · SPL Token</option>
       <option value="native:ton">TON · Jetton</option>
+      <option value="native:xrpl">XRP Ledger · issued token</option>
     </optgroup>
   </select>
 
@@ -1457,7 +1458,8 @@ const networkNames={
 "native:tron":"TRON",
 "native:bitcoin":"Bitcoin",
 "native:solana":"Solana",
-"native:ton":"TON"
+"native:ton":"TON",
+"native:xrpl":"XRP Ledger"
 };
 
 const languageSelect=document.getElementById("language");
@@ -2464,7 +2466,7 @@ networkSelect.addEventListener("change",()=>{
   updateMonitorUi();
   const placeholders={
     "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",
-    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address"
+    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address","native:xrpl":"XRPL issuer address:CURRENCY"
   };
   contractInput.placeholder=placeholders[networkSelect.value]||"";
 });
