@@ -34,3 +34,5 @@ jobs:
         run: node --check worker/watchlist.mjs
       - name: Run personal watchlist tests
         run: node --test tests/watchlist.test.mjs
+      - name: Run Worker watchlist integration tests
+        run: node --test tests/worker-watchlist.test.mjs
