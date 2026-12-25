@@ -188,7 +188,7 @@
       "id": "cardano",
       "name": "Cardano",
       "family": "EUTXO",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "cardano-eutxo"
     },
     {

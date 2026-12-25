@@ -437,3 +437,44 @@ test("Polkadot scanner requires HTTPS Sidecar and validates numeric asset IDs", 
     error => error.status === 503
   );
 });
+
+ 
+test("Cardano scanner reads native-asset metadata and supply without assigning a fraud score", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  let requestBody;
+  const out = await scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async (url, init) => {
+    assert.match(String(url), /\/asset_info$/);
+    requestBody = JSON.parse(init.body);
+    return jsonResponse([{
+      policy_id: policyId, asset_name: assetName, asset_name_ascii: "Cyberia0696",
+      fingerprint: "asset1example", total_supply: "1000000", mint_cnt: 2, burn_cnt: 1,
+      creation_time: 1665182000, minting_tx_hash: "f17b6fafbd1760d5d9defc0334c6a74926fd61a126842ac640b40ffb9c551a31",
+      token_registry_metadata: { ticker: "CYB" }, minting_tx_metadata: { "721": {} }
+    }]);
+  });
+  assert.deepEqual(requestBody, { _asset_list: [policyId + "." + assetName] });
+  assert.equal(out.provider, "Configured Koios Cardano API");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "cardanoAssetNameAscii").value, "Cyberia0696");
+  assert.equal(out.signals.find(x => x.key === "cardanoSupply").value, "1000000");
+  assert.equal(out.signals.find(x => x.key === "cardanoMintCount").value, 2);
+});
+
+test("Cardano scanner requires HTTPS Koios and validates policy/name identifiers", async () => {
+  const valid = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd.";
+  await assert.rejects(
+    () => scanNativeAsset("cardano", valid, {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", "not-a-policy.name", { CARDANO_KOIOS_URL: "https://koios.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", valid, { CARDANO_KOIOS_URL: "http://koios.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});

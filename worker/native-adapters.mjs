@@ -568,6 +568,60 @@ async function scanPolkadot(assetId, env, fetchImpl) {
   });
 }
 
+
+function parseCardanoAssetId(value) {
+  const parts = String(value || "").trim().split(".");
+  if (parts.length !== 2) return null;
+  const [policyId, assetName] = parts;
+  if (!/^[0-9a-fA-F]{56}$/.test(policyId) || !/^(?:[0-9a-fA-F]{2}){0,32}$/.test(assetName)) return null;
+  return { policyId: policyId.toLowerCase(), assetName: assetName.toLowerCase() };
+}
+async function scanCardano(assetId, env, fetchImpl) {
+  const parsed = parseCardanoAssetId(assetId);
+  if (!parsed) fail("Use Cardano asset format policyId.assetNameHex (56 hex policy ID, 0–64 hex asset-name characters)", 400);
+  if (!env.CARDANO_KOIOS_URL) fail("CARDANO_KOIOS_URL is not configured; use a production Koios mainnet endpoint", 503);
+  let endpoint;
+  try { endpoint = new URL(env.CARDANO_KOIOS_URL); } catch { fail("Cardano Koios URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("Cardano Koios endpoint must use HTTPS", 503);
+  const base = env.CARDANO_KOIOS_URL.replace(/\/+$/, "");
+  const payload = await fetchJson(base + "/asset_info", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ _asset_list: [parsed.policyId + "." + parsed.assetName] })
+  }, fetchImpl);
+  if (!Array.isArray(payload)) fail("Koios returned an invalid asset-info response", 502);
+  const asset = payload.find(item =>
+    String(item?.policy_id || "").toLowerCase() === parsed.policyId &&
+    String(item?.asset_name || "").toLowerCase() === parsed.assetName
+  );
+  if (!asset) fail("Koios has no record for this Cardano native asset", 404);
+  const supply = typeof asset.total_supply === "string" ? asset.total_supply : null;
+  if (supply === null || !/^\d+$/.test(supply)) fail("Koios returned invalid Cardano asset supply", 502);
+  const registry = asset.token_registry_metadata || null;
+  const signals = [
+    signal("cardanoPolicyId", "Minting policy ID", parsed.policyId),
+    signal("cardanoAssetName", "Asset name (hex)", parsed.assetName),
+    signal("cardanoAssetNameAscii", "Asset name (ASCII)", asset.asset_name_ascii || null),
+    signal("cardanoFingerprint", "CIP-14 asset fingerprint", asset.fingerprint || null),
+    signal("cardanoSupply", "Total supply (base units)", supply),
+    signal("cardanoMintCount", "Minting event count", Number.isInteger(asset.mint_cnt) ? asset.mint_cnt : null),
+    signal("cardanoBurnCount", "Burn event count", Number.isInteger(asset.burn_cnt) ? asset.burn_cnt : null),
+    signal("cardanoCreationTime", "Asset creation time (Unix)", Number.isInteger(asset.creation_time) ? asset.creation_time : null),
+    signal("cardanoFirstMintTx", "First mint transaction", asset.minting_tx_hash || null),
+    signal("cardanoRegistryMetadata", "Token registry metadata present", registry !== null, "info", "Registry metadata is descriptive and does not prove policy-script safety.")
+  ];
+  return result("cardano", parsed.policyId + "." + parsed.assetName, "Configured Koios Cardano API", signals, 0, null, {
+    informational: true,
+    assessment: "Asset identity, supply and mint/burn history only. The native minting policy script, signer thresholds and script dependencies are not evaluated; no safety verdict is inferred.",
+    assetStandard: "Cardano native asset",
+    policyId: parsed.policyId,
+    assetNameHex: parsed.assetName,
+    totalSupply: supply,
+    registryMetadata: registry,
+    mintingMetadata: asset.minting_tx_metadata || null
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -661,6 +715,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);
     case "near": return scanNear(asset, env, fetchImpl);
     case "polkadot": return scanPolkadot(asset, env, fetchImpl);
+    case "cardano": return scanCardano(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -678,6 +733,7 @@ export function isValidNativeAddress(chain, address) {
     case "cosmos-hub": return validateCosmosDenom(value);
     case "near": return validateNearAccountId(value);
     case "polkadot": return validatePolkadotAssetId(value);
+    case "cardano": return parseCardanoAssetId(value) !== null;
     default: return false;
   }
 }
