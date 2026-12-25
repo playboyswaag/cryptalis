@@ -278,7 +278,8 @@ test("Sui scanner rejects malformed coin types before provider access", async ()
   assert.equal(called, false);
 });
 
-\ntest("Aptos FA scanner reads metadata and supply without inventing a security verdict", async () => {
+
+test("Aptos FA scanner reads metadata and supply without inventing a security verdict", async () => {
   const metadataAddress = "0x" + "a".repeat(64);
   const out = await scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async url => {
     assert.match(String(url), /\/v1\/accounts\/0x[a-f]+\/resources$/);
