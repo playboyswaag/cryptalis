@@ -492,7 +492,8 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "ton": return scanTon(asset, env, fetchImpl);
     case "solana": return scanSolana(asset, env, fetchImpl);
     case "xrpl": return scanXrpl(asset, env, fetchImpl);
-    case "sui": return scanSui(asset, env, fetchImpl);\n    case "aptos": return scanAptos(asset, env, fetchImpl);
+    case "sui": return scanSui(asset, env, fetchImpl);
+    case "aptos": return scanAptos(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -505,7 +506,8 @@ export function isValidNativeAddress(chain, address) {
     case "ton": return validateTonAddress(value);
     case "solana": return validateSolanaAddress(value);
     case "xrpl": return parseXrplAssetId(value) !== null;
-    case "sui": return validateSuiCoinType(value);\n    case "aptos": return validateAptosMetadataAddress(value);
+    case "sui": return validateSuiCoinType(value);
+    case "aptos": return validateAptosMetadataAddress(value);
     default: return false;
   }
 }
