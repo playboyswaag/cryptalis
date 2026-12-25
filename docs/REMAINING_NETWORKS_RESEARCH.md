@@ -1,6 +1,6 @@
-# Remaining native-chain adapter research
+# Native-chain adapter research and release gates
 
-This document tracks the six named networks that are still planned after the EVM, TRON, Bitcoin, Solana, TON, and XRP Ledger integrations. It deliberately avoids claiming that a generic wallet/address lookup is equivalent to token security analysis.
+This document tracks the eleven non-EVM networks in the fixed 20-network product scope. Each section distinguishes an initial adapter from a complete security assessment; a generic wallet/address lookup is not equivalent to token security analysis.
 
 ## Sui — GraphQL RPC or gRPC only
 
@@ -8,7 +8,7 @@ This document tracks the six named networks that are still planned after the EVM
 - The official public GraphQL endpoint is `https://graphql.mainnet.sui.io/graphql`, but public GraphQL services are rate-limited and intended for development/public-good use. Production needs a provider endpoint or self-operated indexer.
 - Sui assets are identified by Move coin types such as `package::module::Type`, not by EVM-style contract addresses.
 - Security research should inspect Move package upgrade capability, TreasuryCap/mint capabilities, deny-list controls, metadata provenance, and holder objects. A simple coin-metadata query is not enough to determine whether a token is safe.
-- Adapter status: planned until a production GraphQL/gRPC provider and capability-discovery query are tested against real assets.
+- Adapter status: `implemented_unconfigured` in the registry, but the current adapter is not production-ready. A production GraphQL/gRPC provider and capability-discovery query must be validated against real assets before the network can be marked available.
 
 ## Aptos — Fungible Asset metadata objects
 
@@ -59,7 +59,7 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## Network target
 
-The named roadmap now covers 20 networks: nine EVM networks plus TRON, Bitcoin, Solana, TON, XRP Ledger, Sui, Aptos, Cosmos Hub, NEAR, Polkadot, and Cardano. The stretch target is approximately 22; the two additional slots remain unassigned until a concrete user need and a reliable data provider justify them.
+The product scope is fixed at exactly 20 networks: nine EVM networks plus TRON, Bitcoin, Solana, TON, XRP Ledger, Sui, Aptos, Cosmos Hub, NEAR, Polkadot Asset Hub, and Cardano. No additional network slots are planned.
 
 ## Shared release gates
 

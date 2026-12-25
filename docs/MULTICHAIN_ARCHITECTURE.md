@@ -2,13 +2,13 @@
 
 ## Product target
 
-The recovered roadmap names 20 networks and sets a stretch target of approximately 22. The two remaining network slots are deliberately not guessed: they should be selected only after evaluating data-provider coverage, security-signal quality, operating cost, and licensing.
+The product scope is fixed at exactly 20 named networks. Do not add network slots; prioritize provider configuration, live validation, and chain-specific risk analysis.
 
 ## Scanner modules
 
 - **EVM Scanner** — currently available for Ethereum, BNB Chain, Polygon, Arbitrum, Base, Optimism, Avalanche, zkSync Era, and Linea. The existing GoPlus token-security adapter is EVM-specific.
-- **TRON Scanner** — planned as a separate TRON-native adapter. EVM contract addresses and GoPlus chain IDs must never be reused for TRON.
-- **Non-EVM Scanner** — planned adapters for Bitcoin, Solana, TON, Sui, Aptos, Cosmos Hub, NEAR, Polkadot, Cardano, and XRP Ledger.
+- **TRON Scanner** — a separate TRON-native adapter is implemented but still requires production provider validation. EVM contract addresses and GoPlus chain IDs must never be reused for TRON.
+- **Non-EVM Scanner** — initial chain-specific adapters are implemented for Bitcoin, Solana, TON, Sui, Aptos, Cosmos Hub, NEAR, Polkadot Asset Hub, Cardano, and XRP Ledger. Their provider configuration, live validation, and full risk analysis remain incomplete.
 
 ## Adapter contract (design rule)
 
@@ -32,4 +32,4 @@ The shared risk engine may aggregate normalized evidence, but must not infer EVM
 
 ## Current implementation status
 
-The machine-readable registry in `networks/registry.json` is a roadmap/catalog, not a claim that all listed networks are already scannable. Only the nine EVM entries are currently wired to the existing scanner. TRON and all non-EVM entries remain planned.
+The machine-readable registry in `networks/registry.json` is the source of truth. All 20 networks now have a first-stage adapter path in code: nine EVM networks are marked `available`, while the other eleven are `implemented_unconfigured` and must not be presented as fully available. Native-chain adapters currently provide chain-specific reads or partial analysis; most intentionally return no fraud score until their security controls are fully inspected and validated with live providers.
