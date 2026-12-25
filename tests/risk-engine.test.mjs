@@ -76,7 +76,8 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
   assert.ok(result.total < result.indicators.length);
-  assert.equal(result.known, 1);
+  // Tax fields are still observed inputs even when DEX-only scoring is suppressed.
+  assert.equal(result.known, 3);
   assert.equal(result.total, 22);
   assert.ok(result.coverage < 10);
 });
