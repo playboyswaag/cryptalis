@@ -35,7 +35,7 @@ jobs:
       - name: Validate monitor script and watchlist
         run: |
           node --check monitor/monitor.mjs
-          node --input-type=module -e 'import fs from "node:fs"; const data=JSON.parse(fs.readFileSync("monitor/watchlist.json","utf8")); if (!Array.isArray(data.tokens) || data.tokens.length === 0) throw new Error("watchlist.tokens must be a non-empty array"); const evm = new Set(["1","56","137","42161","8453","10","43114","324","59144"]); const native = new Set(["tron","bitcoin","solana","ton","xrpl"]); for (const token of data.tokens) { const chain=String(token.chain || ""); if (native.has(chain)) { if (!String(token.address || "").trim() || String(token.address).length>128) throw new Error("Invalid native-chain asset address for " + (token.label || chain)); } else { if (!evm.has(String(token.chainId))) throw new Error("Unsupported chainId for " + (token.label || token.address)); if (!/^0x[a-fA-F0-9]{40}$/.test(String(token.address || ""))) throw new Error("Invalid EVM contract address for " + (token.label || "unnamed token")); } } console.log("Monitor syntax and EVM/native watchlist validation passed.");'
+          node --input-type=module -e 'import fs from "node:fs"; const data=JSON.parse(fs.readFileSync("monitor/watchlist.json","utf8")); if (!Array.isArray(data.tokens) || data.tokens.length === 0) throw new Error("watchlist.tokens must be a non-empty array"); const evm = new Set(["1","56","137","42161","8453","10","43114","324","59144"]); const { SUPPORTED_NATIVE_CHAINS } = await import("./monitor/native-monitor.mjs"); const native = SUPPORTED_NATIVE_CHAINS; for (const token of data.tokens) { const chain=String(token.chain || ""); if (native.has(chain)) { if (!String(token.address || "").trim() || String(token.address).length>128) throw new Error("Invalid native-chain asset address for " + (token.label || chain)); } else { if (!evm.has(String(token.chainId))) throw new Error("Unsupported chainId for " + (token.label || token.address)); if (!/^0x[a-fA-F0-9]{40}$/.test(String(token.address || ""))) throw new Error("Invalid EVM contract address for " + (token.label || "unnamed token")); } } console.log("Monitor syntax and EVM/native watchlist validation passed.");'
       - name: Run CRYPTALIS monitor
         env:
           NOTIFICATION_API_URL: ${{ secrets.NOTIFICATION_API_URL }}
@@ -44,6 +44,12 @@ jobs:
           TONCENTER_API_KEY: ${{ secrets.TONCENTER_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           XRPL_RPC_URL: ${{ secrets.XRPL_RPC_URL }}
+          GOPLUS_ACCESS_TOKEN: ${{ secrets.GOPLUS_ACCESS_TOKEN }}
+          APTOS_RPC_URL: ${{ secrets.APTOS_RPC_URL }}
+          COSMOS_HUB_LCD_URL: ${{ secrets.COSMOS_HUB_LCD_URL }}
+          NEAR_RPC_URL: ${{ secrets.NEAR_RPC_URL }}
+          POLKADOT_ASSET_HUB_SIDECAR_URL: ${{ secrets.POLKADOT_ASSET_HUB_SIDECAR_URL }}
+          CARDANO_KOIOS_URL: ${{ secrets.CARDANO_KOIOS_URL }}
           SEND_TELEGRAM_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_message || false }}
         run: node monitor/monitor.mjs
       - name: Save monitoring state

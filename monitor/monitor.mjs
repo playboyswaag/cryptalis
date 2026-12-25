@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { scanNativeAsset } from "../worker/native-adapters.mjs";
-import { createNativeMonitorSnapshot } from "./native-monitor.mjs";
+import { createNativeMonitorSnapshot, SUPPORTED_NATIVE_CHAINS } from "./native-monitor.mjs";
 
 const WATCHLIST_PATH = "monitor/watchlist.json";
 const STATE_PATH = "monitor/state.json";
@@ -11,7 +11,7 @@ const state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
 if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be an array.");
 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
-const NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton","xrpl"]);
+const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
 const flag = v => v === true || v === 1 || v === "1";
 const num = v => v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v);
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
