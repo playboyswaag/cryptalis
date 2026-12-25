@@ -50,10 +50,12 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## Cardano — native assets and minting policies
 
+- **Initial read-only adapter implemented:** the Worker queries Koios `asset_info` by policy ID and hex asset name, exposing fingerprint, total supply, mint/burn counts and available registry metadata. It returns no risk score because the minting policy script is not yet decoded.
+
 - A Cardano native asset is identified by a pair: 28-byte policy ID (56 hex characters) plus asset name. Asset names alone are not unique.
 - The policy script governs minting/burning conditions. Risk analysis must decode the policy script and inspect its time bounds, signer thresholds, and script dependencies; there is no ERC-20 owner or contract.
 - Koios provides public REST endpoints and documents asset information and address/holder queries. Public-tier rate limits and data coverage must be measured before production.
-- Adapter status: planned until policy-script decoding, asset metadata, holder distribution, and provider coverage are tested.
+- Adapter status: `implemented_unconfigured` for Koios asset-info reads. A production HTTPS Koios mainnet endpoint must be configured. Security release remains blocked on policy-script decoding, signer thresholds, script dependencies, holder distribution and live provider validation.
 
 ## Network target
 
