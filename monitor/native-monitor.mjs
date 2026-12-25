@@ -1,4 +1,5 @@
-export const SUPPORTED_NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton","xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]);\nconst ALERT_SEVERITIES = new Set(["critical", "high", "medium"]);
+export const SUPPORTED_NATIVE_CHAINS = new Set(["tron","bitcoin","solana","ton","xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]);
+const ALERT_SEVERITIES = new Set(["critical", "high", "medium"]);
 const LEVELS = { critical: "CRITICAL", high: "HIGH", medium: "MEDIUM" };
 
 export function createNativeMonitorSnapshot(scan, previous = {}) {
