@@ -384,7 +384,8 @@ footer{
       <option value="native:solana">Solana · SPL Token</option>
       <option value="native:ton">TON · Jettons (native GRAM)</option>
       <option value="native:xrpl">XRP Ledger · issued token</option>
-      <option value="native:sui">Sui · coin type</option>\n      <option value="native:aptos">Aptos · FA metadata object</option>
+      <option value="native:sui">Sui · coin type</option>
+      <option value="native:aptos">Aptos · FA metadata object</option>
     </optgroup>
   </select>
 
@@ -1474,7 +1475,8 @@ const networkNames={
 "native:solana":"Solana",
 "native:ton":"TON",
 "native:xrpl":"XRP Ledger",
-"native:sui":"Sui",\n"native:aptos":"Aptos"
+"native:sui":"Sui",
+"native:aptos":"Aptos"
 };
 
 const languageSelect=document.getElementById("language");
@@ -2295,16 +2297,16 @@ hi:{add:"मेरी वॉचलिस्ट में जोड़ें",tit
 };
 function watchlistText(key){return watchlistUiText[currentLanguage]?.[key]??watchlistUiText.en[key]??key;}
 const moduleUiText={
-en:{evm:"EVM SCANNER",evmSub:"9 networks",tron:"TRON SCANNER",tronSub:"TRC-20 tokens",native:"OTHER NETWORKS",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-ru:{evm:"EVM СКАНЕР",evmSub:"9 сетей",tron:"TRON СКАНЕР",tronSub:"Токены TRC-20",native:"ДРУГИЕ СЕТИ",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-es:{evm:"ESCÁNER EVM",evmSub:"9 redes",tron:"ESCÁNER TRON",tronSub:"Tokens TRC-20",native:"OTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-de:{evm:"EVM-SCANNER",evmSub:"9 Netzwerke",tron:"TRON-SCANNER",tronSub:"TRC-20-Token",native:"WEITERE NETZWERKE",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-fr:{evm:"SCANNER EVM",evmSub:"9 réseaux",tron:"SCANNER TRON",tronSub:"Jetons TRC-20",native:"AUTRES RÉSEAUX",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-pt:{evm:"SCANNER EVM",evmSub:"9 redes",tron:"SCANNER TRON",tronSub:"Tokens TRC-20",native:"OUTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-tr:{evm:"EVM TARAYICI",evmSub:"9 ağ",tron:"TRON TARAYICI",tronSub:"TRC-20 tokenları",native:"DİĞER AĞLAR",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-zh:{evm:"EVM 扫描器",evmSub:"9 条网络",tron:"TRON 扫描器",tronSub:"TRC-20 代币",native:"其他网络",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-ar:{evm:"ماسح EVM",evmSub:"9 شبكات",tron:"ماسح TRON",tronSub:"رموز TRC-20",native:"شبكات أخرى",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"},
-hi:{evm:"EVM स्कैनर",evmSub:"9 नेटवर्क",tron:"TRON स्कैनर",tronSub:"TRC-20 टोकन",native:"अन्य नेटवर्क",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI"}
+en:{evm:"EVM SCANNER",evmSub:"9 networks",tron:"TRON SCANNER",tronSub:"TRC-20 tokens",native:"OTHER NETWORKS",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+ru:{evm:"EVM СКАНЕР",evmSub:"9 сетей",tron:"TRON СКАНЕР",tronSub:"Токены TRC-20",native:"ДРУГИЕ СЕТИ",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+es:{evm:"ESCÁNER EVM",evmSub:"9 redes",tron:"ESCÁNER TRON",tronSub:"Tokens TRC-20",native:"OTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+de:{evm:"EVM-SCANNER",evmSub:"9 Netzwerke",tron:"TRON-SCANNER",tronSub:"TRC-20-Token",native:"WEITERE NETZWERKE",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+fr:{evm:"SCANNER EVM",evmSub:"9 réseaux",tron:"SCANNER TRON",tronSub:"Jetons TRC-20",native:"AUTRES RÉSEAUX",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+pt:{evm:"SCANNER EVM",evmSub:"9 redes",tron:"SCANNER TRON",tronSub:"Tokens TRC-20",native:"OUTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+tr:{evm:"EVM TARAYICI",evmSub:"9 ağ",tron:"TRON TARAYICI",tronSub:"TRC-20 tokenları",native:"DİĞER AĞLAR",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+zh:{evm:"EVM 扫描器",evmSub:"9 条网络",tron:"TRON 扫描器",tronSub:"TRC-20 代币",native:"其他网络",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+ar:{evm:"ماسح EVM",evmSub:"9 شبكات",tron:"ماسح TRON",tronSub:"رموز TRC-20",native:"شبكات أخرى",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"},
+hi:{evm:"EVM स्कैनर",evmSub:"9 नेटवर्क",tron:"TRON स्कैनर",tronSub:"TRC-20 टोकन",native:"अन्य नेटवर्क",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS"}
 };
 const nativeInputText={
 en:{suiLabel:"Sui coin type (package::module::coin)",suiButton:"SCAN SUI TOKEN",aptosLabel:"Aptos FA metadata object address (0x...)",aptosButton:"READ APTOS ASSET",tronLabel:"TRC-20 token contract address",bitcoinLabel:"Bitcoin wallet or address",solanaLabel:"SPL Token mint address",tonLabel:"TON Jetton master address (native coin: GRAM)",xrplLabel:"XRPL issuer address:CURRENCY",tronButton:"SCAN TRC-20 TOKEN",bitcoinButton:"CHECK BITCOIN ADDRESS",solanaButton:"SCAN SPL TOKEN",tonButton:"SCAN JETTON",xrplButton:"SCAN ISSUED ASSET"},
@@ -2619,7 +2621,7 @@ networkSelect.addEventListener("change",()=>{
   updateMonitorUi();
   const placeholders={
     "1":"0x...","56":"0x...","137":"0x...","42161":"0x...","8453":"0x...","10":"0x...","43114":"0x...","324":"0x...","59144":"0x...",
-    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address","native:xrpl":"XRPL issuer address:CURRENCY","native:sui":"0xPACKAGE::module::COIN","native:aptos":"Aptos metadata object address (0x...)","native:aptos":"Aptos metadata object address (0x...)"
+    "native:tron":"T...","native:bitcoin":"Bitcoin address","native:solana":"SPL token mint address","native:ton":"TON Jetton master address","native:xrpl":"XRPL issuer address:CURRENCY","native:sui":"0xPACKAGE::module::COIN","native:aptos":"Aptos metadata object address (0x...)"
   };
   contractInput.placeholder=placeholders[networkSelect.value]||"";
 });
