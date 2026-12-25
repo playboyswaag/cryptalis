@@ -4,6 +4,8 @@
 
 The product scope is fixed at exactly 20 named networks. Do not add network slots; prioritize provider configuration, live validation, and chain-specific risk analysis.
 
+Provider variable names and Worker setup requirements are listed in [`NATIVE_PROVIDER_CONFIGURATION.md`](./NATIVE_PROVIDER_CONFIGURATION.md).
+
 ## Scanner modules
 
 - **EVM Scanner** — currently available for Ethereum, BNB Chain, Polygon, Arbitrum, Base, Optimism, Avalanche, zkSync Era, and Linea. The existing GoPlus token-security adapter is EVM-specific.
