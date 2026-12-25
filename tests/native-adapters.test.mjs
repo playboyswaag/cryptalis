@@ -398,3 +398,42 @@ test("NEAR scanner rejects contracts that do not implement valid NEP-141 views",
     error => error.status === 422
   );
 });
+
+ 
+test("Polkadot Asset Hub scanner reads metadata, supply and roles without assigning a fraud score", async () => {
+  const calls = [];
+  const out = await scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async url => {
+    calls.push(String(url));
+    if (String(url).includes("/Metadata")) return jsonResponse({
+      at: { hash: "0xblock" }, keys: ["1984"],
+      value: { name: "0x54657468657220555344", symbol: "0x55534474", decimals: "6", isFrozen: false }
+    });
+    return jsonResponse({
+      at: { hash: "0xblock", height: "12345" }, keys: ["1984"],
+      value: { owner: "owner", issuer: "issuer", admin: "admin", freezer: "freezer", supply: "123456", accounts: "42", status: "Live" }
+    });
+  });
+  assert.equal(out.provider, "Configured Polkadot Asset Hub Sidecar");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "polkadotSymbol").value, "USDt");
+  assert.equal(out.signals.find(x => x.key === "polkadotIssuer").value, "issuer");
+  assert.equal(out.roles.freezer, "freezer");
+  assert.equal(calls.length, 2);
+});
+
+test("Polkadot scanner requires HTTPS Sidecar and validates numeric asset IDs", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "1984", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "DOT", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "http://sidecar.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
