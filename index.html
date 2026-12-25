@@ -2352,9 +2352,9 @@ function updateNativeInputLabel(){
   scanButton.textContent=t("scanButton");
   return;
  }
- const chain=value.slice(7),labels=nativeInputText[currentLanguage]||nativeInputText.en;
- contractLabel.textContent=labels[chain+"Label"]||t("contract");
- scanButton.textContent=labels[chain+"Button"]||t("scanButton");
+ const chain=value.slice(7),labelKey=chain+"Label",buttonKey=chain+"Button";
+ contractLabel.textContent=nativeInputText[currentLanguage]?.[labelKey]||nativeInputText.en[labelKey]||t("contract");
+ scanButton.textContent=nativeInputText[currentLanguage]?.[buttonKey]||nativeInputText.en[buttonKey]||t("scanButton");
 }
 const moduleEvmButton=document.getElementById("moduleEvmButton");
 const moduleTronButton=document.getElementById("moduleTronButton");

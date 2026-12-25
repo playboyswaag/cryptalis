@@ -14,6 +14,7 @@ test("scanner module hub exposes EVM, TRON, and other native modules", () => {
   assert.match(html, /value="native:ton"/);
   assert.match(html, /value="native:xrpl"/);
   assert.match(html, /value="native:sui"/);
+  for (const chain of ["aptos","cosmos-hub","near","polkadot","cardano"]) assert.match(html, new RegExp('value="native:' + chain + '"'));
 });
 
 test("scanner module selector includes localized labels for all supported languages", () => {
@@ -32,12 +33,13 @@ test("module selection updates the actual network selector and active card", () 
 
 test("native networks receive chain-specific localized input and action labels", () => {
   const block = html.slice(html.indexOf("const nativeInputText"), html.indexOf("const moduleEvmButton"));
-  for (const chain of ["tron","bitcoin","solana","ton","xrpl","sui"]) {
-    assert.match(block, new RegExp(chain + "Label:"));
-    assert.match(block, new RegExp(chain + "Button:"));
+  for (const chain of ["tron","bitcoin","solana","ton","xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]) {
+        assert.match(block, new RegExp('["]?' + chain + 'Label["]?:'));
+        assert.match(block, new RegExp('["]?' + chain + 'Button["]?:'));
   }
   assert.match(html, /function updateNativeInputLabel\(\)/);
-  assert.match(html, /contractLabel\.textContent=labels\[chain\+"Label"\]/);
+  assert.match(html, /nativeInputText\[currentLanguage\]\?\.\[labelKey\]\|\|nativeInputText\.en\[labelKey\]/);
+  assert.match(html, /nativeInputText\[currentLanguage\]\?\.\[buttonKey\]\|\|nativeInputText\.en\[buttonKey\]/);
 });
 
 
