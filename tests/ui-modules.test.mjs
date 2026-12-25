@@ -34,8 +34,8 @@ test("module selection updates the actual network selector and active card", () 
 test("native networks receive chain-specific localized input and action labels", () => {
   const block = html.slice(html.indexOf("const nativeInputText"), html.indexOf("const moduleEvmButton"));
   for (const chain of ["tron","bitcoin","solana","ton","xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]) {
-    assert.match(block, new RegExp("[\"]?" + chain + "Label["]?:"));
-    assert.match(block, new RegExp("[\"]?" + chain + "Button["]?:"));
+        assert.match(block, new RegExp('["]?' + chain + 'Label["]?:'));
+        assert.match(block, new RegExp('["]?' + chain + 'Button["]?:'));
   }
   assert.match(html, /function updateNativeInputLabel\(\)/);
   assert.match(html, /nativeInputText\[currentLanguage\]\?\.\[labelKey\]\|\|nativeInputText\.en\[labelKey\]/);
