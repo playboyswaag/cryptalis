@@ -21,7 +21,7 @@ test("the nine existing EVM GoPlus networks are the only fully available entries
 
 test("TRON, Bitcoin, Solana, TON, XRP Ledger, Sui and Aptos, Cosmos Hub, NEAR, Polkadot and Cardano adapters are implemented but require production validation", () => {
   const implemented = registry.networks.filter(network => network.status === "implemented_unconfigured");
-  assert.deepEqual(implemented.map(network => network.id).sort(), ["aptos", "bitcoin", "cosmos-hub", "near", "polkadot", "cardano", "solana", "sui", "ton", "tron", "xrp-ledger"]);
+  assert.deepEqual(implemented.map(network => network.id).sort(), ["aptos", "bitcoin", "cardano", "cosmos-hub", "near", "polkadot", "solana", "sui", "ton", "tron", "xrp-ledger"]);
   assert.ok(implemented.every(network => network.adapter && network.family !== "EVM"));
 });
 
