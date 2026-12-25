@@ -444,6 +444,66 @@ async function scanCosmosHub(denom, env, fetchImpl) {
   });
 }
 
+
+function validateNearAccountId(value) {
+  const account = String(value || "").trim();
+  return /^(?=.{2,64}$)[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(account);
+}
+function decodeNearViewResult(payload, methodName) {
+  if (payload?.error) fail("NEAR RPC error: " + String(payload.error.message || payload.error), 502);
+  const bytes = payload?.result?.result;
+  if (!Array.isArray(bytes) || bytes.some(value => !Number.isInteger(value) || value < 0 || value > 255)) {
+    fail("NEAR " + methodName + " returned an invalid byte array", 502);
+  }
+  let decoded;
+  try { decoded = new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes)); }
+  catch { fail("NEAR " + methodName + " returned invalid UTF-8", 502); }
+  try { return JSON.parse(decoded); }
+  catch { fail("NEAR " + methodName + " returned invalid JSON", 502); }
+}
+async function nearViewCall(url, accountId, methodName, fetchImpl) {
+  const payload = await fetchJson(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0", id: "cryptalis", method: "query",
+      params: { request_type: "call_function", finality: "final", account_id: accountId, method_name: methodName, args_base64: "e30=" }
+    })
+  }, fetchImpl);
+  return decodeNearViewResult(payload, methodName);
+}
+async function scanNear(accountId, env, fetchImpl) {
+  if (!validateNearAccountId(accountId)) fail("Use a valid NEAR fungible-token contract account ID", 400);
+  if (!env.NEAR_RPC_URL) fail("NEAR_RPC_URL is not configured; use an authenticated production NEAR mainnet RPC endpoint", 503);
+  let endpoint;
+  try { endpoint = new URL(env.NEAR_RPC_URL); } catch { fail("NEAR_RPC_URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("NEAR RPC must use HTTPS", 503);
+  const [metadata, totalSupply] = await Promise.all([
+    nearViewCall(env.NEAR_RPC_URL, accountId, "ft_metadata", fetchImpl),
+    nearViewCall(env.NEAR_RPC_URL, accountId, "ft_total_supply", fetchImpl)
+  ]);
+  if (!metadata || metadata.spec !== "ft-1.0.0" || typeof metadata.name !== "string" ||
+      typeof metadata.symbol !== "string" || !Number.isInteger(metadata.decimals) ||
+      typeof totalSupply !== "string" || !/^\d+$/.test(totalSupply)) {
+    fail("NEAR contract did not return valid NEP-141 metadata and supply", 422);
+  }
+  const signals = [
+    signal("nearName", "Token name", metadata.name),
+    signal("nearSymbol", "Token symbol", metadata.symbol),
+    signal("nearDecimals", "Decimals", metadata.decimals),
+    signal("nearTotalSupply", "Total supply (base units)", totalSupply),
+    signal("nearSpec", "Fungible-token standard", metadata.spec),
+    signal("nearIcon", "Metadata icon URI", metadata.icon || null, "info", "An issuer-provided icon URI is not a security certification.")
+  ];
+  return result("near", accountId, "Configured NEAR RPC · NEP-141", signals, 0, null, {
+    informational: true,
+    assessment: "NEP-141 metadata and total supply only. Contract code, owner controls, minting, pausing, and transfer restrictions require separate Move/WASM analysis; no safety verdict is inferred.",
+    tokenStandard: metadata.spec,
+    metadata,
+    totalSupply
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -534,7 +594,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "xrpl": return scanXrpl(asset, env, fetchImpl);
     case "sui": return scanSui(asset, env, fetchImpl);
     case "aptos": return scanAptos(asset, env, fetchImpl);
-    case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);
+    case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);\n    case "near": return scanNear(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -549,7 +609,7 @@ export function isValidNativeAddress(chain, address) {
     case "xrpl": return parseXrplAssetId(value) !== null;
     case "sui": return validateSuiCoinType(value);
     case "aptos": return validateAptosMetadataAddress(value);
-    case "cosmos-hub": return validateCosmosDenom(value);
+    case "cosmos-hub": return validateCosmosDenom(value);\n    case "near": return validateNearAccountId(value);
     default: return false;
   }
 }
