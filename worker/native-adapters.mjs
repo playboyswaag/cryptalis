@@ -504,6 +504,70 @@ async function scanNear(accountId, env, fetchImpl) {
   });
 }
 
+
+function validatePolkadotAssetId(value) {
+  const raw = String(value || "").trim();
+  if (!/^\d{1,10}$/.test(raw)) return false;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id >= 0 && id <= 4294967295;
+}
+function decodeHexText(value) {
+  if (typeof value !== "string") return null;
+  const hex = value.startsWith("0x") ? value.slice(2) : value;
+  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { return null; }
+}
+async function scanPolkadot(assetId, env, fetchImpl) {
+  if (!validatePolkadotAssetId(assetId)) fail("Use a numeric Polkadot Asset Hub asset ID", 400);
+  if (!env.POLKADOT_ASSET_HUB_SIDECAR_URL) fail("POLKADOT_ASSET_HUB_SIDECAR_URL is not configured; use a production Polkadot Asset Hub Sidecar endpoint", 503);
+  let endpoint;
+  try { endpoint = new URL(env.POLKADOT_ASSET_HUB_SIDECAR_URL); } catch { fail("Polkadot Sidecar URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("Polkadot Sidecar must use HTTPS", 503);
+  const base = env.POLKADOT_ASSET_HUB_SIDECAR_URL.replace(/\/+$/, "");
+  const query = "?keys%5B%5D=" + encodeURIComponent(assetId);
+  const [metadataPayload, assetPayload] = await Promise.all([
+    fetchJson(base + "/pallets/assets/storage/Metadata" + query, {}, fetchImpl),
+    fetchJson(base + "/pallets/assets/storage/Asset" + query, {}, fetchImpl)
+  ]);
+  const metadata = metadataPayload?.value;
+  const asset = assetPayload?.value;
+  if (!metadata || !asset || !assetPayload?.at?.hash || String(assetPayload?.keys?.[0]) !== assetId) {
+    fail("Polkadot Asset Hub Sidecar returned incomplete or mismatched asset data", 502);
+  }
+  const name = decodeHexText(metadata.name);
+  const symbol = decodeHexText(metadata.symbol);
+  const decimals = Number(metadata.decimals);
+  const supply = typeof asset.supply === "string" ? asset.supply : null;
+  if (supply === null || !/^\d+$/.test(supply) || !Number.isInteger(decimals) || decimals < 0 || decimals > 30) {
+    fail("Polkadot Asset Hub returned invalid metadata or supply fields", 502);
+  }
+  const signals = [
+    signal("polkadotName", "Asset name", name),
+    signal("polkadotSymbol", "Asset symbol", symbol),
+    signal("polkadotDecimals", "Decimals", decimals),
+    signal("polkadotSupply", "Total supply (base units)", supply),
+    signal("polkadotOwner", "Asset owner", asset.owner || null, "info", "The owner can reassign asset roles and manage metadata."),
+    signal("polkadotIssuer", "Issuer role", asset.issuer || null, "info", "The issuer can mint or burn asset units."),
+    signal("polkadotAdmin", "Admin role", asset.admin || null, "info", "The admin can force transfers and unfreeze accounts."),
+    signal("polkadotFreezer", "Freezer role", asset.freezer || null, "info", "The freezer can freeze accounts or the asset class."),
+    signal("polkadotStatus", "Asset status", asset.status || null),
+    signal("polkadotFrozen", "Metadata frozen flag", typeof metadata.isFrozen === "boolean" ? metadata.isFrozen : null),
+    signal("polkadotHolderCount", "Holder account count", asset.accounts != null ? String(asset.accounts) : null)
+  ];
+  return result("polkadot", assetId, "Configured Polkadot Asset Hub Sidecar", signals, 0, null, {
+    informational: true,
+    assessment: "Asset Hub metadata, supply and role assignments only. Role capabilities are control points, not proof of fraud; no safety verdict is inferred.",
+    assetHub: "Polkadot Asset Hub",
+    blockHash: assetPayload.at.hash,
+    blockHeight: assetPayload.at.height ?? null,
+    metadata,
+    roles: { owner: asset.owner || null, issuer: asset.issuer || null, admin: asset.admin || null, freezer: asset.freezer || null }
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -596,6 +660,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "aptos": return scanAptos(asset, env, fetchImpl);
     case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);
     case "near": return scanNear(asset, env, fetchImpl);
+    case "polkadot": return scanPolkadot(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -612,6 +677,7 @@ export function isValidNativeAddress(chain, address) {
     case "aptos": return validateAptosMetadataAddress(value);
     case "cosmos-hub": return validateCosmosDenom(value);
     case "near": return validateNearAccountId(value);
+    case "polkadot": return validatePolkadotAssetId(value);
     default: return false;
   }
 }

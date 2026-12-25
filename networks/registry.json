@@ -181,7 +181,7 @@
       "id": "polkadot",
       "name": "Polkadot",
       "family": "SUBSTRATE",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "substrate"
     },
     {
