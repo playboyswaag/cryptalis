@@ -31,10 +31,12 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## NEAR — NEP-141 fungible-token contracts
 
+- **Initial read-only adapter implemented:** the Worker can call NEP-141 `ft_metadata` and `ft_total_supply` view methods through a configured HTTPS NEAR RPC endpoint. It intentionally returns no risk score; metadata and supply do not reveal all contract permissions.
+
 - A NEP-141 asset is identified by its token contract account ID.
 - The standard exposes metadata, total supply, balance, and storage methods, but the token contract may implement custom minting, pausing, transfer restrictions, or administrative logic.
 - The adapter must call standard view methods and inspect contract code/state for owner and mint controls. Standard compliance alone is not a security certification.
-- Adapter status: planned until a reliable archival/RPC provider and contract-code analysis path are in place.
+- Adapter status: `implemented_unconfigured` for standard view reads. A production HTTPS RPC must be configured. Security release remains blocked on contract-code/owner analysis, mint and pause controls, and transfer-restriction inspection.
 
 ## Polkadot — Asset Hub / pallet-assets
 
