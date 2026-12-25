@@ -1689,9 +1689,14 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const antiWhaleModifiable=parseFlag(data.anti_whale_modifiable);
   const tradingCooldown=parseFlag(data.trading_cooldown);
   const personalSlippage=parseFlag(data.personal_slippage_modifiable);
-  const fakeToken=parseFlag(data.fake_token?.value??data.fake_token);
+  // GoPlus documents omitted fake_token as no evidence of a counterfeit and
+  // omitted gas_abuse as no evidence of gas abuse. Keep explicit malformed
+  // values unknown, but do not penalize ordinary omitted negative flags.
+  const fakeToken=data.fake_token===undefined||data.fake_token===null
+    ?false:parseFlag(data.fake_token?.value??data.fake_token);
   const sameCreatorScam=parseFlag(data.honeypot_with_same_creator);
-  const gasAbuse=parseFlag(data.gas_abuse);
+  const gasAbuse=data.gas_abuse===undefined||data.gas_abuse===null
+    ?false:parseFlag(data.gas_abuse);
   const creatorAddress=String(data.creator_address||"").trim().toLowerCase();
   const ownerAddress=String(data.owner_address||"").trim().toLowerCase();
   const creatorHistory=creatorAddress?addressHistory[creatorAddress]||null:null;
