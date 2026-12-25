@@ -319,3 +319,38 @@ test("Aptos scanner rejects non-FA metadata objects", async () => {
     error => error.status === 422
   );
 });
+
+\ntest("Cosmos Hub scanner reads denom metadata and supply without inventing a risk score", async () => {
+  const calls = [];
+  const out = await scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "https://cosmos-lcd.example.test" }, async url => {
+    calls.push(String(url));
+    if (String(url).includes("/denoms_metadata/")) return jsonResponse({ metadata: {
+      description: "The native staking token of Cosmos Hub", base: "uatom",
+      display: "atom", name: "Cosmos Hub Atom", symbol: "ATOM"
+    }});
+    return jsonResponse({ amount: { denom: "uatom", amount: "390000000000000" }});
+  });
+  assert.equal(out.provider, "Configured Cosmos Hub LCD");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.assetType, "Cosmos Hub native ATOM");
+  assert.equal(out.signals.find(x => x.key === "cosmosSymbol").value, "ATOM");
+  assert.equal(out.signals.find(x => x.key === "cosmosSupply").value, "390000000000000");
+  assert.equal(calls.length, 2);
+});
+
+test("Cosmos Hub scanner requires HTTPS LCD configuration and rejects unknown denom syntax", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "uatom", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "atom", { COSMOS_HUB_LCD_URL: "https://cosmos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "http://cosmos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
