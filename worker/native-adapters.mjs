@@ -659,7 +659,8 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "sui": return scanSui(asset, env, fetchImpl);
     case "aptos": return scanAptos(asset, env, fetchImpl);
     case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);
-    case "near": return scanNear(asset, env, fetchImpl);\n    case "polkadot": return scanPolkadot(asset, env, fetchImpl);
+    case "near": return scanNear(asset, env, fetchImpl);
+    case "polkadot": return scanPolkadot(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -675,7 +676,8 @@ export function isValidNativeAddress(chain, address) {
     case "sui": return validateSuiCoinType(value);
     case "aptos": return validateAptosMetadataAddress(value);
     case "cosmos-hub": return validateCosmosDenom(value);
-    case "near": return validateNearAccountId(value);\n    case "polkadot": return validatePolkadotAssetId(value);
+    case "near": return validateNearAccountId(value);
+    case "polkadot": return validatePolkadotAssetId(value);
     default: return false;
   }
 }
