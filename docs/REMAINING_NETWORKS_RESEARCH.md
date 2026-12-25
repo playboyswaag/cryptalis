@@ -40,11 +40,13 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## Polkadot — Asset Hub / pallet-assets
 
+- **Initial read-only adapter implemented:** the Worker reads Asset Hub asset metadata and storage details from the official Sidecar REST API, including total supply and owner/issuer/admin/freezer roles. It returns no risk score; these roles are privileged controls, not a standalone fraud verdict.
+
 - On Asset Hub, fungible assets are identified by numeric asset IDs. Names and symbols are not unique; the asset ID must be verified.
 - The Assets pallet exposes metadata, supply, account balances, and role-based permissions.
 - Important roles: Owner can manage roles and metadata; Issuer can mint/burn; Admin can force transfers and unfreeze; Freezer can freeze balances or the whole asset class.
 - The adapter should inspect each role and any frozen state, while avoiding EVM-only honeypot/tax assumptions. Relay-chain DOT and Asset Hub assets are distinct scan targets.
-- Adapter status: planned until the target parachain/RPC provider and role queries are integrated.
+- Adapter status: `implemented_unconfigured` for Polkadot Asset Hub asset IDs. A production HTTPS Sidecar endpoint must be configured. Other parachains and live role/metadata validation remain outside this first adapter.
 
 ## Cardano — native assets and minting policies
 
