@@ -31,11 +31,10 @@ The Worker also requires the existing `TELEGRAM_BOT_TOKEN`, `MONITOR_SECRET`, an
 
 ## GitHub Actions repository secrets — scheduled monitoring
 
-Open the repository settings at **Settings → Secrets and variables → Actions → New repository secret**. Add the following names for the scheduled monitor. Provider secrets are optional until a corresponding asset is added to `monitor/watchlist.json`, but each selected native-chain provider must be configured before that asset can be monitored.
+Open the repository settings at **Settings → Secrets and variables → Actions → New repository secret**. Add the following names for the scheduled monitor. `NOTIFICATION_API_URL` is a public endpoint configured in the workflow itself and is not a secret you need to create. Provider secrets are optional until a corresponding asset is added to `monitor/watchlist.json`, but each selected native-chain provider must be configured before that asset can be monitored.
 
 | Secret name | Purpose |
 |---|---|
-| `NOTIFICATION_API_URL` | Worker URL: `https://cryptalis-notifications.sirexpubgmobile.workers.dev` |
 | `MONITOR_SECRET` | Must exactly match the Worker `MONITOR_SECRET` secret |
 | `TRONSCAN_API_KEY` | TRON provider |
 | `TONCENTER_API_KEY` | Optional TON provider key |
@@ -57,7 +56,7 @@ If a credential or monitor authorization secret was ever pasted into a chat, com
 - Required by their respective native adapters: `TRONSCAN_API_KEY`, `SOLANA_RPC_URL`, `XRPL_RPC_URL`, `APTOS_RPC_URL`, `COSMOS_HUB_LCD_URL`, `NEAR_RPC_URL`, `POLKADOT_ASSET_HUB_SIDECAR_URL`, and `CARDANO_KOIOS_URL`.
 - `TONCENTER_API_KEY` and `GOPLUS_ACCESS_TOKEN` are optional in code, but recommended for dependable provider limits.
 - Bitcoin currently uses mempool.space directly.
-- The scheduled workflow passes provider values from GitHub Actions secrets into the monitor process; it does not read Cloudflare Worker secrets.
+- The scheduled workflow passes provider values from GitHub Actions secrets into the monitor process; it does not read Cloudflare Worker secrets. The public notification endpoint URL is configured directly in the workflow, so it does not need to be stored as a GitHub secret. The workflow now fails its configuration check when `MONITOR_SECRET` is missing, instead of reporting a successful monitoring run that cannot deliver Telegram alerts.
 
 ## Important release rule
 
