@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNativeMonitorSnapshot } from "../monitor/native-monitor.mjs";
+import { createNativeMonitorSnapshot, SUPPORTED_NATIVE_CHAINS } from "../monitor/native-monitor.mjs";
 
 test("Bitcoin activity-only scans never create a fraud alert", () => {
   const snapshot = createNativeMonitorSnapshot({ signals: [
@@ -50,4 +50,11 @@ test("native liquidity decline of 30 percent or more triggers an alert", () => {
   ]}, { liquidity: 1000, fingerprint: "" });
   assert.equal(snapshot.shouldAlert, true);
   assert.match(snapshot.fingerprint, /DEX liquidity dropped 40.00%/);
+});
+
+\ntest("native monitor supports all eleven non-EVM network adapters", () => {
+  assert.deepEqual([...SUPPORTED_NATIVE_CHAINS].sort(), [
+    "aptos", "bitcoin", "cardano", "cosmos-hub", "near", "polkadot",
+    "solana", "sui", "ton", "tron", "xrpl"
+  ]);
 });
