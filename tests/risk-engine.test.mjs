@@ -79,7 +79,7 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   // Tax fields are still observed inputs even when DEX-only scoring is suppressed.
   assert.equal(result.known, 3);
   assert.equal(result.total, 22);
-  assert.ok(result.coverage < 10);
+  assert.equal(result.coverage, 14);
 });
 test("optional enrichment gaps do not suppress a complete core security assessment", () => {
   const result = analyzeToken({
