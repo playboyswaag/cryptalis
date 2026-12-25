@@ -174,7 +174,7 @@
       "id": "near",
       "name": "NEAR",
       "family": "ACCOUNT",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "near-account"
     },
     {

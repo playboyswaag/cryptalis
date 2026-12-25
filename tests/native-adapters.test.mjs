@@ -355,3 +355,46 @@ test("Cosmos Hub scanner requires HTTPS LCD configuration and rejects unknown de
     error => error.status === 503
   );
 });
+
+ 
+test("NEAR scanner reads NEP-141 metadata and total supply without inventing a risk score", async () => {
+  const calls = [];
+  const encode = value => [...Buffer.from(JSON.stringify(value), "utf8")];
+  const out = await scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near-rpc.example.test" }, async (url, init) => {
+    const req = JSON.parse(init.body);
+    calls.push(req.params.method_name);
+    const value = req.params.method_name === "ft_metadata"
+      ? { spec: "ft-1.0.0", name: "Wrapped NEAR", symbol: "wNEAR", decimals: 24, icon: null }
+      : "1234567890000000000000000";
+    return jsonResponse({ result: { result: encode(value), logs: [], block_height: 123 } });
+  });
+  assert.equal(out.provider, "Configured NEAR RPC · NEP-141");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "nearSymbol").value, "wNEAR");
+  assert.equal(out.totalSupply, "1234567890000000000000000");
+  assert.deepEqual(calls.sort(), ["ft_metadata", "ft_total_supply"]);
+});
+
+test("NEAR scanner requires HTTPS RPC and validates contract account IDs", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("near", "Bad Account", { NEAR_RPC_URL: "https://near.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "http://near.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("NEAR scanner rejects contracts that do not implement valid NEP-141 views", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near.example.test" }, async () => jsonResponse({ result: { result: [...Buffer.from("{}")], logs: [] } })),
+    error => error.status === 422
+  );
+});
