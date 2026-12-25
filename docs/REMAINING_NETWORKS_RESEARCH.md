@@ -16,7 +16,7 @@ This document tracks the six named networks that are still planned after the EVM
 - An FA is identified by its metadata object address. Metadata includes name, symbol, decimals, and related properties.
 - Aptos FA creation can generate MintRef, TransferRef, and BurnRef capabilities. MintRef permits additional issuance; TransferRef can freeze accounts or bypass an existing freeze.
 - These capabilities may be stored in custom Move resources or objects. Metadata-only REST reads cannot prove that the issuer has discarded the capabilities. The scanner needs Move resource/indexer inspection and a distinction between unknown and absent capabilities.
-- Adapter status: planned until the metadata object, capability ownership, custom hooks, and supply data are covered by integration tests.
+- Adapter status: `implemented_unconfigured` for metadata/supply reads. A production HTTPS fullnode must be configured. Security release remains blocked on MintRef/TransferRef ownership discovery, custom dispatch-function analysis, and live integration tests.
 
 ## Cosmos Hub — bank denominations and supply
 
