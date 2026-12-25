@@ -52,7 +52,8 @@ test("native liquidity decline of 30 percent or more triggers an alert", () => {
   assert.match(snapshot.fingerprint, /DEX liquidity dropped 40.00%/);
 });
 
-\ntest("native monitor supports all eleven non-EVM network adapters", () => {
+
+test("native monitor supports all eleven non-EVM network adapters", () => {
   assert.deepEqual([...SUPPORTED_NATIVE_CHAINS].sort(), [
     "aptos", "bitcoin", "cardano", "cosmos-hub", "near", "polkadot",
     "solana", "sui", "ton", "tron", "xrpl"
