@@ -320,7 +320,8 @@ test("Aptos scanner rejects non-FA metadata objects", async () => {
   );
 });
 
-\ntest("Cosmos Hub scanner reads denom metadata and supply without inventing a risk score", async () => {
+
+test("Cosmos Hub scanner reads denom metadata and supply without inventing a risk score", async () => {
   const calls = [];
   const out = await scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "https://cosmos-lcd.example.test" }, async url => {
     calls.push(String(url));
