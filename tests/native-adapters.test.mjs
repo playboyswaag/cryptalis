@@ -277,3 +277,44 @@ test("Sui scanner rejects malformed coin types before provider access", async ()
   );
   assert.equal(called, false);
 });
+
+\ntest("Aptos FA scanner reads metadata and supply without inventing a security verdict", async () => {
+  const metadataAddress = "0x" + "a".repeat(64);
+  const out = await scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async url => {
+    assert.match(String(url), /\/v1\/accounts\/0x[a-f]+\/resources$/);
+    return jsonResponse([
+      { type: "0x1::fungible_asset::Metadata", data: { name: "Example Asset", symbol: "EXA", decimals: 8, icon_uri: "", project_uri: "" } },
+      { type: "0x1::fungible_asset::Supply", data: { current: "5000000", maximum_supply: { vec: ["10000000"] } } }
+    ]);
+  });
+  assert.equal(out.provider, "Configured Aptos Fullnode REST API");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "aptosName").value, "Example Asset");
+  assert.equal(out.signals.find(x => x.key === "aptosCurrentSupply").value, "5000000");
+  assert.equal(out.signals.find(x => x.key === "aptosMintCapability").value, null);
+  assert.equal(out.capabilityAnalysis, "incomplete");
+});
+
+test("Aptos scanner requires a configured HTTPS fullnode and validates metadata object addresses", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0xnot-an-address", { APTOS_RPC_URL: "https://aptos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", { APTOS_RPC_URL: "http://aptos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("Aptos scanner rejects non-FA metadata objects", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", { APTOS_RPC_URL: "https://aptos.example.test" }, async () => jsonResponse([])),
+    error => error.status === 422
+  );
+});
