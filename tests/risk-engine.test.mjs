@@ -135,3 +135,31 @@ test("closed-source contracts are not penalized in coverage for checks GoPlus om
   assert.equal(result.critical, false);
   assert.ok(result.indicators.find(x => x.key === "honeypot").value === null);
 });
+
+test("GoPlus omitted fake-token and gas-abuse flags mean no evidence, not missing coverage", () => {
+  const result = analyzeToken({
+    is_open_source: "1",
+    is_in_dex: "0",
+    is_honeypot: "0",
+    cannot_buy: "0",
+    cannot_sell_all: "0",
+    fake_token: undefined,
+    gas_abuse: undefined
+  });
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").value, false);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").value, false);
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").weight, 0);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").weight, 0);
+});
+
+test("explicit GoPlus fake-token and gas-abuse flags remain positive findings", () => {
+  const result = analyzeToken({
+    is_open_source: "1",
+    fake_token: { value: "1" },
+    gas_abuse: "1"
+  });
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").value, true);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").value, true);
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").weight, 50);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").weight, 35);
+});
