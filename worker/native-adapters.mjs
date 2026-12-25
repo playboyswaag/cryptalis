@@ -353,6 +353,57 @@ async function scanSui(coinType, env, fetchImpl) {
   });
 }
 
+
+function validateAptosMetadataAddress(value) {
+  return /^0x[0-9a-fA-F]{1,64}$/.test(String(value || "").trim());
+}
+function aptosResource(resources, suffix) {
+  return resources.find(item => typeof item?.type === "string" && item.type.endsWith(suffix))?.data || null;
+}
+async function scanAptos(metadataAddress, env, fetchImpl) {
+  if (!validateAptosMetadataAddress(metadataAddress)) fail("Use the Aptos fungible-asset metadata object address (0x followed by up to 64 hex characters)", 400);
+  if (!env.APTOS_RPC_URL) fail("APTOS_RPC_URL is not configured; use an authenticated production Aptos fullnode", 503);
+  let endpoint;
+  try { endpoint = new URL(env.APTOS_RPC_URL); } catch { fail("APTOS_RPC_URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("Aptos RPC must use HTTPS", 503);
+  const base = env.APTOS_RPC_URL.replace(/\/+$/, "");
+  const resources = await fetchJson(base + "/v1/accounts/" + encodeURIComponent(metadataAddress) + "/resources", {}, fetchImpl);
+  if (!Array.isArray(resources)) fail("Aptos fullnode returned an invalid resources response", 502);
+  const metadata = aptosResource(resources, "::fungible_asset::Metadata");
+  if (!metadata) fail("Aptos object does not expose fungible_asset::Metadata", 422);
+  const supply = aptosResource(resources, "::fungible_asset::Supply");
+  const concurrentSupply = aptosResource(resources, "::fungible_asset::ConcurrentSupply");
+  const maximum = supply?.maximum_supply;
+  const maximumValue = maximum && typeof maximum === "object"
+    ? (maximum.vec?.[0] ?? maximum.value ?? null)
+    : maximum ?? null;
+  const currentSupply = supply?.current ?? concurrentSupply?.current?.value ?? null;
+  const name = typeof metadata.name === "string" ? metadata.name : null;
+  const symbol = typeof metadata.symbol === "string" ? metadata.symbol : null;
+  const decimals = Number.isInteger(metadata.decimals) ? metadata.decimals : null;
+  const dispatch = metadata.dispatch_function && typeof metadata.dispatch_function === "object"
+    ? metadata.dispatch_function : null;
+  const untransferable = resources.some(item => typeof item?.type === "string" && item.type.endsWith("::fungible_asset::Untransferable"));
+  const signals = [
+    signal("aptosName", "Asset name", name),
+    signal("aptosSymbol", "Asset symbol", symbol),
+    signal("aptosDecimals", "Decimals", decimals),
+    signal("aptosCurrentSupply", "Current supply (base units)", currentSupply === null ? null : String(currentSupply)),
+    signal("aptosMaximumSupply", "Maximum supply (base units)", maximumValue === null ? null : String(maximumValue)),
+    signal("aptosDispatchFunction", "Custom transfer dispatch configured", dispatch === null ? null : true, dispatch ? "info" : "unknown", "Custom dispatch logic can alter transfer behavior; its code must be reviewed separately."),
+    signal("aptosUntransferable", "Untransferable asset marker", resources.some(item => typeof item?.type === "string" && item.type.endsWith("::fungible_asset::Untransferable")), "info", "This marker indicates a transfer restriction, not malicious intent."),
+    signal("aptosMintCapability", "Mint capability control", null, "unknown", "Aptos MintRef may be stored in custom resources; metadata resources alone cannot prove whether mint authority exists or was discarded."),
+    signal("aptosTransferCapability", "Transfer/freeze capability control", null, "unknown", "TransferRef may be stored in custom resources; metadata resources alone cannot prove whether transfer control exists.")
+  ];
+  return result("aptos", metadataAddress, "Configured Aptos Fullnode REST API", signals, 0, null, {
+    informational: true,
+    assetStandard: "Aptos Fungible Asset",
+    assessment: "On-chain metadata and supply only. Move capability ownership and custom transfer logic require package/resource analysis; no safety verdict is inferred.",
+    capabilityAnalysis: "incomplete",
+    metadataObjectAddress: metadataAddress
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -442,6 +493,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "solana": return scanSolana(asset, env, fetchImpl);
     case "xrpl": return scanXrpl(asset, env, fetchImpl);
     case "sui": return scanSui(asset, env, fetchImpl);
+    case "aptos": return scanAptos(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -455,6 +507,7 @@ export function isValidNativeAddress(chain, address) {
     case "solana": return validateSolanaAddress(value);
     case "xrpl": return parseXrplAssetId(value) !== null;
     case "sui": return validateSuiCoinType(value);
+    case "aptos": return validateAptosMetadataAddress(value);
     default: return false;
   }
 }

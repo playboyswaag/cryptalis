@@ -160,7 +160,7 @@
       "id": "aptos",
       "name": "Aptos",
       "family": "RESOURCE",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "aptos-resource"
     },
     {
