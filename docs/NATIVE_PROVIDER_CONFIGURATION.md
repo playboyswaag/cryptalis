@@ -2,31 +2,62 @@
 
 The product scope is fixed at **20 networks**. Nine EVM networks use the existing GoPlus EVM adapter. The other eleven have initial chain-specific adapters, but are not production-ready until their providers are configured and live checks pass.
 
-## Worker environment variables
+Provider credentials are needed in two separate execution environments:
 
-Set these on the Cloudflare Worker `cryptalis-notifications`. Keep API keys and authenticated RPC URLs in Worker secrets, not in `index.html`, source control, or client-side JavaScript.
+1. **Cloudflare Worker secrets** power live scans requested from the Telegram Mini App.
+2. **GitHub Actions repository secrets** power the scheduled monitor workflow.
+
+Adding a secret in one place does not automatically add it to the other. Use the same variable name and provider value in both places when both features need that provider. Never put credentials in `index.html`, source control, screenshots, or chat messages.
+
+## Cloudflare Worker secrets — live Mini App scans
+
+In Cloudflare, open Workers & Pages → `cryptalis-notifications` → Settings → Variables and Secrets. Add the provider variables below as secrets where they contain API keys or authenticated URLs.
 
 | Network | Variable | Expected value |
 |---|---|---|
-| TRON | `TRONSCAN_API_KEY` | TRONSCAN API key (secret) |
+| TRON | `TRONSCAN_API_KEY` | TRONSCAN API key |
 | Bitcoin | — | Uses the current mempool.space public API integration |
 | Solana | `SOLANA_RPC_URL` | HTTPS Solana mainnet JSON-RPC endpoint |
-| TON | `TONCENTER_API_KEY` | Optional TON Center API key (secret; recommended for reliable limits) |
+| TON | `TONCENTER_API_KEY` | Optional TON Center API key; recommended for reliable limits |
 | XRP Ledger | `XRPL_RPC_URL` | HTTPS XRPL mainnet JSON-RPC endpoint |
-| Sui | `GOPLUS_ACCESS_TOKEN` | Optional GoPlus API access token (secret) |
+| Sui | `GOPLUS_ACCESS_TOKEN` | Optional GoPlus API access token |
 | Aptos | `APTOS_RPC_URL` | HTTPS Aptos mainnet fullnode REST endpoint; use an authenticated provider for production |
 | Cosmos Hub | `COSMOS_HUB_LCD_URL` | HTTPS Cosmos Hub LCD base URL |
 | NEAR | `NEAR_RPC_URL` | HTTPS NEAR mainnet JSON-RPC endpoint |
-| Polkadot | `POLKADOT_ASSET_HUB_SIDECAR_URL` | HTTPS Polkadot Asset Hub Sidecar base URL |
+| Polkadot Asset Hub | `POLKADOT_ASSET_HUB_SIDECAR_URL` | HTTPS Polkadot Asset Hub Sidecar base URL |
 | Cardano | `CARDANO_KOIOS_URL` | HTTPS Koios mainnet API base URL, including `/api/v1` |
 
-The EVM GoPlus adapter uses its existing configuration and is not listed as a native-network provider here.
+The Worker also requires the existing `TELEGRAM_BOT_TOKEN`, `MONITOR_SECRET`, and `SUBSCRIBERS` KV binding for notification delivery and registration. Do not replace or remove existing working values while adding provider settings.
+
+## GitHub Actions repository secrets — scheduled monitoring
+
+Open the repository settings at **Settings → Secrets and variables → Actions → New repository secret**. Add the following names for the scheduled monitor. Provider secrets are optional until a corresponding asset is added to `monitor/watchlist.json`, but each selected native-chain provider must be configured before that asset can be monitored.
+
+| Secret name | Purpose |
+|---|---|
+| `NOTIFICATION_API_URL` | Worker URL: `https://cryptalis-notifications.sirexpubgmobile.workers.dev` |
+| `MONITOR_SECRET` | Must exactly match the Worker `MONITOR_SECRET` secret |
+| `TRONSCAN_API_KEY` | TRON provider |
+| `TONCENTER_API_KEY` | Optional TON provider key |
+| `SOLANA_RPC_URL` | Solana mainnet RPC |
+| `XRPL_RPC_URL` | XRP Ledger mainnet RPC |
+| `GOPLUS_ACCESS_TOKEN` | Optional GoPlus access token for Sui |
+| `APTOS_RPC_URL` | Aptos mainnet fullnode |
+| `COSMOS_HUB_LCD_URL` | Cosmos Hub LCD |
+| `NEAR_RPC_URL` | NEAR mainnet RPC |
+| `POLKADOT_ASSET_HUB_SIDECAR_URL` | Polkadot Asset Hub Sidecar |
+| `CARDANO_KOIOS_URL` | Koios mainnet API |
+
+Bitcoin uses the public mempool.space API and does not require a provider secret. The EVM monitor currently uses the GoPlus public endpoint and does not require an additional key in this workflow.
+
+If a credential or monitor authorization secret was ever pasted into a chat, committed to a repository, or otherwise exposed, rotate it at the provider and update **both** locations that use it. Never reuse an exposed value.
 
 ## Current provider requirements
 
-- `TRONSCAN_API_KEY`, `SOLANA_RPC_URL`, `XRPL_RPC_URL`, `APTOS_RPC_URL`, `COSMOS_HUB_LCD_URL`, `NEAR_RPC_URL`, `POLKADOT_ASSET_HUB_SIDECAR_URL`, and `CARDANO_KOIOS_URL` are required by their respective adapters.
+- Required by their respective native adapters: `TRONSCAN_API_KEY`, `SOLANA_RPC_URL`, `XRPL_RPC_URL`, `APTOS_RPC_URL`, `COSMOS_HUB_LCD_URL`, `NEAR_RPC_URL`, `POLKADOT_ASSET_HUB_SIDECAR_URL`, and `CARDANO_KOIOS_URL`.
 - `TONCENTER_API_KEY` and `GOPLUS_ACCESS_TOKEN` are optional in code, but recommended for dependable provider limits.
-- Bitcoin currently uses mempool.space directly and does not require a Worker variable.
+- Bitcoin currently uses mempool.space directly.
+- The scheduled workflow passes provider values from GitHub Actions secrets into the monitor process; it does not read Cloudflare Worker secrets.
 
 ## Important release rule
 
