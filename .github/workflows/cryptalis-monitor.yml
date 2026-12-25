@@ -43,7 +43,13 @@ jobs:
           TRONSCAN_API_KEY: ${{ secrets.TRONSCAN_API_KEY }}
           TONCENTER_API_KEY: ${{ secrets.TONCENTER_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
-          XRPL_RPC_URL: ${{ secrets.XRPL_RPC_URL }}\n          GOPLUS_ACCESS_TOKEN: ${{ secrets.GOPLUS_ACCESS_TOKEN }}\n          APTOS_RPC_URL: ${{ secrets.APTOS_RPC_URL }}\n          COSMOS_HUB_LCD_URL: ${{ secrets.COSMOS_HUB_LCD_URL }}\n          NEAR_RPC_URL: ${{ secrets.NEAR_RPC_URL }}\n          POLKADOT_ASSET_HUB_SIDECAR_URL: ${{ secrets.POLKADOT_ASSET_HUB_SIDECAR_URL }}\n          CARDANO_KOIOS_URL: ${{ secrets.CARDANO_KOIOS_URL }}
+          XRPL_RPC_URL: ${{ secrets.XRPL_RPC_URL }}
+          GOPLUS_ACCESS_TOKEN: ${{ secrets.GOPLUS_ACCESS_TOKEN }}
+          APTOS_RPC_URL: ${{ secrets.APTOS_RPC_URL }}
+          COSMOS_HUB_LCD_URL: ${{ secrets.COSMOS_HUB_LCD_URL }}
+          NEAR_RPC_URL: ${{ secrets.NEAR_RPC_URL }}
+          POLKADOT_ASSET_HUB_SIDECAR_URL: ${{ secrets.POLKADOT_ASSET_HUB_SIDECAR_URL }}
+          CARDANO_KOIOS_URL: ${{ secrets.CARDANO_KOIOS_URL }}
           SEND_TELEGRAM_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_message || false }}
         run: node monitor/monitor.mjs
       - name: Save monitoring state
