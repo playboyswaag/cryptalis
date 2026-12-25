@@ -76,9 +76,10 @@ test("DEX-only taxes and LP metrics do not affect non-DEX asset scores", () => {
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
   assert.ok(result.total < result.indicators.length);
-  assert.equal(result.known, 1);
+  // Tax fields are still observed inputs even when DEX-only scoring is suppressed.
+  assert.equal(result.known, 3);
   assert.equal(result.total, 22);
-  assert.ok(result.coverage < 10);
+  assert.equal(result.coverage, 14);
 });
 test("optional enrichment gaps do not suppress a complete core security assessment", () => {
   const result = analyzeToken({
@@ -134,4 +135,32 @@ test("closed-source contracts are not penalized in coverage for checks GoPlus om
   assert.equal(result.score, 25);
   assert.equal(result.critical, false);
   assert.ok(result.indicators.find(x => x.key === "honeypot").value === null);
+});
+
+test("GoPlus omitted fake-token and gas-abuse flags mean no evidence, not missing coverage", () => {
+  const result = analyzeToken({
+    is_open_source: "1",
+    is_in_dex: "0",
+    is_honeypot: "0",
+    cannot_buy: "0",
+    cannot_sell_all: "0",
+    fake_token: undefined,
+    gas_abuse: undefined
+  });
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").value, false);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").value, false);
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").weight, 0);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").weight, 0);
+});
+
+test("explicit GoPlus fake-token and gas-abuse flags remain positive findings", () => {
+  const result = analyzeToken({
+    is_open_source: "1",
+    fake_token: { value: "1" },
+    gas_abuse: "1"
+  });
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").value, true);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").value, true);
+  assert.equal(result.indicators.find(x => x.key === "fakeToken").weight, 50);
+  assert.equal(result.indicators.find(x => x.key === "gasAbuse").weight, 35);
 });
