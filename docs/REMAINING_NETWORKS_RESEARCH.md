@@ -22,10 +22,12 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## Cosmos Hub — bank denominations and supply
 
+- **Initial read-only adapter implemented:** the Worker can read a selected Cosmos Hub denomination's bank metadata and on-chain supply from a configured HTTPS LCD endpoint. It returns no risk score; native ATOM monetary policy and token fraud analysis are outside these read-only bank queries.
+
 - Native ATOM uses the `uatom` denomination. Cosmos SDK bank queries expose denomination metadata, total supply, and denomination owners.
 - The bank module is not an EVM contract. Native-asset risk analysis should focus on chain governance, supply/issuance rules, validator/staking concentration, and denomination-owner data where available.
 - Cosmos SDK chains differ in modules, REST/gRPC endpoints, and governance parameters. Do not assume one Cosmos endpoint or one set of risk fields applies to every Cosmos chain.
-- Adapter status: planned; first target is Cosmos Hub's native ATOM denomination, then any CosmWasm-enabled assets as a separate module.
+- Adapter status: `implemented_unconfigured` for bank metadata/supply reads. A production HTTPS LCD must be configured. This is not a token-risk assessment; CosmWasm assets and chain-level monetary/governance analysis remain separate work.
 
 ## NEAR — NEP-141 fungible-token contracts
 

@@ -167,7 +167,7 @@
       "id": "cosmos-hub",
       "name": "Cosmos Hub",
       "family": "COSMOS",
-      "status": "planned",
+      "status": "implemented_unconfigured",
       "adapter": "cosmos-sdk"
     },
     {

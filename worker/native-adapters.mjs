@@ -404,6 +404,46 @@ async function scanAptos(metadataAddress, env, fetchImpl) {
   });
 }
 
+
+function validateCosmosDenom(value) {
+  const denom = String(value || "").trim();
+  return denom === "uatom" || /^ibc\/[0-9A-Fa-f]{64}$/.test(denom);
+}
+async function scanCosmosHub(denom, env, fetchImpl) {
+  if (!validateCosmosDenom(denom)) fail("Use the Cosmos Hub native denom uatom or an IBC denom in ibc/<64-hex> format", 400);
+  if (!env.COSMOS_HUB_LCD_URL) fail("COSMOS_HUB_LCD_URL is not configured; use an authenticated production Cosmos Hub LCD endpoint", 503);
+  let endpoint;
+  try { endpoint = new URL(env.COSMOS_HUB_LCD_URL); } catch { fail("COSMOS_HUB_LCD_URL is invalid", 503); }
+  if (endpoint.protocol !== "https:" || !endpoint.hostname) fail("Cosmos Hub LCD must use HTTPS", 503);
+  const base = env.COSMOS_HUB_LCD_URL.replace(/\/+$/, "");
+  const encoded = encodeURIComponent(denom);
+  const [metadataPayload, supplyPayload] = await Promise.all([
+    fetchJson(base + "/cosmos/bank/v1beta1/denoms_metadata/" + encoded, {}, fetchImpl),
+    fetchJson(base + "/cosmos/bank/v1beta1/supply/" + encoded, {}, fetchImpl)
+  ]);
+  const metadata = metadataPayload?.metadata;
+  const amount = supplyPayload?.amount;
+  if (!metadata || metadata.base !== denom || !amount || amount.denom !== denom || typeof amount.amount !== "string") {
+    fail("Cosmos Hub LCD returned incomplete or mismatched denomination data", 502);
+  }
+  const symbol = metadata.symbol || metadata.display || null;
+  const signals = [
+    signal("cosmosDenom", "Base denomination", metadata.base),
+    signal("cosmosName", "Asset name", metadata.name || null),
+    signal("cosmosSymbol", "Asset symbol", symbol),
+    signal("cosmosDisplayDenom", "Display denomination", metadata.display || null),
+    signal("cosmosSupply", "On-chain supply (base units)", amount.amount),
+    signal("cosmosDescription", "Provider metadata description", metadata.description || null, "info", "Issuer-supplied metadata is descriptive and is not a security certification.")
+  ];
+  return result("cosmos-hub", denom, "Configured Cosmos Hub LCD", signals, 0, null, {
+    informational: true,
+    assessment: "Denomination metadata and supply only. Cosmos Hub native issuance is governed by chain economics; these reads do not establish token fraud or safety.",
+    assetType: denom === "uatom" ? "Cosmos Hub native ATOM" : "IBC denomination on Cosmos Hub",
+    metadata,
+    supply: amount.amount
+  });
+}
+
 function parseXrplAssetId(value) {
   const parts = String(value || "").trim().split(":");
   if (parts.length !== 2) return null;
@@ -494,6 +534,7 @@ export async function scanNativeAsset(chain, address, env = {}, fetchImpl = fetc
     case "xrpl": return scanXrpl(asset, env, fetchImpl);
     case "sui": return scanSui(asset, env, fetchImpl);
     case "aptos": return scanAptos(asset, env, fetchImpl);
+    case "cosmos-hub": return scanCosmosHub(asset, env, fetchImpl);
     default: fail("Unsupported native chain", 400);
   }
 }
@@ -508,6 +549,7 @@ export function isValidNativeAddress(chain, address) {
     case "xrpl": return parseXrplAssetId(value) !== null;
     case "sui": return validateSuiCoinType(value);
     case "aptos": return validateAptosMetadataAddress(value);
+    case "cosmos-hub": return validateCosmosDenom(value);
     default: return false;
   }
 }
