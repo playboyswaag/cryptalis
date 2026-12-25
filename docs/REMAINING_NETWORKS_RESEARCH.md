@@ -12,6 +12,8 @@ This document tracks the six named networks that are still planned after the EVM
 
 ## Aptos — Fungible Asset metadata objects
 
+- **Initial read-only adapter implemented:** the Worker can read an FA metadata object's on-chain metadata and basic supply from a configured HTTPS Aptos fullnode. It intentionally returns no risk score and labels capability analysis incomplete; this is not yet a security assessment.
+
 - Modern Aptos tokens use the Fungible Asset (FA) standard, which replaces the legacy Coin standard for new work.
 - An FA is identified by its metadata object address. Metadata includes name, symbol, decimals, and related properties.
 - Aptos FA creation can generate MintRef, TransferRef, and BurnRef capabilities. MintRef permits additional issuance; TransferRef can freeze accounts or bypass an existing freeze.
