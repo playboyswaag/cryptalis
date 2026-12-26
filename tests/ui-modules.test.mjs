@@ -12,9 +12,21 @@ test("scanner module hub exposes EVM, TRON, and other native modules", () => {
   assert.match(html, /value="native:bitcoin"/);
   assert.match(html, /value="native:solana"/);
   assert.match(html, /value="native:ton"/);
-  assert.match(html, /value="native:xrpl"/);
-  assert.match(html, /value="native:sui"/);
-  for (const chain of ["aptos","cosmos-hub","near","polkadot","cardano"]) assert.match(html, new RegExp('value="native:' + chain + '"'));
+  const selectorStart = html.indexOf('<select id="network"');
+  const selectorEnd = html.indexOf("</select>", selectorStart);
+  assert.notEqual(selectorStart, -1, "network selector is present");
+  assert.notEqual(selectorEnd, -1, "network selector is complete");
+  const selector = html.slice(selectorStart, selectorEnd);
+  const initialNetworks = ["1","56","137","42161","8453","10","43114","324","59144","native:tron","native:bitcoin","native:solana","native:ton"];
+  for (const network of initialNetworks) assert.match(selector, new RegExp('value="' + network + '"'));
+  assert.equal((selector.match(/<option\b/g) || []).length, 13);
+  for (const deferred of ["xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]) {
+    assert.doesNotMatch(selector, new RegExp('value="native:' + deferred + '"'));
+  }
+  const nativeSource = html.slice(html.indexOf("const nativeInputText"), html.indexOf("const moduleEvmButton"));
+  for (const deferred of ["xrpl","sui","aptos","cosmos-hub","near","polkadot","cardano"]) {
+    assert.match(nativeSource, new RegExp(deferred + 'Label'));
+  }
 });
 
 test("scanner module selector includes localized labels for all supported languages", () => {
@@ -22,7 +34,7 @@ test("scanner module selector includes localized labels for all supported langua
   for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
     assert.match(block, new RegExp("^" + lang + ":", "m"));
   }
-  assert.equal((block.match(/BTC · SOL · TON · GRAM · XRP · SUI/g) || []).length, 10);
+  assert.equal((block.match(/BTC · SOL · TON · GRAM/g) || []).length, 10);
 });
 
 test("module selection updates the actual network selector and active card", () => {
