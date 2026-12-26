@@ -4,12 +4,16 @@ import fs from "node:fs";
 
 const registry = JSON.parse(fs.readFileSync(new URL("../networks/registry.json", import.meta.url), "utf8"));
 
-test("multichain registry has exactly twenty named networks and a fixed product target", () => {
-  assert.equal(registry.productGoal.targetNetworkCount, 20);
+test("registry retains twenty named networks while the initial Mini App release exposes thirteen", () => {
+  assert.equal(registry.productGoal.targetNetworkCount, 13);
   assert.equal(registry.productGoal.currentlyNamedNetworks, 20);
   const ids = registry.networks.map(network => network.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 20);
+  assert.equal(registry.productGoal.initialReleaseNetworks.length, 13);
+  assert.equal(registry.productGoal.deferredNetworks.length, 7);
+  assert.equal(new Set([...registry.productGoal.initialReleaseNetworks, ...registry.productGoal.deferredNetworks]).size, 20);
+  assert.deepEqual([...registry.productGoal.initialReleaseNetworks, ...registry.productGoal.deferredNetworks].sort(), [...ids].sort());
 });
 
 test("the nine existing EVM GoPlus networks are the only fully available entries", () => {

@@ -1,9 +1,33 @@
 {
   "schemaVersion": 1,
   "productGoal": {
-    "targetNetworkCount": 20,
+    "targetNetworkCount": 13,
     "currentlyNamedNetworks": 20,
-    "note": "The product scope is fixed at 20 named networks. Do not add more networks; prioritize adapter completion, provider configuration, and risk-data quality."
+    "note": "Initial public Mini App release exposes 13 networks: nine EVM networks plus TRON, Bitcoin, Solana, and TON. The other seven network adapters remain in the repository as deferred work and must not be presented as supported in the Mini App until their live checks and security analysis are complete.",
+    "initialReleaseNetworks": [
+      "ethereum",
+      "bnb-chain",
+      "polygon",
+      "arbitrum",
+      "base",
+      "optimism",
+      "avalanche",
+      "zksync-era",
+      "linea",
+      "tron",
+      "bitcoin",
+      "solana",
+      "ton"
+    ],
+    "deferredNetworks": [
+      "sui",
+      "aptos",
+      "cosmos-hub",
+      "near",
+      "polkadot",
+      "cardano",
+      "xrp-ledger"
+    ]
   },
   "modules": [
     {

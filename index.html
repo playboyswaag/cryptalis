@@ -362,7 +362,7 @@ footer{
   <div class="module-grid" role="group" aria-label="Scanner modules">
     <button class="module-card active" id="moduleEvmButton" type="button"><span class="module-name" id="moduleEvmTitle">EVM SCANNER</span><span class="module-subtitle" id="moduleEvmSubtitle">9 networks</span></button>
     <button class="module-card" id="moduleTronButton" type="button"><span class="module-name" id="moduleTronTitle">TRON SCANNER</span><span class="module-subtitle" id="moduleTronSubtitle">TRC-20 tokens</span></button>
-    <button class="module-card" id="moduleNativeButton" type="button"><span class="module-name" id="moduleNativeTitle">OTHER NETWORKS</span><span class="module-subtitle" id="moduleNativeSubtitle">BTC · SOL · TON · XRP · SUI</span></button>
+    <button class="module-card" id="moduleNativeButton" type="button"><span class="module-name" id="moduleNativeTitle">OTHER NETWORKS</span><span class="module-subtitle" id="moduleNativeSubtitle">BTC · SOL · TON · GRAM</span></button>
   </div>
 
   <label for="network" data-i18n="network">Blockchain network</label>
@@ -383,13 +383,6 @@ footer{
       <option value="native:bitcoin">Bitcoin · address</option>
       <option value="native:solana">Solana · SPL Token</option>
       <option value="native:ton">TON · Jettons (native GRAM)</option>
-      <option value="native:xrpl">XRP Ledger · issued token</option>
-      <option value="native:sui">Sui · coin type</option>
-      <option value="native:aptos">Aptos · FA metadata object</option>
-      <option value="native:cosmos-hub">Cosmos Hub · ATOM denom</option>
-      <option value="native:near">NEAR · NEP-141 token</option>
-      <option value="native:polkadot">Polkadot · Asset Hub ID</option>
-      <option value="native:cardano">Cardano · policy ID + asset name</option>
     </optgroup>
   </select>
 
@@ -2305,16 +2298,16 @@ hi:{add:"मेरी वॉचलिस्ट में जोड़ें",tit
 };
 function watchlistText(key){return watchlistUiText[currentLanguage]?.[key]??watchlistUiText.en[key]??key;}
 const moduleUiText={
-en:{evm:"EVM SCANNER",evmSub:"9 networks",tron:"TRON SCANNER",tronSub:"TRC-20 tokens",native:"OTHER NETWORKS",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-ru:{evm:"EVM СКАНЕР",evmSub:"9 сетей",tron:"TRON СКАНЕР",tronSub:"Токены TRC-20",native:"ДРУГИЕ СЕТИ",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-es:{evm:"ESCÁNER EVM",evmSub:"9 redes",tron:"ESCÁNER TRON",tronSub:"Tokens TRC-20",native:"OTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-de:{evm:"EVM-SCANNER",evmSub:"9 Netzwerke",tron:"TRON-SCANNER",tronSub:"TRC-20-Token",native:"WEITERE NETZWERKE",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-fr:{evm:"SCANNER EVM",evmSub:"9 réseaux",tron:"SCANNER TRON",tronSub:"Jetons TRC-20",native:"AUTRES RÉSEAUX",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-pt:{evm:"SCANNER EVM",evmSub:"9 redes",tron:"SCANNER TRON",tronSub:"Tokens TRC-20",native:"OUTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-tr:{evm:"EVM TARAYICI",evmSub:"9 ağ",tron:"TRON TARAYICI",tronSub:"TRC-20 tokenları",native:"DİĞER AĞLAR",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-zh:{evm:"EVM 扫描器",evmSub:"9 条网络",tron:"TRON 扫描器",tronSub:"TRC-20 代币",native:"其他网络",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-ar:{evm:"ماسح EVM",evmSub:"9 شبكات",tron:"ماسح TRON",tronSub:"رموز TRC-20",native:"شبكات أخرى",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"},
-hi:{evm:"EVM स्कैनर",evmSub:"9 नेटवर्क",tron:"TRON स्कैनर",tronSub:"TRC-20 टोकन",native:"अन्य नेटवर्क",nativeSub:"BTC · SOL · TON · GRAM · XRP · SUI · APTOS · ATOM · NEAR · DOT · ADA"}
+en:{evm:"EVM SCANNER",evmSub:"9 networks",tron:"TRON SCANNER",tronSub:"TRC-20 tokens",native:"OTHER NETWORKS",nativeSub:"BTC · SOL · TON · GRAM"},
+ru:{evm:"EVM СКАНЕР",evmSub:"9 сетей",tron:"TRON СКАНЕР",tronSub:"Токены TRC-20",native:"ДРУГИЕ СЕТИ",nativeSub:"BTC · SOL · TON · GRAM"},
+es:{evm:"ESCÁNER EVM",evmSub:"9 redes",tron:"ESCÁNER TRON",tronSub:"Tokens TRC-20",native:"OTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM"},
+de:{evm:"EVM-SCANNER",evmSub:"9 Netzwerke",tron:"TRON-SCANNER",tronSub:"TRC-20-Token",native:"WEITERE NETZWERKE",nativeSub:"BTC · SOL · TON · GRAM"},
+fr:{evm:"SCANNER EVM",evmSub:"9 réseaux",tron:"SCANNER TRON",tronSub:"Jetons TRC-20",native:"AUTRES RÉSEAUX",nativeSub:"BTC · SOL · TON · GRAM"},
+pt:{evm:"SCANNER EVM",evmSub:"9 redes",tron:"SCANNER TRON",tronSub:"Tokens TRC-20",native:"OUTRAS REDES",nativeSub:"BTC · SOL · TON · GRAM"},
+tr:{evm:"EVM TARAYICI",evmSub:"9 ağ",tron:"TRON TARAYICI",tronSub:"TRC-20 tokenları",native:"DİĞER AĞLAR",nativeSub:"BTC · SOL · TON · GRAM"},
+zh:{evm:"EVM 扫描器",evmSub:"9 条网络",tron:"TRON 扫描器",tronSub:"TRC-20 代币",native:"其他网络",nativeSub:"BTC · SOL · TON · GRAM"},
+ar:{evm:"ماسح EVM",evmSub:"9 شبكات",tron:"ماسح TRON",tronSub:"رموز TRC-20",native:"شبكات أخرى",nativeSub:"BTC · SOL · TON · GRAM"},
+hi:{evm:"EVM स्कैनर",evmSub:"9 नेटवर्क",tron:"TRON स्कैनर",tronSub:"TRC-20 टोकन",native:"अन्य नेटवर्क",nativeSub:"BTC · SOL · TON · GRAM"}
 };
 const nativeInputText={
 en:{suiLabel:"Sui coin type (package::module::coin)",suiButton:"SCAN SUI TOKEN",aptosLabel:"Aptos FA metadata object address (0x...)",aptosButton:"READ APTOS ASSET","cosmos-hubLabel":"Cosmos Hub denomination (uatom)","cosmos-hubButton":"READ COSMOS HUB ASSET","nearLabel":"NEAR NEP-141 token contract account ID","nearButton":"READ NEAR TOKEN",tronLabel:"TRC-20 token contract address",bitcoinLabel:"Bitcoin wallet or address",solanaLabel:"SPL Token mint address",tonLabel:"TON Jetton master address (native coin: GRAM)",xrplLabel:"XRPL issuer address:CURRENCY",tronButton:"SCAN TRC-20 TOKEN",bitcoinButton:"CHECK BITCOIN ADDRESS",solanaButton:"SCAN SPL TOKEN",tonButton:"SCAN JETTON",xrplButton:"SCAN ISSUED ASSET"},
