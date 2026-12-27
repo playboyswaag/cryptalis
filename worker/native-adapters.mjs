@@ -76,7 +76,8 @@ function result(chain, assetId, provider, signals, coverage, score = null, extra
     coverage,
     knownSignals: known,
     totalSignals: signals.length,
-    score,
+    // Never present a numeric risk score when security-data coverage is limited.
+    score: coverage >= 70 ? score : null,
     signals,
     ...extra
   };
@@ -187,8 +188,11 @@ async function scanTon(address, env, fetchImpl) {
   const token = data.result;
   if (token.contract_type !== "jetton_master") fail("TON address is not a Jetton master contract", 422);
   const mintable = typeof token.mintable === "boolean" ? token.mintable : null;
+  const adminKnown = Object.prototype.hasOwnProperty.call(token, "admin_address");
   const admin = typeof token.admin_address === "string" && token.admin_address.length > 0 ? token.admin_address : null;
   const metadataType = token.jetton_content?.type || null;
+  // Metadata and supply do not prove mint/admin controls are understood.
+  const securityCoverage = ([mintable !== null, adminKnown].filter(Boolean).length / 2) * 100;
   const signals = [
     signal("jettonMaster", "Jetton master contract", true),
     signal("mintable", "Minting enabled", mintable, mintable === true ? "medium" : "info"),
@@ -196,7 +200,7 @@ async function scanTon(address, env, fetchImpl) {
     signal("metadataType", "Metadata source", metadataType, "info", "Off-chain metadata is not inherently malicious; verify content and provenance separately."),
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
-  return result("ton", address, "TON Center", signals, signals.filter(x => x.value !== null).length / signals.length * 100, mintable === true ? 25 : 0, {
+  return result("ton", address, "TON Center", signals, securityCoverage, mintable === null ? null : mintable ? 25 : 0, {
     contractType: token.contract_type,
     metadata: token.jetton_content || null
   });
