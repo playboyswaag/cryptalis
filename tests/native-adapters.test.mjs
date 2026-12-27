@@ -119,6 +119,47 @@ test("Solana scanner reads SPL mint authorities and reports token-account share 
   assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").severity, "medium");
 });
 
+test("TRON scanner withholds a low-risk score when security coverage is incomplete", async () => {
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+    token_level: "2"
+  }));
+  assert.ok(out.coverage < 70);
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+});
+
+test("TON scanner does not treat metadata fields as security coverage", async () => {
+  const address = "0:" + "a".repeat(64);
+  const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+    contract_type: "jetton_master", total_supply: "1000000",
+    admin_address: "0:" + "b".repeat(64), jetton_content: { type: "onchain" }
+  }}));
+  assert.equal(out.coverage, 50);
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+});
+
+test("Solana scanner withholds a score when largest-account data is unavailable", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(82);
+  bytes.writeUInt32LE(1, 0);
+  bytes.writeUInt32LE(1, 46);
+  bytes[45] = 1;
+  const encoded = bytes.toString("base64");
+  const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
+    const req = JSON.parse(init.body);
+    if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+      owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: [encoded, "base64"]
+    }}});
+    if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 }}});
+    if (req.method === "getTokenLargestAccounts") throw new Error("largest-account provider unavailable");
+    throw new Error("Unexpected RPC method");
+  });
+  assert.equal(out.coverage, 200 / 3);
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+});
+
 test("Solana refuses missing production RPC configuration instead of using public RPC", async () => {
   await assert.rejects(
     () => scanNativeAsset("solana", "So11111111111111111111111111111111111111112", {}, async () => { throw new Error("must not call"); }),
