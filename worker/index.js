@@ -123,6 +123,22 @@ async function send(botToken, chatId, text) {
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
 }
+async function listAllKeys(kv, prefix) {
+  const keys = [];
+  const seenCursors = new Set();
+  let cursor;
+  while (true) {
+    const page = await kv.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+    if (!Array.isArray(page?.keys)) throw new Error("KV list returned an invalid page");
+    keys.push(...page.keys);
+    if (page.list_complete) return keys;
+    if (!page.cursor || seenCursors.has(page.cursor)) {
+      throw new Error("KV list pagination did not advance");
+    }
+    seenCursors.add(page.cursor);
+    cursor = page.cursor;
+  }
+}
 const PERSONAL_WATCHLIST_BATCH_SIZE = 50;
 const PERSONAL_WATCHLIST_CONCURRENCY = 4;
 let lastPersonalTonRequest = 0;
@@ -364,10 +380,10 @@ export default {
    const auth=request.headers.get("Authorization")||"";
    if(!env.MONITOR_SECRET||auth!=="Bearer "+env.MONITOR_SECRET)return response({error:"Unauthorized"},401,headers);
    if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
-   const listed=await env.SUBSCRIBERS.list({prefix:"subscriber:"});
+   const listed=await listAllKeys(env.SUBSCRIBERS,"subscriber:");
    let sent=0,failed=0;
    const messages={en:"Telegram notifications are connected. This is a delivery test, not a token-risk alert.",ru:"Telegram-уведомления подключены. Это проверка доставки, а не предупреждение о риске токена.",es:"Las notificaciones de Telegram están conectadas. Esta es una prueba de entrega, no una alerta de riesgo.",de:"Telegram-Benachrichtigungen sind verbunden. Dies ist ein Zustellungstest, keine Token-Risikowarnung.",fr:"Les notifications Telegram sont connectées. Ceci est un test de livraison, pas une alerte de risque.",pt:"As notificações do Telegram estão conectadas. Este é um teste de entrega, não um alerta de risco.",tr:"Telegram bildirimleri bağlandı. Bu bir teslimat testidir, token risk uyarısı değildir.",zh:"Telegram 通知已连接。这是投递测试，不是代币风险警报。",ar:"تم ربط إشعارات Telegram. هذا اختبار تسليم وليس تنبيهًا بشأن مخاطر الرمز.",hi:"Telegram सूचनाएँ जुड़ गई हैं। यह डिलीवरी टेस्ट है, टोकन जोखिम चेतावनी नहीं।"};
-   for(const key of listed.keys){const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}const lang=LANGS.includes(sub.language)?sub.language:"en";try{await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,"🛡️ <b>"+TEXT[lang].title+"</b>\n\n"+messages[lang]);sent++;}catch(e){failed++;console.warn("Telegram test failed for "+key.name+": "+e.message);}}
+   for(const key of listed){const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}const lang=LANGS.includes(sub.language)?sub.language:"en";try{await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,"🛡️ <b>"+TEXT[lang].title+"</b>\n\n"+messages[lang]);sent++;}catch(e){failed++;console.warn("Telegram test failed for "+key.name+": "+e.message);}}
    return response({ok:true,sent,failed},200,headers);
   }
   if(url.pathname==="/notify") {
@@ -376,9 +392,9 @@ export default {
    let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
    if(!Array.isArray(body.signals)||!body.signals.length)return response({error:"No signals"},400,headers);
    if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
-   const listed=await env.SUBSCRIBERS.list({prefix:"subscriber:"});
+   const listed=await listAllKeys(env.SUBSCRIBERS,"subscriber:");
    let sent=0,failed=0;
-   for(const key of listed.keys){
+   for(const key of listed){
     const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;
     let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}
     const lang=LANGS.includes(sub.language)?sub.language:"en",t=TEXT[lang];

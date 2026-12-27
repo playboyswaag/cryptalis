@@ -49,6 +49,64 @@ async function post(path, body, env) {
   return { status: response.status, data: await response.json() };
 }
 
+test("Telegram /test and /notify process every subscriber across paginated KV results", async () => {
+  const store = new Map([
+    ["subscriber:101", JSON.stringify({ chatId: "101", language: "en" })],
+    ["subscriber:202", JSON.stringify({ chatId: "202", language: "ru" })],
+    ["subscriber:303", JSON.stringify({ chatId: "303", language: "de" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    MONITOR_SECRET: "unit-monitor-secret",
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000, cursor } = {}) {
+        const all = [...store.keys()].filter(key => key.startsWith(prefix)).sort();
+        const offset = cursor ? Number(cursor) : 0;
+        const keys = all.slice(offset, offset + Math.min(limit, 1)).map(name => ({ name }));
+        const next = offset + keys.length;
+        return { keys, list_complete: next >= all.length, ...(next < all.length ? { cursor: String(next) } : {}) };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const delivered = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("api.telegram.org")) {
+      delivered.push(JSON.parse(init.body).chat_id);
+      return new Response(JSON.stringify({ ok: true, result: { message_id: delivered.length } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  async function authorizedPost(path, body = {}) {
+    const request = new Request("https://cryptalis.test" + path, {
+      method: "POST",
+      headers: { "content-type": "application/json", "Authorization": "Bearer unit-monitor-secret", Origin: "https://playboyswaag.github.io" },
+      body: JSON.stringify(body)
+    });
+    const response = await worker.fetch(request, env);
+    return { status: response.status, data: await response.json() };
+  }
+  try {
+    const testResult = await authorizedPost("/test");
+    assert.equal(testResult.status, 200);
+    assert.equal(testResult.data.sent, 3);
+    assert.deepEqual(delivered, ["101", "202", "303"]);
+
+    delivered.length = 0;
+    const notifyResult = await authorizedPost("/notify", {
+      label: "Test token", chainId: "1", address: "0x" + "ab".repeat(20),
+      signals: [{ name: "Honeypot detected", level: "HIGH" }]
+    });
+    assert.equal(notifyResult.status, 200);
+    assert.equal(notifyResult.data.sent, 3);
+    assert.deepEqual(delivered, ["101", "202", "303"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("watchlist endpoints reject missing or forged Telegram initData", async () => {
   const env = createEnv();
   const result = await post("/watchlist/list", { initData: "auth_date=1&hash=invalid" }, env);
