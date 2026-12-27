@@ -155,7 +155,7 @@ test("Solana scanner withholds a score when largest-account data is unavailable"
     if (req.method === "getTokenLargestAccounts") throw new Error("largest-account provider unavailable");
     throw new Error("Unexpected RPC method");
   });
-  assert.equal(out.coverage, 200 / 3);
+  assert.ok(Math.abs(out.coverage - 200 / 3) < 1e-10);
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
 });
