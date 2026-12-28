@@ -143,8 +143,11 @@ async function scanTron(address, env, fetchImpl) {
     signal("liquidityUsd", "Reported Sun liquidity (USD)", !isDefaultStub && data.sun_liquidity != null && data.sun_liquidity !== "" && Number.isFinite(Number(data.sun_liquidity)) ? Number(data.sun_liquidity) : null, "info")
   ];
   const score = unsafe ? 85 : suspicious ? 55 : mintable === true || blacklist === true || data.has_url === true ? 25 : 0;
-  const meaningful = isDefaultStub ? 0 : signals.filter(x => x.value !== null).length;
-  return result("tron", address, "TRONSCAN", signals, meaningful / signals.length * 100, meaningful ? score : null, {
+  // Metadata and DEX-listing fields must not inflate security coverage.
+  // A numeric score requires coverage of the actual security controls.
+  const securitySignals = [tokenLevel, mintable, blacklist];
+  const securityCoverage = securitySignals.filter(value => value !== null).length / securitySignals.length * 100;
+  return result("tron", address, "TRONSCAN", signals, securityCoverage, score, {
     providerClassification: unsafe ? "unsafe" : suspicious ? "suspicious" : level === 2 ? "normal" : level === 1 ? "neutral" : "unknown"
   });
 }
