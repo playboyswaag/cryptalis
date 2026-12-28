@@ -26,22 +26,22 @@ test("ARX rejects webhook requests without Telegram's secret header", async () =
 
 test("ARX uses the language selected in the Mini App instead of Telegram's locale", async () => {
   const kv=new MemoryKV({"subscriber:123":JSON.stringify({chatId:"123",language:"ru"})});
-  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",OPENAI_API_KEY:"key",ARX_MODEL:"gpt-6-luna",SUBSCRIBERS:kv};
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",AI:{run:async(model,body)=>{calls.push({model,body});return {response:"Привет! Я ARX."};}},SUBSCRIBERS:kv};
   const calls=[];
   const originalFetch=globalThis.fetch;
   globalThis.fetch=async (url,init={})=>{
     calls.push({url:String(url),body:init.body?JSON.parse(init.body):null});
-    if(String(url).includes("api.openai.com")) return Response.json({output:[{type:"message",content:[{type:"output_text",text:"Привет! Я ARX."}]}]});
+    if(String(url).includes("api.telegram.org")) return Response.json({ok:true,result:{}});
     return Response.json({ok:true,result:{}});
   };
   try {
     const response=await handleArxWebhook(request(telegramUpdate("Привет",2,"en")),env);
     assert.equal(response.status,200);
-    const ai=calls.find(x=>x.url.includes("api.openai.com"));
+    const ai=calls.find(x=>x.model);
     assert.ok(ai);
-    assert.match(ai.body.instructions,/Russian/);
-    assert.equal(ai.body.store,false);
-    assert.equal(ai.body.input.at(-1).content,"Привет");
+    assert.equal(ai.model,"@cf/zai-org/glm-4.7-flash");
+    assert.match(ai.body.messages[0].content,/Russian/);
+    assert.equal(ai.body.messages.at(-1).content,"Привет");
     assert.ok(calls.some(x=>x.url.includes("sendMessage")&&x.body.text==="Привет! Я ARX."));
     assert.equal(JSON.parse(await kv.get("arx:history:123")).at(-1).content,"Привет! Я ARX.");
   } finally { globalThis.fetch=originalFetch; }
@@ -49,24 +49,24 @@ test("ARX uses the language selected in the Mini App instead of Telegram's local
 
 test("ARX falls back to Telegram language when the Mini App has not saved one", async () => {
   const kv=new MemoryKV();
-  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",OPENAI_API_KEY:"key",SUBSCRIBERS:kv};
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",AI:{run:async(model,body)=>{calls.push({model,body});return {response:"Hallo!"};}},SUBSCRIBERS:kv};
   const calls=[];
   const originalFetch=globalThis.fetch;
   globalThis.fetch=async (url,init={})=>{
     calls.push({url:String(url),body:init.body?JSON.parse(init.body):null});
-    if(String(url).includes("api.openai.com")) return Response.json({output_text:"Hallo!"});
+    if(String(url).includes("api.telegram.org")) return Response.json({ok:true,result:{}});
     return Response.json({ok:true,result:{}});
   };
   try {
     await handleArxWebhook(request(telegramUpdate("Hallo",3,"de-DE")),env);
-    const ai=calls.find(x=>x.url.includes("api.openai.com"));
-    assert.match(ai.body.instructions,/German/);
+    const ai=calls.find(x=>x.model);
+    assert.match(ai.body.messages[0].content,/German/);
   } finally { globalThis.fetch=originalFetch; }
 });
 
 test("ARX ignores duplicate Telegram update IDs", async () => {
   const kv=new MemoryKV({"arx:update:4":"1"});
-  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",OPENAI_API_KEY:"key",SUBSCRIBERS:kv};
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",AI:{run:async()=>({response:"ok"})},SUBSCRIBERS:kv};
   const originalFetch=globalThis.fetch;
   let calls=0;
   globalThis.fetch=async()=>{calls++;return Response.json({ok:true,result:{}});};
