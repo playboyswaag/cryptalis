@@ -26,7 +26,7 @@ test("ARX rejects webhook requests without Telegram's secret header", async () =
 
 test("ARX uses the language selected in the Mini App instead of Telegram's locale", async () => {
   const kv=new MemoryKV({"subscriber:123":JSON.stringify({chatId:"123",language:"ru"})});
-  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",OPENROUTER_API_KEY:"key",ARX_MODEL:"gpt-6-luna",SUBSCRIBERS:kv};
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",OPENROUTER_API_KEY:"key",ARX_MODEL:"openrouter/free",SUBSCRIBERS:kv};
   const calls=[];
   const originalFetch=globalThis.fetch;
   globalThis.fetch=async (url,init={})=>{
