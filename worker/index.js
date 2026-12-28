@@ -1,5 +1,6 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
 import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
+import { handleArxWebhook, handleArxSetup } from "./arx.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
 const TEXT = {
   en:{title:"CRYPTALIS SECURITY ALERT",token:"Token",chain:"Network ID",contract:"Contract",liquidity:"DEX liquidity",unknown:"unknown",footer:"Automated risk indicators are not proof of fraud or a guarantee of safety.",levels:{CRITICAL:"CRITICAL",HIGH:"HIGH",MEDIUM:"MEDIUM",INFO:"INFO"}},
@@ -304,6 +305,8 @@ export default {
   const headers=cors(request);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
   const url=new URL(request.url);
+  if(url.pathname==="/arx/webhook") return handleArxWebhook(request,env);
+  if(url.pathname==="/arx/setup") return handleArxSetup(request,env);
   if(request.method!=="POST")return response({error:"Method not allowed"},405,headers);
   if(url.pathname==="/register") {
    let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
