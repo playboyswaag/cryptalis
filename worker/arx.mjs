@@ -202,7 +202,7 @@ export async function handleArxWebhook(request, env) {
 
 export async function handleArxSetup(request, env) {
   const auth=request.headers.get("Authorization")||"";
-  if(!env.MONITOR_SECRET || auth!=="Bearer "+env.MONITOR_SECRET) return json({error:"Unauthorized"},401);
+  if(!env.ARX_SETUP_SECRET || auth!=="Bearer "+env.ARX_SETUP_SECRET) return json({error:"Unauthorized"},401);
   if(!env.ARX_BOT_TOKEN || !env.ARX_WEBHOOK_SECRET) return json({error:"ARX_BOT_TOKEN and ARX_WEBHOOK_SECRET must be configured"},503);
   const webhookUrl=new URL("/arx/webhook",request.url).toString();
   try {
