@@ -126,29 +126,24 @@ function extractOutputText(payload) {
   return parts.join("\n").trim();
 }
 async function generateReply(env, language, history) {
-  if(!env.OPENAI_API_KEY) throw new Error("AI provider is not configured");
-  const model=String(env.ARX_MODEL||"gpt-6-luna");
+  if(!env.AI || typeof env.AI.run!=="function") throw new Error("Cloudflare Workers AI binding is not configured");
+  const model=String(env.ARX_MODEL||"@cf/zai-org/glm-4.7-flash");
   const instructions=SYSTEM_PROMPT.replace("LANGUAGE_NAME",LANGUAGE_NAMES[language]||"English");
-  const response=await fetch("https://api.openai.com/v1/responses",{
-    method:"POST",
-    headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},
-    body:JSON.stringify({
-      model,
-      instructions,
-      input:history,
-      max_output_tokens:650,
-      store:false
-    }),
-    signal:AbortSignal.timeout(25000)
+  const messages=[
+    {role:"system",content:instructions},
+    ...history.map(item=>({role:item.role,content:item.content}))
+  ];
+  const result=await env.AI.run(model,{
+    messages,
+    max_tokens:650,
+    temperature:0.4
   });
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok) {
-    console.error("ARX AI request failed with HTTP "+response.status);
-    throw new Error("AI provider request failed");
-  }
-  const answer=extractOutputText(payload);
-  if(!answer) throw new Error("AI provider returned an empty answer");
-  return answer;
+  const answer=result?.response
+    || result?.choices?.[0]?.message?.content
+    || result?.output_text
+    || "";
+  if(typeof answer!=="string" || !answer.trim()) throw new Error("Cloudflare AI returned an empty answer");
+  return answer.trim();
 }
 
 export async function handleArxWebhook(request, env) {
