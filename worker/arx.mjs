@@ -126,12 +126,12 @@ function extractOutputText(payload) {
   return parts.join("\n").trim();
 }
 async function generateReply(env, language, history) {
-  if(!env.OPENAI_API_KEY) throw new Error("AI provider is not configured");
-  const model=String(env.ARX_MODEL||"gpt-6-luna");
+  if(!env.OPENROUTER_API_KEY) throw new Error("OpenRouter API key is not configured");
+  const model=String(env.ARX_MODEL||"openrouter/free");
   const instructions=SYSTEM_PROMPT.replace("LANGUAGE_NAME",LANGUAGE_NAMES[language]||"English");
-  const response=await fetch("https://api.openai.com/v1/responses",{
+  const response=await fetch("https://openrouter.ai/api/v1/responses",{
     method:"POST",
-    headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},
+    headers:{"authorization":"Bearer "+env.OPENROUTER_API_KEY,"content-type":"application/json"},
     body:JSON.stringify({
       model,
       instructions,
