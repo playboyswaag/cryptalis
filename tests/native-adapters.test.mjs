@@ -534,7 +534,7 @@ test("TRON metadata cannot inflate security coverage or unlock a numeric score",
     is_proxy: false
   }));
   assert.ok(out.knownSignals >= 5, "provider metadata should be present for this regression case");
-  assert.equal(out.coverage, 100 / 3);
+  assert.ok(Math.abs(out.coverage - 100 / 3) < 1e-9);
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
 });
