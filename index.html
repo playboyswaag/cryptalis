@@ -2477,7 +2477,8 @@ function renderNativeAnalysis(data){
     resultNote.textContent=data.chain==="bitcoin"?nativeText("nativeInfoOnly"):nativeText("nativeLimited");
   }else{
     const score=Math.max(0,Math.min(100,Number(data.score)||0));
-    document.documentElement.style.setProperty("--risk-color",score<=20?"var(--green)":score<=50?"var(--yellow)":"var(--orange)");
+    const critical=data.providerClassification==="unsafe"||score>=80||(data.signals||[]).some(item=>item.severity==="critical");
+    document.documentElement.style.setProperty("--risk-color",critical?"var(--red)":score<=20?"var(--green)":score<=50?"var(--yellow)":"var(--orange)");
     scoreElement.textContent=String(score);
     needle.style.transform="rotate("+(-90+(score/100)*180)+"deg)";
     statusElement.textContent=score<=20?t("low"):score<=50?t("medium"):t("high");
