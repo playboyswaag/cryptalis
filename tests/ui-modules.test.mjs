@@ -83,3 +83,14 @@ test("Sui UI validator accepts Move coin types and rejects malformed values", as
   assert.equal(context.validate("sui", "0x2::sui"), false);
   assert.equal(context.validate("sui", "0xzz::sui::SUI"), false);
 });
+
+
+test("native critical risk classifications use the red gauge color", () => {
+  const start = html.indexOf("function renderNativeAnalysis(data)");
+  const end = html.indexOf("\nfunction recordLiquiditySnapshot", start);
+  assert.ok(start >= 0 && end > start, "native analysis renderer boundaries must exist");
+  const renderer = html.slice(start, end);
+  assert.match(renderer, /data\.providerClassification===\"unsafe\"/);
+  assert.match(renderer, /item\.severity===\"critical\"/);
+  assert.match(renderer, /critical\?\"var\(--red\)\"/);
+});
