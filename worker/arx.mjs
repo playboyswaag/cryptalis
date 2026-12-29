@@ -115,7 +115,7 @@ const BUSINESS_COPY = {
   hi:{consent:"💼 मैं आपका व्यावसायिक प्रस्ताव CRYPTALIS टीम को भेज सकता हूँ। आगे बढ़ने पर आपके द्वारा यहाँ दी गई प्रस्ताव की जानकारी और संपर्क विवरण टीम को भेजे जाएँगे। जवाब देने के लिए आपका Telegram यूज़रनेम भी शामिल हो सकता है। पासवर्ड, निजी कुंजी या seed phrase न भेजें।\n\nजारी रखने के लिए हाँ लिखें या रद्द करने के लिए /cancel भेजें।",type:"आपका प्रस्ताव किस बारे में है? जैसे साझेदारी, इंटीग्रेशन, निवेश, मीडिया या कोई अन्य व्यावसायिक पूछताछ।",details:"कृपया अपना प्रस्ताव कुछ वाक्यों में बताएँ (अधिकतम 1,200 अक्षर)।",contact:"CRYPTALIS टीम आपसे कैसे संपर्क कर सकती है? अपना Telegram @username या व्यावसायिक ईमेल भेजें।",done:"धन्यवाद। आपकी व्यावसायिक पूछताछ CRYPTALIS टीम को भेज दी गई है।",cancel:"आपकी व्यावसायिक पूछताछ रद्द कर दी गई।",unavailable:"व्यावसायिक पूछताछ इनबॉक्स अभी सेट नहीं है। @CryptalisSupportBot से संपर्क करें।",yes:["हाँ","हां","yes","y","да","sí","si","ja","oui","sim","evet","نعم"],no:["नहीं","no","нет","non","nein","não","hayır","لا"]}
 };
 function businessIntent(text) {
-  return /(?:business\s*(?:inquir|propos|offer)|partnership|collaborat|investment\s*(?:propos|inquir)|сотруднич|партн[её]рств|делов(?:ое|ому|ым)?\s+предлож|инвестиц(?:ия|ион)|предлагаю\s+сотруднич|colaboraci[oó]n|propuesta\s+comercial|geschäftsanfrag|partnerschaft|zusammenarbeit|partenariat|proposition\s+commerciale|parceria|proposta\s+comercial|iş\s*birliği|ortaklık|合作|商务提案|شراكة|عرض\s+تجاري|साझेदारी|व्यावसायिक\s+प्रस्ताव)/i.test(text);
+  return /(?:business\s*(?:inquir|propos|offer)|(?:interested|looking)\s+in\s+(?:a\s+)?partnership|propose\s+(?:a\s+)?partnership|partner\s+with\s+you|let'?s\s+collaborate|investment\s*(?:propos|inquir)|сотрудничать|сотрудничеств[оа]|партн[её]рств[оа]|делов(?:ое|ому|ым)?\s+предлож|инвестиц(?:ия|ион)|предлагаем\s+сотруднич|предлагаю\s+сотруднич|colaboración\s+(?:comercial|empresarial)|propuesta\s+comercial|geschäftsanfrag|partnerschaft\s+anbieten|zusammenarbeiten|partenariat\s+commercial|proposition\s+commerciale|parceria\s+comercial|proposta\s+comercial|iş\s*birliği\s+(?:teklif|öner)|ortaklık\s+teklif|合作提案|商务提案|寻求合作|شراكة\s+تجارية|عرض\s+تجاري|साझेदारी\s+का\s+प्रस्ताव|व्यावसायिक\s+प्रस्ताव)/i.test(text);
 }
 async function startBusinessInquiry(env, chatId, userId, language) {
   const copy=BUSINESS_COPY[language]||BUSINESS_COPY.en;
@@ -263,6 +263,11 @@ export async function handleArxWebhook(request, env) {
   }
   if(/^\/start(?:@\w+)?(?:\s|$)/i.test(text) || /^\/help(?:@\w+)?(?:\s|$)/i.test(text)) {
     try { await sendText(env,chat.id,copy.welcome); } catch(error) { console.warn("ARX welcome delivery failed: "+error.message); }
+    return new Response("OK");
+  }
+  if(/^\/myid(?:@\w+)?(?:\s|$)/i.test(text)) {
+    const idText=language==="ru"?"Твой Telegram ID: "+String(from.id)+"\nДобавь его в Cloudflare как Worker secret ARX_OWNER_CHAT_ID. Не публикуй его в открытом доступе.":"Your Telegram ID: "+String(from.id)+"\nAdd it in Cloudflare as the Worker secret ARX_OWNER_CHAT_ID. Do not post it publicly.";
+    try { await sendText(env,chat.id,idText); } catch {}
     return new Response("OK");
   }
   const bucket=Math.floor(Date.now()/60000);
