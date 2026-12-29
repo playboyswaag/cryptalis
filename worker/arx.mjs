@@ -135,8 +135,9 @@ async function generateReply(env, language, history) {
   ];
   const result=await env.AI.run(model,{
     messages,
-    max_tokens:650,
-    temperature:0.4
+    max_completion_tokens:650,
+    temperature:0.4,
+    chat_template_kwargs:{enable_thinking:false}
   });
   const answer=result?.response
     || result?.choices?.[0]?.message?.content
