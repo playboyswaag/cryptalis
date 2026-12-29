@@ -144,7 +144,7 @@ test("ARX does not collect business details before the owner inbox is configured
     return Response.json({ok:true,result:{}});
   };
   try {
-    await handleArxWebhook(request(telegramUpdate("We want to discuss a partnership",20,"en")),env);
+    await handleArxWebhook(request(telegramUpdate("We have a business proposal",20,"en")),env);
     assert.match(sent.at(-1).text,/not configured yet/);
     assert.equal(await kv.get("arx:business:123"),null);
   } finally { globalThis.fetch=originalFetch; }
