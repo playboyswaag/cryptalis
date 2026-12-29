@@ -13,3 +13,8 @@ id = "9df7804643b542c4b36b8efefaee830e"
 
 [triggers]
 crons = ["*/15 * * * *"]
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
