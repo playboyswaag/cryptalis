@@ -189,13 +189,15 @@ export async function handleArxWebhook(request, env) {
   history.push({role:"user",content:text.slice(0,3500)});
   try {
     try { await telegramCall(env.ARX_BOT_TOKEN,"sendChatAction",{chat_id:chat.id,action:"typing"}); } catch {}
+    console.info("ARX AI invocation started", {model:String(env.ARX_MODEL||"@cf/zai-org/glm-4.7-flash"), aiBinding:!!env.AI});
     const answer=await generateReply(env,language,history);
+    console.info("ARX AI invocation succeeded", {answerLength:answer.length});
     history.push({role:"assistant",content:answer});
     await env.SUBSCRIBERS.put(historyKey,JSON.stringify(history.slice(-12)),{expirationTtl:86400});
     await sendText(env,chat.id,answer);
   } catch(error) {
-    console.warn("ARX message handling failed: "+error.message);
-    try { await sendText(env,chat.id,copy.unavailable); } catch {}
+    console.error("ARX message handling failed", {name:String(error?.name||"Error"), message:String(error?.message||"Unknown error").slice(0,500), model:String(env.ARX_MODEL||"@cf/zai-org/glm-4.7-flash"), aiBinding:!!env.AI});
+    try { await sendText(env,chat.id,copy.unavailable); } catch(sendError) { console.error("ARX fallback delivery failed", {name:String(sendError?.name||"Error"),message:String(sendError?.message||"Unknown error").slice(0,300)}); }
   }
   return new Response("OK");
 }
