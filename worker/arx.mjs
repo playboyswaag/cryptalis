@@ -281,7 +281,7 @@ export async function handleArxWebhook(request, env) {
     catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
   }
-  if(/^\\/business(?:@\\w+)?(?:\\s|$)/i.test(text) || businessIntent(text)) {
+  if(/^\/business(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
     try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
     catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
