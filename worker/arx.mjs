@@ -276,14 +276,6 @@ export async function handleArxWebhook(request, env) {
     try { await sendText(env,chat.id,idText); } catch {}
     return new Response("OK");
   }
-  const bucket=Math.floor(Date.now()/60000);
-  const rateKey="arx:rate:"+from.id+":"+bucket;
-  const count=Number(await env.SUBSCRIBERS.get(rateKey)||"0");
-  if(count>=8) {
-    try { await sendText(env,chat.id,copy.rate); } catch {}
-    return new Response("OK");
-  }
-  await env.SUBSCRIBERS.put(rateKey,String(count+1),{expirationTtl:120});
   const businessKey="arx:business:"+from.id;
   let businessState=null;
   try { const raw=await env.SUBSCRIBERS.get(businessKey); if(raw) businessState=JSON.parse(raw); } catch {}
