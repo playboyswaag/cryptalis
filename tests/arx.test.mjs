@@ -6,6 +6,7 @@ class MemoryKV {
   constructor(values={}) { this.values=new Map(Object.entries(values)); }
   async get(key) { return this.values.get(key) ?? null; }
   async put(key,value) { this.values.set(key,String(value)); }
+  async delete(key) { this.values.delete(key); }
 }
 function request(update, secret="secret") {
   return new Request("https://worker.example/arx/webhook",{
@@ -92,5 +93,59 @@ test("ARX setup registers the protected Telegram webhook URL", async () => {
     assert.equal(call.body.url,"https://worker.example/arx/webhook");
     assert.equal(call.body.secret_token,"webhook-secret");
     assert.deepEqual(call.body.allowed_updates,["message"]);
+  } finally { globalThis.fetch=originalFetch; }
+});
+
+
+test("ARX collects a consented business inquiry and sends it only to the configured owner", async () => {
+  const kv=new MemoryKV();
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",ARX_OWNER_CHAT_ID:"999",SUBSCRIBERS:kv};
+  const originalFetch=globalThis.fetch;
+  const sent=[];
+  globalThis.fetch=async (url,init={})=>{
+    const body=init.body?JSON.parse(init.body):{};
+    if(String(url).includes("api.telegram.org")) {
+      sent.push({method:String(url).split("/").pop(),chatId:String(body.chat_id),text:body.text||""});
+      return Response.json({ok:true,result:{}});
+    }
+    return Response.json({ok:true,result:{}});
+  };
+  const send=async (text,id)=>{
+    const update=telegramUpdate(text,id,"en");
+    update.message.from.username="prospect_user";
+    return handleArxWebhook(request(update),env);
+  };
+  try {
+    await send("/business",10);
+    assert.ok(sent.at(-1).text.includes("Reply YES"));
+    await send("YES",11);
+    await send("Strategic partnership",12);
+    await send("We would like to integrate CRYPTALIS into our Web3 security platform.",13);
+    await send("partner@example.com",14);
+    const ownerMessage=sent.find(x=>x.chatId==="999"&&x.text.includes("NEW BUSINESS INQUIRY"));
+    assert.ok(ownerMessage);
+    assert.match(ownerMessage.text,/Strategic partnership/);
+    assert.match(ownerMessage.text,/integrate CRYPTALIS/);
+    assert.match(ownerMessage.text,/partner@example\\.com/);
+    assert.match(ownerMessage.text,/@prospect_user/);
+    assert.ok(sent.some(x=>x.chatId==="123"&&x.text.includes("has been sent")));
+    assert.equal(await kv.get("arx:business:123"),null);
+  } finally { globalThis.fetch=originalFetch; }
+});
+
+test("ARX does not collect business details before the owner inbox is configured", async () => {
+  const kv=new MemoryKV();
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",SUBSCRIBERS:kv};
+  const originalFetch=globalThis.fetch;
+  const sent=[];
+  globalThis.fetch=async (url,init={})=>{
+    const body=init.body?JSON.parse(init.body):{};
+    sent.push({chatId:String(body.chat_id),text:body.text||""});
+    return Response.json({ok:true,result:{}});
+  };
+  try {
+    await handleArxWebhook(request(telegramUpdate("We want to discuss a partnership",20,"en")),env);
+    assert.match(sent.at(-1).text,/not configured yet/);
+    assert.equal(await kv.get("arx:business:123"),null);
   } finally { globalThis.fetch=originalFetch; }
 });
