@@ -43,7 +43,7 @@ test("ARX uses the language selected in the Mini App instead of Telegram's local
     assert.equal(ai.model,"@cf/zai-org/glm-4.7-flash");
     assert.match(ai.body.messages[0].content,/Russian/);
     assert.equal(ai.body.messages.at(-1).content,"Привет");
-    assert.ok(calls.some(x=>x.url.includes("sendMessage")&&x.body.text==="Привет! Я ARX."));
+    assert.ok(calls.some(x=>String(x.url||"").includes("sendMessage")&&x.body?.text==="Привет! Я ARX."));
     assert.equal(JSON.parse(await kv.get("arx:history:123")).at(-1).content,"Привет! Я ARX.");
   } finally { globalThis.fetch=originalFetch; }
 });
@@ -79,7 +79,7 @@ test("ARX ignores duplicate Telegram update IDs", async () => {
 });
 
 test("ARX setup registers the protected Telegram webhook URL", async () => {
-  const env={MONITOR_SECRET:"monitor-secret",ARX_BOT_TOKEN:"arx-token",ARX_WEBHOOK_SECRET:"webhook-secret"};
+  const env={ARX_SETUP_SECRET:"setup-secret",ARX_BOT_TOKEN:"arx-token",ARX_WEBHOOK_SECRET:"webhook-secret"};
   const originalFetch=globalThis.fetch;
   let call;
   globalThis.fetch=async (url,init={})=>{
@@ -87,7 +87,7 @@ test("ARX setup registers the protected Telegram webhook URL", async () => {
     return Response.json({ok:true,result:true});
   };
   try {
-    const req=new Request("https://worker.example/arx/setup",{method:"POST",headers:{Authorization:"Bearer monitor-secret"}});
+    const req=new Request("https://worker.example/arx/setup",{method:"POST",headers:{Authorization:"Bearer setup-secret"}});
     const response=await (await import("../worker/arx.mjs")).handleArxSetup(req,env);
     assert.equal(response.status,200);
     assert.equal(call.body.url,"https://worker.example/arx/webhook");
