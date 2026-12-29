@@ -101,6 +101,80 @@ For issues requiring account-specific human intervention, direct the user to the
 If asked who you are, say you are ARX, CRYPTALIS's AI assistant.
 `;
 
+const BUSINESS_COPY = {
+  en:{consent:"💼 I can pass your business proposal to the CRYPTALIS team. If you continue, the proposal details and contact information you provide here will be sent to the team. Your Telegram username may be included so they can reply. Do not send passwords, private keys or seed phrases.\n\nReply YES to continue or /cancel to stop.",type:"What is the proposal about? For example: partnership, integration, investment, media, or another business inquiry.",details:"Please describe your proposal in a few sentences (up to 1,200 characters).",contact:"How can the CRYPTALIS team contact you? Send a Telegram @username or business email.",done:"Thank you. Your business inquiry has been sent to the CRYPTALIS team.",cancel:"Your business inquiry was cancelled.",unavailable:"The business inquiry inbox is not configured yet. Please contact @CryptalisSupportBot.",yes:["yes","y","ok","да","ага","sí","si","ja","oui","sim","evet","نعم","हाँ"],no:["no","нет","не","non","nein","não","hayır","لا","नहीं"]},
+  ru:{consent:"💼 Я могу передать твоё деловое предложение команде CRYPTALIS. Если продолжишь, описание предложения и контакт, которые ты укажешь здесь, будут отправлены команде. Твой Telegram username также может быть приложен, чтобы команда могла ответить. Не отправляй пароли, приватные ключи или seed phrase.\n\nОтветь ДА, чтобы продолжить, или /cancel для отмены.",type:"О чём предложение? Например: партнёрство, интеграция, инвестиции, медиа или другой деловой запрос.",details:"Опиши предложение в нескольких предложениях (до 1 200 символов).",contact:"Как команде CRYPTALIS связаться с тобой? Укажи Telegram @username или рабочую почту.",done:"Спасибо! Деловое предложение отправлено команде CRYPTALIS.",cancel:"Деловая заявка отменена.",unavailable:"Приём деловых заявок пока не настроен. Напиши в @CryptalisSupportBot.",yes:["да","ага","конечно","yes","y","sí","si","ja","oui","sim","evet","نعم","हाँ"],no:["нет","не","no","non","nein","não","hayır","لا","नहीं"]},
+  es:{consent:"💼 Puedo enviar tu propuesta comercial al equipo de CRYPTALIS. Si continúas, los detalles y el contacto que compartas aquí se enviarán al equipo. También puede incluirse tu usuario de Telegram para que puedan responder. No envíes contraseñas, claves privadas ni frases semilla.\n\nResponde SÍ para continuar o /cancel para cancelar.",type:"¿De qué trata la propuesta? Por ejemplo: colaboración, integración, inversión, medios u otra consulta comercial.",details:"Describe tu propuesta brevemente (hasta 1.200 caracteres).",contact:"¿Cómo puede contactarte el equipo de CRYPTALIS? Indica tu @usuario de Telegram o correo profesional.",done:"Gracias. Tu consulta comercial se ha enviado al equipo de CRYPTALIS.",cancel:"Se canceló la consulta comercial.",unavailable:"La bandeja de consultas comerciales aún no está configurada. Contacta con @CryptalisSupportBot.",yes:["sí","si","yes","y","да","ja","oui","sim","evet","نعم","हाँ"],no:["no","нет","non","nein","não","hayır","لا","नहीं"]},
+  de:{consent:"💼 Ich kann deinen Geschäftsvorschlag an das CRYPTALIS-Team weiterleiten. Wenn du fortfährst, werden die hier angegebenen Vorschlagsdetails und Kontaktdaten an das Team gesendet. Dein Telegram-Benutzername kann ebenfalls beigefügt werden. Sende keine Passwörter, privaten Schlüssel oder Seed-Phrasen.\n\nAntworte JA oder /cancel zum Abbrechen.",type:"Worum geht es bei deinem Vorschlag? Zum Beispiel Partnerschaft, Integration, Investition, Medien oder eine andere Geschäftsanfrage.",details:"Beschreibe deinen Vorschlag in wenigen Sätzen (max. 1.200 Zeichen).",contact:"Wie kann das CRYPTALIS-Team dich erreichen? Sende deinen Telegram-@Nutzernamen oder deine geschäftliche E-Mail.",done:"Vielen Dank. Deine Geschäftsanfrage wurde an das CRYPTALIS-Team gesendet.",cancel:"Deine Geschäftsanfrage wurde abgebrochen.",unavailable:"Der Posteingang für Geschäftsanfragen ist noch nicht eingerichtet. Kontaktiere @CryptalisSupportBot.",yes:["ja","yes","y","да","sí","si","oui","sim","evet","نعم","हाँ"],no:["nein","no","нет","non","não","hayır","لا","नहीं"]},
+  fr:{consent:"💼 Je peux transmettre ta proposition commerciale à l’équipe CRYPTALIS. Si tu continues, les détails et coordonnées fournis ici seront envoyés à l’équipe. Ton nom d’utilisateur Telegram peut aussi être inclus pour permettre une réponse. N’envoie jamais de mot de passe, de clé privée ou de phrase de récupération.\n\nRéponds OUI pour continuer ou /cancel pour annuler.",type:"Quel est le sujet de ta proposition ? Par exemple : partenariat, intégration, investissement, médias ou autre demande commerciale.",details:"Décris brièvement ta proposition (1 200 caractères maximum).",contact:"Comment l’équipe CRYPTALIS peut-elle te contacter ? Indique ton @pseudo Telegram ou ton e-mail professionnel.",done:"Merci. Ta demande commerciale a été envoyée à l’équipe CRYPTALIS.",cancel:"Ta demande commerciale a été annulée.",unavailable:"La réception des demandes commerciales n’est pas encore configurée. Contacte @CryptalisSupportBot.",yes:["oui","yes","y","да","sí","si","ja","sim","evet","نعم","हाँ"],no:["non","no","нет","nein","não","hayır","لا","नहीं"]},
+  pt:{consent:"💼 Posso encaminhar sua proposta comercial à equipe CRYPTALIS. Se continuar, os detalhes e contatos informados aqui serão enviados à equipe. Seu usuário do Telegram também poderá ser incluído para que possam responder. Não envie senhas, chaves privadas ou frases-semente.\n\nResponda SIM para continuar ou /cancel para cancelar.",type:"Sobre o que é a proposta? Por exemplo: parceria, integração, investimento, mídia ou outra consulta comercial.",details:"Descreva sua proposta brevemente (até 1.200 caracteres).",contact:"Como a equipe CRYPTALIS pode entrar em contato? Informe seu @usuário do Telegram ou e-mail profissional.",done:"Obrigado. Sua consulta comercial foi enviada à equipe CRYPTALIS.",cancel:"Sua consulta comercial foi cancelada.",unavailable:"A caixa de consultas comerciais ainda não está configurada. Fale com @CryptalisSupportBot.",yes:["sim","yes","y","да","sí","si","ja","oui","evet","نعم","हाँ"],no:["não","nao","no","нет","non","nein","hayır","لا","नहीं"]},
+  tr:{consent:"💼 İş teklifini CRYPTALIS ekibine iletebilirim. Devam edersen burada paylaştığın teklif ve iletişim bilgileri ekibe gönderilir. Yanıt verebilmeleri için Telegram kullanıcı adın da eklenebilir. Şifre, özel anahtar veya seed phrase gönderme.\n\nDevam etmek için EVET, iptal için /cancel yaz.",type:"Teklifin hangi konuda? Örneğin ortaklık, entegrasyon, yatırım, medya veya başka bir iş talebi.",details:"Teklifini birkaç cümleyle açıkla (en fazla 1.200 karakter).",contact:"CRYPTALIS ekibi sana nasıl ulaşabilir? Telegram @kullanıcı_adını veya iş e-postanı yaz.",done:"Teşekkürler. İş talebin CRYPTALIS ekibine gönderildi.",cancel:"İş talebin iptal edildi.",unavailable:"İş talepleri gelen kutusu henüz yapılandırılmadı. @CryptalisSupportBot ile iletişime geç.",yes:["evet","yes","y","да","sí","si","ja","oui","sim","نعم","हाँ"],no:["hayır","hayir","no","нет","non","nein","não","لا","नहीं"]},
+  zh:{consent:"💼 我可以将你的商务提案转交给 CRYPTALIS 团队。继续后，你在此提供的提案详情和联系方式将发送给团队。也可能附上你的 Telegram 用户名，以便团队回复。请勿发送密码、私钥或助记词。\n\n回复“是”继续，或发送 /cancel 取消。",type:"你的提案涉及什么？例如合作、集成、投资、媒体或其他商务咨询。",details:"请用几句话介绍你的提案（最多 1,200 个字符）。",contact:"CRYPTALIS 团队如何联系你？请提供 Telegram @用户名或商务邮箱。",done:"谢谢。你的商务咨询已发送给 CRYPTALIS 团队。",cancel:"商务咨询已取消。",unavailable:"商务咨询收件箱尚未配置。请联系 @CryptalisSupportBot。",yes:["是","好的","yes","y","да","sí","si","ja","oui","sim","evet","نعم","हाँ"],no:["否","不是","no","нет","non","nein","não","hayır","لا","नहीं"]},
+  ar:{consent:"💼 يمكنني إرسال عرضك التجاري إلى فريق CRYPTALIS. إذا تابعت، فسيتم إرسال تفاصيل العرض ومعلومات الاتصال التي تقدمها هنا إلى الفريق. وقد يُرفق اسم مستخدم Telegram الخاص بك ليتمكنوا من الرد. لا ترسل كلمات مرور أو مفاتيح خاصة أو عبارة الاسترداد.\n\nأجب بنعم للمتابعة أو /cancel للإلغاء.",type:"ما موضوع العرض؟ مثل الشراكة أو التكامل أو الاستثمار أو الإعلام أو استفسار تجاري آخر.",details:"يرجى وصف عرضك بإيجاز (حتى 1200 حرف).",contact:"كيف يمكن لفريق CRYPTALIS التواصل معك؟ أرسل اسم مستخدم Telegram أو بريدك المهني.",done:"شكرًا لك. تم إرسال استفسارك التجاري إلى فريق CRYPTALIS.",cancel:"تم إلغاء الاستفسار التجاري.",unavailable:"لم يتم إعداد صندوق الاستفسارات التجارية بعد. تواصل مع @CryptalisSupportBot.",yes:["نعم","yes","y","да","sí","si","ja","oui","sim","evet","हाँ"],no:["لا","no","нет","non","nein","não","hayır","नहीं"]},
+  hi:{consent:"💼 मैं आपका व्यावसायिक प्रस्ताव CRYPTALIS टीम को भेज सकता हूँ। आगे बढ़ने पर आपके द्वारा यहाँ दी गई प्रस्ताव की जानकारी और संपर्क विवरण टीम को भेजे जाएँगे। जवाब देने के लिए आपका Telegram यूज़रनेम भी शामिल हो सकता है। पासवर्ड, निजी कुंजी या seed phrase न भेजें।\n\nजारी रखने के लिए हाँ लिखें या रद्द करने के लिए /cancel भेजें।",type:"आपका प्रस्ताव किस बारे में है? जैसे साझेदारी, इंटीग्रेशन, निवेश, मीडिया या कोई अन्य व्यावसायिक पूछताछ।",details:"कृपया अपना प्रस्ताव कुछ वाक्यों में बताएँ (अधिकतम 1,200 अक्षर)।",contact:"CRYPTALIS टीम आपसे कैसे संपर्क कर सकती है? अपना Telegram @username या व्यावसायिक ईमेल भेजें।",done:"धन्यवाद। आपकी व्यावसायिक पूछताछ CRYPTALIS टीम को भेज दी गई है।",cancel:"आपकी व्यावसायिक पूछताछ रद्द कर दी गई।",unavailable:"व्यावसायिक पूछताछ इनबॉक्स अभी सेट नहीं है। @CryptalisSupportBot से संपर्क करें।",yes:["हाँ","हां","yes","y","да","sí","si","ja","oui","sim","evet","نعم"],no:["नहीं","no","нет","non","nein","não","hayır","لا"]}
+};
+function businessIntent(text) {
+  return /(?:business\s*(?:inquir|propos|offer)|(?:interested|looking)\s+in\s+(?:a\s+)?partnership|propose\s+(?:a\s+)?partnership|partner\s+with\s+you|let'?s\s+collaborate|investment\s*(?:propos|inquir)|сотрудничать|сотрудничеств[оа]|партн[её]рств[оа]|делов(?:ое|ому|ым)?\s+предлож|инвестиц(?:ия|ион)|предлагаем\s+сотруднич|предлагаю\s+сотруднич|colaboración\s+(?:comercial|empresarial)|propuesta\s+comercial|geschäftsanfrag|partnerschaft\s+anbieten|zusammenarbeiten|partenariat\s+commercial|proposition\s+commerciale|parceria\s+comercial|proposta\s+comercial|iş\s*birliği\s+(?:teklif|öner)|ortaklık\s+teklif|合作提案|商务提案|寻求合作|شراكة\s+تجارية|عرض\s+تجاري|साझेदारी\s+का\s+प्रस्ताव|व्यावसायिक\s+प्रस्ताव)/i.test(text);
+}
+async function startBusinessInquiry(env, chatId, userId, language) {
+  const copy=BUSINESS_COPY[language]||BUSINESS_COPY.en;
+  if(!env.ARX_OWNER_CHAT_ID) {
+    await sendText(env,chatId,copy.unavailable);
+    return;
+  }
+  await env.SUBSCRIBERS.put("arx:business:"+userId,JSON.stringify({stage:"consent",language,startedAt:Date.now()}),{expirationTtl:3600});
+  await sendText(env,chatId,copy.consent);
+}
+async function handleBusinessInquiry(env, chatId, from, language, text, state) {
+  const copy=BUSINESS_COPY[state.language]||BUSINESS_COPY[language]||BUSINESS_COPY.en;
+  const key="arx:business:"+from.id;
+  const value=text.trim();
+  if(/^\/cancel(?:@\w+)?$/i.test(value)) {
+    await env.SUBSCRIBERS.delete(key);
+    await sendText(env,chatId,copy.cancel);
+    return true;
+  }
+  if(state.stage==="consent") {
+    const normalized=value.toLowerCase();
+    if(copy.no.includes(normalized)) {
+      await env.SUBSCRIBERS.delete(key);
+      await sendText(env,chatId,copy.cancel);
+      return true;
+    }
+    if(!copy.yes.includes(normalized)) {
+      await sendText(env,chatId,copy.consent);
+      return true;
+    }
+    await env.SUBSCRIBERS.put(key,JSON.stringify({...state,stage:"type"}),{expirationTtl:3600});
+    await sendText(env,chatId,copy.type);
+    return true;
+  }
+  if(!value || value.length>1200) {
+    await sendText(env,chatId,state.stage==="details"?copy.details:copy.contact);
+    return true;
+  }
+  if(state.stage==="type") {
+    await env.SUBSCRIBERS.put(key,JSON.stringify({...state,stage:"details",inquiryType:value.slice(0,160)}),{expirationTtl:3600});
+    await sendText(env,chatId,copy.details);
+    return true;
+  }
+  if(state.stage==="details") {
+    await env.SUBSCRIBERS.put(key,JSON.stringify({...state,stage:"contact",details:value.slice(0,1200)}),{expirationTtl:3600});
+    await sendText(env,chatId,copy.contact);
+    return true;
+  }
+  if(state.stage==="contact") {
+    const username=from.username?"@"+from.username:"not provided";
+    const notice=["💼 CRYPTALIS — NEW BUSINESS INQUIRY","Type: "+String(state.inquiryType||"Not provided"),"Proposal: "+String(state.details||"Not provided"),"Contact supplied: "+value.slice(0,240),"Telegram: "+username].join("\n\n");
+    await sendText(env,env.ARX_OWNER_CHAT_ID,notice);
+    await env.SUBSCRIBERS.delete(key);
+    await sendText(env,chatId,copy.done);
+    return true;
+  }
+  await env.SUBSCRIBERS.delete(key);
+  return false;
+}
+
 function json(data, status=200) {
   return new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8"}});
 }
@@ -197,6 +271,32 @@ export async function handleArxWebhook(request, env) {
     return new Response("OK");
   }
   await env.SUBSCRIBERS.put(rateKey,String(count+1),{expirationTtl:120});
+  if(/^\/myid(?:@\w+)?(?:\s|$)/i.test(text)) {
+    const idText=language==="ru"?"Твой Telegram ID: "+String(from.id)+"\nДобавь его в Cloudflare как Worker secret ARX_OWNER_CHAT_ID. Не публикуй его в открытом доступе.":"Your Telegram ID: "+String(from.id)+"\nAdd it in Cloudflare as the Worker secret ARX_OWNER_CHAT_ID. Do not post it publicly.";
+    try { await sendText(env,chat.id,idText); } catch {}
+    return new Response("OK");
+  }
+  const bucket=Math.floor(Date.now()/60000);
+  const rateKey="arx:rate:"+from.id+":"+bucket;
+  const count=Number(await env.SUBSCRIBERS.get(rateKey)||"0");
+  if(count>=8) {
+    try { await sendText(env,chat.id,copy.rate); } catch {}
+    return new Response("OK");
+  }
+  await env.SUBSCRIBERS.put(rateKey,String(count+1),{expirationTtl:120});
+  const businessKey="arx:business:"+from.id;
+  let businessState=null;
+  try { const raw=await env.SUBSCRIBERS.get(businessKey); if(raw) businessState=JSON.parse(raw); } catch {}
+  if(businessState) {
+    try { await handleBusinessInquiry(env,chat.id,from,language,text,businessState); }
+    catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
+    return new Response("OK");
+  }
+  if(/^\/business(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
+    try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
+    catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
+    return new Response("OK");
+  }
   const historyKey="arx:history:"+from.id;
   let history=[];
   try {
