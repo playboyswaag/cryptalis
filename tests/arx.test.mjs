@@ -152,7 +152,7 @@ test("ARX does not collect business details before the owner inbox is configured
 });
 
 
-test("ARX start screen shows Business and Help buttons; Business opens the inquiry flow", async () => {
+test("ARX start asks for a flagged language choice, then shows localized Business and Help buttons", async () => {
   const kv=new MemoryKV();
   const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",ARX_OWNER_CHAT_ID:"999",SUBSCRIBERS:kv};
   const originalFetch=globalThis.fetch;
@@ -167,17 +167,47 @@ test("ARX start screen shows Business and Help buttons; Business opens the inqui
   };
   try {
     await handleArxWebhook(request(telegramUpdate("/start",30,"en")),env);
-    const welcome=sent.find(x=>x.body.text?.includes("I'm ARX"));
-    assert.ok(welcome);
-    assert.deepEqual(welcome.body.reply_markup.keyboard,[[{text:"💼 Business"},{text:"🆘 Help"}]]);
-    assert.equal(welcome.body.reply_markup.is_persistent,true);
+    const prompt=sent.at(-1).body;
+    assert.match(prompt.text,/choose your language/i);
+    assert.equal(prompt.reply_markup.keyboard.length,5);
+    assert.deepEqual(prompt.reply_markup.keyboard[0],[{text:"🇬🇧 English"},{text:"🇷🇺 Русский"}]);
+    assert.deepEqual(prompt.reply_markup.keyboard[4],[{text:"🇸🇦 العربية"},{text:"🇮🇳 हिन्दी"}]);
+    assert.equal(await kv.get("arx:awaiting-language:123"),"1");
 
-    await handleArxWebhook(request(telegramUpdate("💼 Business",31,"en")),env);
+    await handleArxWebhook(request(telegramUpdate("🇬🇧 English",31,"en")),env);
+    const welcome=sent.at(-1).body;
+    assert.ok(welcome.text.includes("I'm ARX"));
+    assert.deepEqual(welcome.reply_markup.keyboard,[[{text:"💼 Business"},{text:"🆘 Help"}]]);
+    assert.equal(welcome.reply_markup.is_persistent,true);
+    assert.equal(JSON.parse(await kv.get("subscriber:123")).language,"en");
+    assert.equal(await kv.get("arx:awaiting-language:123"),null);
+
+    await handleArxWebhook(request(telegramUpdate("💼 Business",32,"en")),env);
     assert.match(sent.at(-1).body.text,/Reply YES to continue/);
     assert.equal(JSON.parse(await kv.get("arx:business:123")).stage,"consent");
 
-    await handleArxWebhook(request(telegramUpdate("🆘 Help",32,"en")),env);
+    await handleArxWebhook(request(telegramUpdate("🆘 Help",33,"en")),env);
     assert.match(sent.at(-1).body.text,/I'm ARX/);
     assert.ok(sent.at(-1).body.reply_markup);
+  } finally { globalThis.fetch=originalFetch; }
+});
+
+
+test("ARX saves a selected non-English language and localizes the menu", async () => {
+  const kv=new MemoryKV();
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",SUBSCRIBERS:kv};
+  const originalFetch=globalThis.fetch;
+  const sent=[];
+  globalThis.fetch=async (url,init={})=>{
+    const body=init.body?JSON.parse(init.body):{};
+    sent.push({body});
+    return Response.json({ok:true,result:{}});
+  };
+  try {
+    await handleArxWebhook(request(telegramUpdate("/start",40,"en")),env);
+    await handleArxWebhook(request(telegramUpdate("🇷🇺 Русский",41,"en")),env);
+    assert.equal(JSON.parse(await kv.get("subscriber:123")).language,"ru");
+    assert.deepEqual(sent.at(-1).body.reply_markup.keyboard,[[{text:"💼 Бизнес"},{text:"🆘 Помощь"}]]);
+    assert.match(sent.at(-1).body.text,/Привет!/);
   } finally { globalThis.fetch=originalFetch; }
 });
