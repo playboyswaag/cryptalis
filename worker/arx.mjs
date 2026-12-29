@@ -257,19 +257,6 @@ export async function handleArxWebhook(request, env) {
   const language=await selectedLanguage(env,String(from.id),from.language_code);
   const copy=COPY[language]||COPY.en;
   const text=typeof message.text==="string"?message.text.trim():"";
-  if(/^\\/business(?:@\\w+)?(?:\\s|$)/i.test(text) || businessIntent(text)) {
-    try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
-    catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
-    return new Response("OK");
-  }
-  const businessKey="arx:business:"+from.id;
-  let businessState=null;
-  try { const raw=await env.SUBSCRIBERS.get(businessKey); if(raw) businessState=JSON.parse(raw); } catch {}
-  if(businessState) {
-    try { await handleBusinessInquiry(env,chat.id,from,language,text,businessState); }
-    catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
-    return new Response("OK");
-  }
   if(!text) {
     try { await sendText(env,chat.id,copy.unsupported); } catch(error) { console.warn("ARX Telegram reply failed: "+error.message); }
     return new Response("OK");
@@ -286,6 +273,19 @@ export async function handleArxWebhook(request, env) {
     return new Response("OK");
   }
   await env.SUBSCRIBERS.put(rateKey,String(count+1),{expirationTtl:120});
+  const businessKey="arx:business:"+from.id;
+  let businessState=null;
+  try { const raw=await env.SUBSCRIBERS.get(businessKey); if(raw) businessState=JSON.parse(raw); } catch {}
+  if(businessState) {
+    try { await handleBusinessInquiry(env,chat.id,from,language,text,businessState); }
+    catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
+    return new Response("OK");
+  }
+  if(/^\\/business(?:@\\w+)?(?:\\s|$)/i.test(text) || businessIntent(text)) {
+    try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
+    catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
+    return new Response("OK");
+  }
   const historyKey="arx:history:"+from.id;
   let history=[];
   try {
