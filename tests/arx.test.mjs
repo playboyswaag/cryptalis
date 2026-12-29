@@ -150,3 +150,34 @@ test("ARX does not collect business details before the owner inbox is configured
     assert.equal(await kv.get("arx:business:123"),null);
   } finally { globalThis.fetch=originalFetch; }
 });
+
+
+test("ARX start screen shows Business and Help buttons; Business opens the inquiry flow", async () => {
+  const kv=new MemoryKV();
+  const env={ARX_WEBHOOK_SECRET:"secret",ARX_BOT_TOKEN:"bot",ARX_OWNER_CHAT_ID:"999",SUBSCRIBERS:kv};
+  const originalFetch=globalThis.fetch;
+  const sent=[];
+  globalThis.fetch=async (url,init={})=>{
+    const body=init.body?JSON.parse(init.body):{};
+    if(String(url).includes("api.telegram.org")) {
+      sent.push({method:String(url).split("/").pop(),chatId:String(body.chat_id),body});
+      return Response.json({ok:true,result:{}});
+    }
+    return Response.json({ok:true,result:{}});
+  };
+  try {
+    await handleArxWebhook(request(telegramUpdate("/start",30,"en")),env);
+    const welcome=sent.find(x=>x.body.text?.includes("I'm ARX"));
+    assert.ok(welcome);
+    assert.deepEqual(welcome.body.reply_markup.keyboard,[[{text:"💼 Business"},{text:"🆘 Help"}]]);
+    assert.equal(welcome.body.reply_markup.is_persistent,true);
+
+    await handleArxWebhook(request(telegramUpdate("💼 Business",31,"en")),env);
+    assert.match(sent.at(-1).body.text,/Reply YES to continue/);
+    assert.equal(JSON.parse(await kv.get("arx:business:123")).stage,"consent");
+
+    await handleArxWebhook(request(telegramUpdate("🆘 Help",32,"en")),env);
+    assert.match(sent.at(-1).body.text,/I'm ARX/);
+    assert.ok(sent.at(-1).body.reply_markup);
+  } finally { globalThis.fetch=originalFetch; }
+});

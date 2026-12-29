@@ -200,10 +200,22 @@ async function telegramCall(token, method, body) {
   if(!response.ok || result.ok!==true) throw new Error(result.description||"Telegram API request failed");
   return result.result;
 }
-async function sendText(env, chatId, text) {
+const ARX_MENU_KEYBOARD = {
+  keyboard:[[
+    {text:"💼 Business"},
+    {text:"🆘 Help"}
+  ]],
+  resize_keyboard:true,
+  is_persistent:true,
+  one_time_keyboard:false,
+  input_field_placeholder:"Choose a direction"
+};
+async function sendText(env, chatId, text, replyMarkup=null) {
   const safe=String(text||"").trim() || "…";
   for(let i=0;i<safe.length;i+=3900) {
-    await telegramCall(env.ARX_BOT_TOKEN,"sendMessage",{chat_id:chatId,text:safe.slice(i,i+3900),disable_web_page_preview:true});
+    const body={chat_id:chatId,text:safe.slice(i,i+3900),disable_web_page_preview:true};
+    if(replyMarkup) body.reply_markup=replyMarkup;
+    await telegramCall(env.ARX_BOT_TOKEN,"sendMessage",body);
   }
 }
 function extractOutputText(payload) {
@@ -259,8 +271,8 @@ export async function handleArxWebhook(request, env) {
     try { await sendText(env,chat.id,copy.unsupported); } catch(error) { console.warn("ARX Telegram reply failed: "+error.message); }
     return new Response("OK");
   }
-  if(/^\/start(?:@\w+)?(?:\s|$)/i.test(text) || /^\/help(?:@\w+)?(?:\s|$)/i.test(text)) {
-    try { await sendText(env,chat.id,copy.welcome); } catch(error) { console.warn("ARX welcome delivery failed: "+error.message); }
+  if(/^\/start(?:@\w+)?(?:\s|$)/i.test(text) || /^\/help(?:@\w+)?(?:\s|$)/i.test(text) || text==="🆘 Help") {
+    try { await sendText(env,chat.id,copy.welcome,ARX_MENU_KEYBOARD); } catch(error) { console.warn("ARX welcome delivery failed: "+error.message); }
     return new Response("OK");
   }
   const bucket=Math.floor(Date.now()/60000);
@@ -284,7 +296,7 @@ export async function handleArxWebhook(request, env) {
     catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
   }
-  if(/^\/(?:business|bussines|busines|buisness)(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
+  if(text==="💼 Business" || /^\/(?:business|bussines|busines|buisness)(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
     try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
     catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
