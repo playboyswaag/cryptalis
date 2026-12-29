@@ -166,8 +166,7 @@ async function handleBusinessInquiry(env, chatId, from, language, text, state) {
   }
   if(state.stage==="contact") {
     const username=from.username?"@"+from.username:"not provided";
-    const name=[from.first_name,from.last_name].filter(Boolean).join(" ")||"Not provided";
-    const notice=["💼 CRYPTALIS — NEW BUSINESS INQUIRY","Type: "+String(state.inquiryType||"Not provided"),"Proposal: "+String(state.details||"Not provided"),"Contact supplied: "+value.slice(0,240),"Telegram: "+username,"Telegram user ID: "+String(from.id),"Name: "+name].join("\n\n");
+    const notice=["💼 CRYPTALIS — NEW BUSINESS INQUIRY","Type: "+String(state.inquiryType||"Not provided"),"Proposal: "+String(state.details||"Not provided"),"Contact supplied: "+value.slice(0,240),"Telegram: "+username].join("\n\n");
     await sendText(env,env.ARX_OWNER_CHAT_ID,notice);
     await env.SUBSCRIBERS.delete(key);
     await sendText(env,chatId,copy.done);
