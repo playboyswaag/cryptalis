@@ -200,16 +200,59 @@ async function telegramCall(token, method, body) {
   if(!response.ok || result.ok!==true) throw new Error(result.description||"Telegram API request failed");
   return result.result;
 }
-const ARX_MENU_KEYBOARD = {
-  keyboard:[[
-    {text:"💼 Business"},
-    {text:"🆘 Help"}
-  ]],
-  resize_keyboard:true,
-  is_persistent:true,
-  one_time_keyboard:false,
-  input_field_placeholder:"Choose a direction"
+const LANGUAGE_OPTIONS = [
+  ["en","🇬🇧 English"],["ru","🇷🇺 Русский"],["es","🇪🇸 Español"],["de","🇩🇪 Deutsch"],
+  ["fr","🇫🇷 Français"],["pt","🇵🇹 Português"],["tr","🇹🇷 Türkçe"],["zh","🇨🇳 中文"],
+  ["ar","🇸🇦 العربية"],["hi","🇮🇳 हिन्दी"]
+];
+const LANGUAGE_PROMPTS = {
+  en:"🌐 Please choose your language:",
+  ru:"🌐 Пожалуйста, выбери язык:",
+  es:"🌐 Elige tu idioma:",
+  de:"🌐 Bitte wähle deine Sprache:",
+  fr:"🌐 Choisis ta langue :",
+  pt:"🌐 Escolha seu idioma:",
+  tr:"🌐 Lütfen dilini seç:",
+  zh:"🌐 请选择你的语言：",
+  ar:"🌐 يُرجى اختيار لغتك:",
+  hi:"🌐 कृपया अपनी भाषा चुनें:"
 };
+const MENU_LABELS = {
+  en:{business:"💼 Business",help:"🆘 Help",placeholder:"Choose a direction"},
+  ru:{business:"💼 Бизнес",help:"🆘 Помощь",placeholder:"Выберите раздел"},
+  es:{business:"💼 Negocios",help:"🆘 Ayuda",placeholder:"Elige una opción"},
+  de:{business:"💼 Geschäft",help:"🆘 Hilfe",placeholder:"Thema auswählen"},
+  fr:{business:"💼 Affaires",help:"🆘 Aide",placeholder:"Choisir une option"},
+  pt:{business:"💼 Negócios",help:"🆘 Ajuda",placeholder:"Escolha uma opção"},
+  tr:{business:"💼 İş",help:"🆘 Yardım",placeholder:"Bir seçenek seç"},
+  zh:{business:"💼 商务",help:"🆘 帮助",placeholder:"请选择"},
+  ar:{business:"💼 الأعمال",help:"🆘 مساعدة",placeholder:"اختر خيارًا"},
+  hi:{business:"💼 व्यवसाय",help:"🆘 सहायता",placeholder:"एक विकल्प चुनें"}
+};
+function languageKeyboard() {
+  return {
+    keyboard:Array.from({length:5},(_,i)=>[
+      {text:LANGUAGE_OPTIONS[i*2][1]},
+      {text:LANGUAGE_OPTIONS[i*2+1][1]}
+    ]),
+    resize_keyboard:true,
+    one_time_keyboard:true,
+    input_field_placeholder:"Language / Язык"
+  };
+}
+function languageFromButton(text) {
+  return LANGUAGE_OPTIONS.find(([,label])=>label===text)?.[0]||null;
+}
+function menuKeyboard(language) {
+  const labels=MENU_LABELS[language]||MENU_LABELS.en;
+  return {
+    keyboard:[[{text:labels.business},{text:labels.help}]],
+    resize_keyboard:true,
+    is_persistent:true,
+    one_time_keyboard:false,
+    input_field_placeholder:labels.placeholder
+  };
+}
 async function sendText(env, chatId, text, replyMarkup=null) {
   const safe=String(text||"").trim() || "…";
   for(let i=0;i<safe.length;i+=3900) {
@@ -271,8 +314,34 @@ export async function handleArxWebhook(request, env) {
     try { await sendText(env,chat.id,copy.unsupported); } catch(error) { console.warn("ARX Telegram reply failed: "+error.message); }
     return new Response("OK");
   }
-  if(/^\/start(?:@\w+)?(?:\s|$)/i.test(text) || /^\/help(?:@\w+)?(?:\s|$)/i.test(text) || text==="🆘 Help") {
-    try { await sendText(env,chat.id,copy.welcome,ARX_MENU_KEYBOARD); } catch(error) { console.warn("ARX welcome delivery failed: "+error.message); }
+  if(/^\/start(?:@\w+)?(?:\s|$)/i.test(text)) {
+    try {
+      await env.SUBSCRIBERS.put("arx:awaiting-language:"+from.id,"1",{expirationTtl:1800});
+      await sendText(env,chat.id,LANGUAGE_PROMPTS[language]||LANGUAGE_PROMPTS.en,languageKeyboard());
+    } catch(error) { console.warn("ARX language prompt delivery failed: "+error.message); }
+    return new Response("OK");
+  }
+  const awaitingLanguage=await env.SUBSCRIBERS.get("arx:awaiting-language:"+from.id);
+  if(awaitingLanguage) {
+    const chosen=languageFromButton(text);
+    if(!chosen) {
+      await sendText(env,chat.id,LANGUAGE_PROMPTS[language]||LANGUAGE_PROMPTS.en,languageKeyboard());
+      return new Response("OK");
+    }
+    const subscriberKey="subscriber:"+from.id;
+    let subscriber={};
+    try { subscriber=JSON.parse(await env.SUBSCRIBERS.get(subscriberKey)||"{}"); } catch {}
+    await env.SUBSCRIBERS.put(subscriberKey,JSON.stringify({
+      ...subscriber,chatId:String(from.id),language:chosen,updatedAt:new Date().toISOString()
+    }));
+    await env.SUBSCRIBERS.delete("arx:awaiting-language:"+from.id);
+    const chosenCopy=COPY[chosen]||COPY.en;
+    await sendText(env,chat.id,chosenCopy.welcome,menuKeyboard(chosen));
+    return new Response("OK");
+  }
+  const menuLabels=MENU_LABELS[language]||MENU_LABELS.en;
+  if(/^\/help(?:@\w+)?(?:\s|$)/i.test(text) || text===menuLabels.help || text==="🆘 Help") {
+    try { await sendText(env,chat.id,copy.welcome,menuKeyboard(language)); } catch(error) { console.warn("ARX welcome delivery failed: "+error.message); }
     return new Response("OK");
   }
   const bucket=Math.floor(Date.now()/60000);
@@ -296,7 +365,7 @@ export async function handleArxWebhook(request, env) {
     catch(error) { console.error("ARX business inquiry handling failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
   }
-  if(text==="💼 Business" || /^\/(?:business|bussines|busines|buisness)(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
+  if(text===menuLabels.business || text==="💼 Business" || /^\/(?:business|bussines|busines|buisness)(?:@\w+)?(?:\s|$)/i.test(text) || businessIntent(text)) {
     try { await startBusinessInquiry(env,chat.id,String(from.id),language); }
     catch(error) { console.error("ARX business inquiry start failed", {message:String(error?.message||"Unknown error").slice(0,300)}); try { await sendText(env,chat.id,copy.unavailable); } catch {} }
     return new Response("OK");
