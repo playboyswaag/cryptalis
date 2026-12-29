@@ -126,7 +126,7 @@ test("ARX collects a consented business inquiry and sends it only to the configu
     assert.ok(ownerMessage);
     assert.match(ownerMessage.text,/Strategic partnership/);
     assert.match(ownerMessage.text,/integrate CRYPTALIS/);
-    assert.match(ownerMessage.text,/partner@example\\.com/);
+    assert.match(ownerMessage.text,/partner@example\.com/);
     assert.match(ownerMessage.text,/@prospect_user/);
     assert.ok(sent.some(x=>x.chatId==="123"&&x.text.includes("has been sent")));
     assert.equal(await kv.get("arx:business:123"),null);
