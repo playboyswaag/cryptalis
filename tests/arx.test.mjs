@@ -116,7 +116,7 @@ test("ARX collects a consented business inquiry and sends it only to the configu
     return handleArxWebhook(request(update),env);
   };
   try {
-    await send("/business",10);
+    await send("/bussines",10);
     assert.ok(sent.at(-1).text.includes("Reply YES"));
     await send("YES",11);
     await send("Strategic partnership",12);
