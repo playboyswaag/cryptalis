@@ -97,7 +97,7 @@ function validateBitcoinAddress(address) {
   return base58.test(address);
 }
 function validateTonAddress(address) {
-  return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
+  return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/\s/g, ""));
 }
 function validateSolanaAddress(address) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
@@ -201,7 +201,7 @@ async function scanBitcoin(address, fetchImpl) {
 
 async function scanTon(address, env, fetchImpl) {
   if (!validateTonAddress(address)) fail("Invalid TON address format", 400);
-  const normalizedAddress = address.replace(/ /g, "");
+  const normalizedAddress = address.replace(/\s/g, "");
   const headers = { "Content-Type": "application/json" };
   if (env.TONCENTER_API_KEY) headers["X-API-Key"] = env.TONCENTER_API_KEY;
   const data = await fetchJson("https://toncenter.com/api/v2/getTokenData", {
