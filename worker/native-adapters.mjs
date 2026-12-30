@@ -264,14 +264,25 @@ async function scanSolana(address, env, fetchImpl) {
     signal("freezeAuthority", "Freeze authority present", freezeAuthority, freezeAuthority ? "medium" : "info", "A freeze authority can freeze token accounts."),
     signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 80 ? "high" : largest !== null && largest >= 50 ? "medium" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
   ];
+  const isToken2022 = value.owner === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+  if (isToken2022) {
+    signals.push(signal(
+      "token2022Extensions",
+      "Token-2022 extension controls",
+      null,
+      "unknown",
+      "Token-2022 extensions such as permanent delegate, transfer hook, and default account state are not yet analyzed. The scan is limited and no overall risk score is issued."
+    ));
+  }
   const known = signals.filter(x => x.value !== null).length;
   const concentrationWeight = largest !== null && largest >= 80 ? 20 : largest !== null && largest >= 50 ? 10 : 0;
   const authorityWeight = (mintAuthority ? 15 : 0) + (freezeAuthority ? 15 : 0);
-  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, Math.min(60, authorityWeight + concentrationWeight), {
+  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, isToken2022 ? null : Math.min(60, authorityWeight + concentrationWeight), {
     tokenProgram: value.owner,
     supply: totalAmount,
     decimals,
     largestAccountsAvailable: largest !== null,
+    ...(isToken2022 ? { status: "limited", score: null, extensionAnalysis: "unsupported" } : {}),
     ...(largestError ? { largestAccountsNote: largestError } : {})
   });
 }
