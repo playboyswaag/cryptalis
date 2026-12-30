@@ -787,3 +787,168 @@ test("notify retries failed subscribers without resending to recipients already 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("personal EVM monitor withholds holder concentration when provider sample is incomplete", async () => {
+  const address = "0x" + "ad".repeat(20);
+  const store = new Map([
+    ["watchlist:user:858", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Incomplete holder sample token"
+    }])],
+    ["subscriber:858", JSON.stringify({ chatId: "858", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: {
+          is_in_dex: "0",
+          holders: [{ percent: "0.85" }, { percent: " " }]
+        }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.equal(telegramCalls, 0, "an incomplete holder sample must not generate a concentration alert");
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:858:"));
+    assert.ok(stateKey);
+    assert.equal(JSON.parse(store.get(stateKey)).fingerprint, "");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("personal EVM monitor clears a stale liquidity baseline when GoPlus explicitly reports no DEX", async () => {
+  const address = "0x" + "ae".repeat(20);
+  const store = new Map([
+    ["watchlist:user:859", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "DEX status transition token"
+    }])],
+    ["subscriber:859", JSON.stringify({ chatId: "859", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let providerRecord = { is_in_dex: "1", dex: [{ liquidity: "1000" }] };
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: { [address]: providerRecord } }), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  async function runScheduled() {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+  }
+  try {
+    await runScheduled();
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:859:"));
+    assert.ok(stateKey);
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, 1000);
+
+    providerRecord = { is_in_dex: "0", dex: [{ liquidity: "0" }] };
+    await runScheduled();
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, null);
+    assert.equal(telegramCalls, 0, "leaving DEX status must not create a false 100% liquidity drop alert");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("personal TRON monitor clears a stale liquidity baseline when TRONSCAN says not listed on Sun.io", async () => {
+  const address = "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn";
+  const store = new Map([
+    ["watchlist:user:860", JSON.stringify([{
+      id: "native:tron:" + address, kind: "native", chain: "tron",
+      address, label: "TRON listing transition token"
+    }])],
+    ["subscriber:860", JSON.stringify({ chatId: "860", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    TRONSCAN_API_KEY: "test-key",
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let providerRecord = {
+    token_level: 2, black_list_type: 2, increase_total_supply: 2,
+    has_url: false, swap_token: true, sun_liquidity: "1000",
+    open_source: true, is_proxy: false
+  };
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("tronscanapi.com")) {
+      return new Response(JSON.stringify(providerRecord), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  async function runScheduled() {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+  }
+  try {
+    await runScheduled();
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:860:"));
+    assert.ok(stateKey);
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, 1000);
+
+    providerRecord = {
+      token_level: 2, black_list_type: 2, increase_total_supply: 2,
+      has_url: false, swap_token: false, sun_liquidity: "0",
+      open_source: true, is_proxy: false
+    };
+    await runScheduled();
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, null);
+    assert.equal(telegramCalls, 0, "unlisted TRON token must not trigger a false liquidity-drop alert");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
