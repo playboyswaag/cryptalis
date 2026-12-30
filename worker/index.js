@@ -282,11 +282,7 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
 }
 async function runPersonalWatchlists(env){
  if(!env.SUBSCRIBERS||!env.TELEGRAM_BOT_TOKEN)return;
- const keys=[];let cursor;
- do{
-  const page=await env.SUBSCRIBERS.list({prefix:"watchlist:user:",limit:1000,...(cursor?{cursor}:{})});
-  keys.push(...page.keys);cursor=page.list_complete?null:page.cursor;
- }while(cursor);
+ const keys=await listAllKeys(env.SUBSCRIBERS,"watchlist:user:");
  const jobs=[];
  for(const key of keys){
   const userId=key.name.slice("watchlist:user:".length);
