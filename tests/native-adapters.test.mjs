@@ -243,6 +243,30 @@ test("TRON scanner withholds a low-risk score when security coverage is incomple
   assert.equal(out.score, null);
 });
 
+test("TON scanner does not count malformed admin addresses as known security coverage", async () => {
+  const address = "0:" + "a".repeat(64);
+  for (const admin_address of ["", "not-a-ton-address", 123, {}, undefined]) {
+    const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+      contract_type: "jetton_master", mintable: true,
+      ...(admin_address === undefined ? {} : { admin_address })
+    }}));
+    assert.equal(out.coverage, 50);
+    assert.equal(out.knownSignals, 1);
+    assert.equal(out.score, null);
+    assert.equal(out.signals.find(x => x.key === "adminAddress").value, null);
+  }
+});
+
+test("TON scanner counts an explicit null admin as a known renounced admin field", async () => {
+  const address = "0:" + "a".repeat(64);
+  const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+    contract_type: "jetton_master", mintable: false, admin_address: null
+  }}));
+  assert.equal(out.coverage, 100);
+  assert.equal(out.knownSignals, 2);
+  assert.equal(out.score, 0);
+});
+
 test("TON scanner does not treat metadata fields as security coverage", async () => {
   const address = "0:" + "a".repeat(64);
   const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
