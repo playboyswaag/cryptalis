@@ -157,7 +157,7 @@ async function pacePersonalTonRequest(){
 function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
 function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
 // Align Watchlist labels with the main scanner's additive risk weights.
-function monitorRiskLevel(points){return points>=25?"HIGH":points>=10?"MEDIUM":"INFO";}
+function monitorRiskLevel(points){return points>50?"HIGH":points>20?"MEDIUM":"INFO";}
 function monitorTaxRisk(value){
  const n=monitorNumber(value);if(n===null)return 0;
  const percent=n<=1?n*100:n;
