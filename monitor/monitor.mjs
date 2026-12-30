@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import { scanNativeAsset } from "../worker/native-adapters.mjs";
 import { createNativeMonitorSnapshot, SUPPORTED_NATIVE_CHAINS } from "./native-monitor.mjs";
+import { parseProviderFlag, parseProviderNumber, parseTaxPercent, sumDexLiquidity, isExplicitlyNotInDex } from "./provider-values.mjs";
+import { validateNotificationDelivery } from "./notification-delivery.mjs";
 
 const WATCHLIST_PATH = "monitor/watchlist.json";
 const STATE_PATH = "monitor/state.json";
@@ -12,9 +14,7 @@ if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be 
 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
 const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
-import { parseProviderFlag, parseProviderNumber, parseTaxPercent, sumDexLiquidity, isExplicitlyNotInDex } from "./provider-values.mjs";
 const flag = parseProviderFlag;
-import { validateNotificationDelivery } from "./notification-delivery.mjs";
 const num = parseProviderNumber;
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
