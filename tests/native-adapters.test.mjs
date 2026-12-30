@@ -100,6 +100,21 @@ test("Bitcoin scanner canonicalizes all-uppercase Bech32 and rejects mixed case"
   assert.equal(called, false);
 });
 
+test("Bitcoin scanner rejects malformed UTXO records instead of crashing or reporting a partial balance", async () => {
+  const address = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT";
+  for (const utxos of [[null], [{ value: "1200" }], [{ value: -1 }], [{ value: 1.5 }]]) {
+    await assert.rejects(
+      () => scanNativeAsset("bitcoin", address, {}, async url => {
+        const value = String(url);
+        if (value.includes("validate-address")) return jsonResponse({ isvalid: true, address });
+        if (value.endsWith("/utxo")) return jsonResponse(utxos);
+        return jsonResponse({ address, chain_stats: {}, mempool_stats: {} });
+      }),
+      error => error.status === 502 && /malformed UTXO/.test(error.message)
+    );
+  }
+});
+
 test("Bitcoin Base58 addresses preserve their case when sent to the provider", async () => {
   const address = "1boatSLRHtKNngkdXEeobR76b53LETtpyT";
   const requested = [];
