@@ -458,13 +458,15 @@ async function scanSui(coinType, env, fetchImpl) {
   const mintable = suiCapabilityStatus(data.mintable);
   const blacklist = suiCapabilityStatus(data.blacklist);
   const upgradeable = suiCapabilityStatus(data.contract_upgradeable);
-  const trusted = suiCapabilityStatus(data.trusted_token);
+  // GoPlus documents only "1" as a positive trust-list marker. Any other
+  // value is absence of that marker, not evidence that the token is untrusted.
+  const trusted = data.trusted_token === true || data.trusted_token === 1 || data.trusted_token === "1"
+    ? true : null;
   const core = [metadataModifiable, mintable, blacklist, upgradeable];
   const known = core.filter(value => value !== null).length;
   const coverage = known / core.length * 100;
   const score = Math.min(100,
     (metadataModifiable ? 10 : 0) +
-    (mintable === true && trusted === false ? 15 : 0) +
     (blacklist ? 20 : 0) +
     (upgradeable ? 25 : 0)
   );
@@ -478,7 +480,7 @@ async function scanSui(coinType, env, fetchImpl) {
   const tokenSymbol = typeof data.symbol === "string" ? data.symbol : data.name?.symbol || null;
   const signals = [
     signal("suiMetadataModifiable", "Metadata modifiable", metadataModifiable, metadataModifiable ? "medium" : "info", "A mutable metadata capability can change token presentation."),
-    signal("suiMintable", "Mint capability", mintable, mintable === true && trusted === false ? "medium" : "info", "A mint capability may allow additional supply to be created."),
+    signal("suiMintable", "Mint capability", mintable, "info", "A mint capability may allow additional supply to be created; it is not by itself evidence of malicious behavior."),
     signal("suiBlacklist", "Blacklist capability", blacklist, blacklist ? "high" : "info", "A blacklist capability may restrict token holders."),
     signal("suiUpgradeable", "Contract upgradeable", upgradeable, upgradeable ? "high" : "info", "An upgrade capability can change token logic."),
     signal("suiMetadataCapOwner", "Metadata capability owner", owners.metadata),
