@@ -1,4 +1,5 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
+import { monitorFlag, monitorNumber, sumCompleteDexLiquidity, maxCompleteShare } from "./monitor-values.mjs";
 import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
 import { handleArxWebhook, handleArxSetup } from "./arx.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
@@ -160,8 +161,6 @@ async function pacePersonalTonRequest(){
  await task;
 }
 
-function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
-function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
 // Align Watchlist labels with the main scanner's additive risk weights.
 function monitorRiskLevel(points){return points>50?"HIGH":points>20?"MEDIUM":"INFO";}
 function monitorTaxRisk(value){
@@ -242,14 +241,12 @@ async function scanPersonalEvm(chainId,address){
  const holders=Array.isArray(d.holders)?d.holders:[];
  const excludedHolderTag=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\b/i;
  const eligibleHolders=holders.filter(holder=>monitorFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(String(holder?.tag||"")));
- const holderShares=eligibleHolders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
- const maxHolder=holderShares.length?Math.max(...holderShares):null;
+ const maxHolder=maxCompleteShare(eligibleHolders.map(h=>h?.percent));
  if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:monitorRiskLevel(maxHolder>=0.8?25:18)});
  
  const dex=Array.isArray(d.dex)?d.dex:[];
- const liquidities=isInDex?dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0):[];
- const liquidity=liquidities.length?liquidities.reduce((a,b)=>a+b,0):null;
- return {signals,liquidity};
+ const liquidity=isInDex===true?sumCompleteDexLiquidity(dex):null;
+ return {signals,liquidity,liquidityBaselineReset:isInDex===false};
 }
 async function sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity){
  const lang=LANGS.includes(subscriber.language)?subscriber.language:"en",t=TEXT[lang];
@@ -272,10 +269,14 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
  const signals=isNative
   ?(scan.signals||[]).filter(s=>["critical","high","medium"].includes(s.severity)).map(s=>({name:s.label||s.key,level:s.severity.toUpperCase()}))
   :scan.signals;
- const liquidity=isNative
+ const nativeDexListed=isNative?(scan.signals||[]).find(s=>s.key==="dexListed"):null;
+ const liquidityBaselineReset=isNative
+  ?nativeDexListed?.value===false
+  :scan.liquidityBaselineReset===true;
+ const liquidity=liquidityBaselineReset?null:isNative
   ?(scan.signals||[]).find(s=>s.key==="liquidityUsd"&&typeof s.value==="number")?.value??null
   :scan.liquidity;
- if(liquidity!==null&&typeof previous.liquidity==="number"&&previous.liquidity>0){
+ if(!liquidityBaselineReset&&liquidity!==null&&typeof previous.liquidity==="number"&&previous.liquidity>0){
   const drop=Math.max(0,(1-liquidity/previous.liquidity)*100);
   if(drop>=30)signals.push({name:"DEX liquidity dropped "+drop.toFixed(2)+"% since previous check",level:"HIGH"});
  }
@@ -284,7 +285,7 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
   if(!env.TELEGRAM_BOT_TOKEN)throw new Error("Missing TELEGRAM_BOT_TOKEN");
   await sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity);
  }
- await env.SUBSCRIBERS.put(stateKey,JSON.stringify({fingerprint,liquidity:liquidity??previous.liquidity??null,checkedAt:new Date().toISOString()}),{expirationTtl:60*60*24*90});
+ await env.SUBSCRIBERS.put(stateKey,JSON.stringify({fingerprint,liquidity:liquidityBaselineReset?null:liquidity??previous.liquidity??null,checkedAt:new Date().toISOString()}),{expirationTtl:60*60*24*90});
 }
 async function runPersonalWatchlists(env){
  if(!env.SUBSCRIBERS||!env.TELEGRAM_BOT_TOKEN)return;
