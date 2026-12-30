@@ -493,7 +493,16 @@ async function scanAptos(metadataAddress, env, fetchImpl) {
   const currentSupply = supply?.current ?? concurrentSupply?.current?.value ?? null;
   const name = typeof metadata.name === "string" ? metadata.name : null;
   const symbol = typeof metadata.symbol === "string" ? metadata.symbol : null;
-  const decimals = Number.isInteger(metadata.decimals) ? metadata.decimals : null;
+  const decimals = metadata.decimals;
+  const validSupply = value => typeof value === "string" && /^(?:0|[1-9]\d*)$/.test(value) && value.length <= 20;
+  if (typeof metadata.name !== "string" || typeof metadata.symbol !== "string" ||
+      !Number.isInteger(decimals) || decimals < 0 || decimals > 255 ||
+      (currentSupply !== null && !validSupply(currentSupply)) ||
+      (maximumValue !== null && !validSupply(maximumValue)) ||
+      (supply && (typeof supply !== "object" || Array.isArray(supply))) ||
+      (concurrentSupply && (typeof concurrentSupply !== "object" || Array.isArray(concurrentSupply)))) {
+    fail("Aptos fullnode returned malformed fungible-asset metadata or supply", 502);
+  }
   const dispatch = metadata.dispatch_function && typeof metadata.dispatch_function === "object"
     ? metadata.dispatch_function : null;
   const untransferable = resources.some(item => typeof item?.type === "string" && item.type.endsWith("::fungible_asset::Untransferable"));

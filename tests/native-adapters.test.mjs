@@ -568,6 +568,28 @@ test("Aptos FA scanner reads metadata and supply without inventing a security ve
   assert.equal(out.capabilityAnalysis, "incomplete");
 });
 
+test("Aptos scanner rejects malformed metadata decimals and supply values", async () => {
+  const metadataAddress = "0x" + "a".repeat(64);
+  const base = [
+    { type: "0x1::fungible_asset::Metadata", data: { name: "Example", symbol: "EX", decimals: 8 } },
+    { type: "0x1::fungible_asset::Supply", data: { current: "100", maximum_supply: { vec: ["1000"] } } }
+  ];
+  for (const mutate of [
+    resources => { resources[0].data.decimals = -1; },
+    resources => { resources[0].data.decimals = 256; },
+    resources => { resources[1].data.current = "1.5"; },
+    resources => { resources[1].data.current = "1e9"; },
+    resources => { resources[1].data.maximum_supply = { vec: ["-1"] }; }
+  ]) {
+    const resources = structuredClone(base);
+    mutate(resources);
+    await assert.rejects(
+      () => scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async () => jsonResponse(resources)),
+      error => error.status === 502 && /malformed fungible-asset metadata or supply/.test(error.message)
+    );
+  }
+});
+
 test("Aptos scanner requires a configured HTTPS fullnode and validates metadata object addresses", async () => {
   await assert.rejects(
     () => scanNativeAsset("aptos", "0x1", {}, async () => { throw new Error("must not call"); }),
