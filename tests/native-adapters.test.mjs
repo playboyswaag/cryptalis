@@ -633,6 +633,20 @@ test("Cosmos Hub scanner reads denom metadata and supply without inventing a ris
   assert.equal(calls.length, 2);
 });
 
+test("Cosmos Hub scanner rejects malformed supply amounts from the LCD", async () => {
+  for (const invalidAmount of ["", "-1", "1.5", "1e9", "NaN", "Infinity", "abc", "01"]) {
+    await assert.rejects(
+      () => scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "https://cosmos-lcd.example.test" }, async url => {
+        if (String(url).includes("/denoms_metadata/")) return jsonResponse({ metadata: {
+          description: "ATOM", base: "uatom", display: "atom", name: "Cosmos Hub Atom", symbol: "ATOM"
+        }});
+        return jsonResponse({ amount: { denom: "uatom", amount: invalidAmount }});
+      }),
+      error => error.status === 502 && /malformed/.test(error.message)
+    );
+  }
+});
+
 test("Cosmos Hub scanner requires HTTPS LCD configuration and rejects unknown denom syntax", async () => {
   await assert.rejects(
     () => scanNativeAsset("cosmos-hub", "uatom", {}, async () => { throw new Error("must not call"); }),

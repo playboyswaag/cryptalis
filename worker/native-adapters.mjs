@@ -545,8 +545,11 @@ async function scanCosmosHub(denom, env, fetchImpl) {
   ]);
   const metadata = metadataPayload?.metadata;
   const amount = supplyPayload?.amount;
-  if (!metadata || metadata.base !== denom || !amount || amount.denom !== denom || typeof amount.amount !== "string") {
-    fail("Cosmos Hub LCD returned incomplete or mismatched denomination data", 502);
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
+      metadata.base !== denom || !amount || typeof amount !== "object" || Array.isArray(amount) ||
+      amount.denom !== denom || typeof amount.amount !== "string" ||
+      !/^(?:0|[1-9]\d*)$/.test(amount.amount) || amount.amount.length > 78) {
+    fail("Cosmos Hub LCD returned incomplete, malformed, or mismatched denomination data", 502);
   }
   const symbol = metadata.symbol || metadata.display || null;
   const signals = [
