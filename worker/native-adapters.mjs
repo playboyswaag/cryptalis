@@ -124,12 +124,17 @@ async function scanTron(address, env, fetchImpl) {
   const url = "https://apilist.tronscanapi.com/api/security/token/data?address=" + encodeURIComponent(address);
   const data = await fetchJson(url, { headers: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY } }, fetchImpl);
   if (!data || typeof data !== "object" || Array.isArray(data)) fail("TRONSCAN returned no token security record", 404);
-  const level = Number(data.token_level);
-  const blacklistType = Number(data.black_list_type);
-  const supplyControl = Number(data.increase_total_supply);
+  const parseProviderEnum = (value, allowed) => {
+    if (typeof value === "number" && Number.isInteger(value) && allowed.includes(value)) return value;
+    if (typeof value === "string" && allowed.some(item => value === String(item))) return Number(value);
+    return null;
+  };
+  const level = parseProviderEnum(data.token_level, [1, 2, 3, 4]);
+  const blacklistType = parseProviderEnum(data.black_list_type, [1, 2]);
+  const supplyControl = parseProviderEnum(data.increase_total_supply, [1, 2]);
   const blacklist = blacklistType === 1 ? true : blacklistType === 2 ? false : null;
   const mintable = supplyControl === 1 ? true : supplyControl === 2 ? false : null;
-  const tokenLevel = Number.isFinite(level) && level >= 1 && level <= 4 ? level : null;
+  const tokenLevel = level;
   const unsafe = level === 4;
   const suspicious = level === 3;
   const reportedLiquidity = data.sun_liquidity == null || data.sun_liquidity === "" ? null : Number(data.sun_liquidity);
