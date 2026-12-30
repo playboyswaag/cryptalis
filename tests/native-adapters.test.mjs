@@ -812,6 +812,22 @@ test("Polkadot scanner rejects malformed decimals and supply values", async () =
   }
 });
 
+test("Polkadot scanner accepts the u128 maximum and rejects values above it", async () => {
+  const maxU128 = "340282366920938463463374607431768211455";
+  const policy = { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" };
+  const makeFetch = supply => async url => String(url).includes("/Metadata")
+    ? jsonResponse({ at: { hash: "0xblock" }, keys: ["1984"], value: {
+        name: "0x54657374", symbol: "0x54455354", decimals: "6"
+      }})
+    : jsonResponse({ at: { hash: "0xblock" }, keys: ["1984"], value: { supply } });
+  const out = await scanNativeAsset("polkadot", "1984", policy, makeFetch(maxU128));
+  assert.equal(out.signals.find(x => x.key === "polkadotSupply").value, maxU128);
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "1984", policy, makeFetch("340282366920938463463374607431768211456")),
+    error => error.status === 502 && /invalid metadata or supply/.test(error.message)
+  );
+});
+
 test("Polkadot scanner requires HTTPS Sidecar and validates numeric asset IDs", async () => {
   await assert.rejects(
     () => scanNativeAsset("polkadot", "1984", {}, async () => { throw new Error("must not call"); }),
