@@ -1,5 +1,5 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
-import { monitorFlag, monitorNumber, sumCompleteDexLiquidity, maxCompleteShare } from "./monitor-values.mjs";
+import { monitorFlag, monitorNumber, monitorTaxPercent, sumCompleteDexLiquidity, maxCompleteShare } from "./monitor-values.mjs";
 import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
 import { handleArxWebhook, handleArxSetup } from "./arx.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
@@ -164,8 +164,7 @@ async function pacePersonalTonRequest(){
 // Align Watchlist labels with the main scanner's additive risk weights.
 function monitorRiskLevel(points){return points>50?"HIGH":points>20?"MEDIUM":"INFO";}
 function monitorTaxRisk(value){
- const n=monitorNumber(value);if(n===null)return 0;
- const percent=n<=1?n*100:n;
+ const percent=monitorTaxPercent(value);if(percent===null)return 0;
  if(percent>=99)return 50;
  if(percent>=90)return 30;
  if(percent>=50)return 20;
@@ -232,7 +231,7 @@ async function scanPersonalEvm(chainId,address){
  if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:monitorRiskLevel(10)});
  if(d.is_open_source===false||d.is_open_source===0||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:monitorRiskLevel(25)});
  const isInDex=monitorFlag(d.is_in_dex);
- const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
+ const tax=monitorTaxPercent;
  const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
  if(isInDex&&buyTax!==null&&buyTax>=20)signals.push({name:(buyTax>=50?"Very high":"High")+" buy tax: "+buyTax.toFixed(2)+"%",level:monitorRiskLevel(monitorTaxRisk(d.buy_tax))});
  
