@@ -217,6 +217,61 @@ test("scheduled personal monitor sends localized alerts only for a user's watchl
   }
 });
 
+test("personal EVM monitor aligns alert labels with scanner risk weights and preserves hard-stop alerts", async () => {
+  const address = "0x" + "ef".repeat(20);
+  const store = new Map([
+    ["watchlist:user:777", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Severity calibration token"
+    }])],
+    ["subscriber:777", JSON.stringify({ chatId: "777", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramMessage = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: {
+          is_open_source: "0", is_in_dex: "0", is_honeypot: "1", cannot_sell_all: "1",
+          slippage_modifiable: "1", owner_change_balance: "1",
+          selfdestruct: "1", gas_abuse: "1", is_blacklisted: "1"
+        }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramMessage = JSON.parse(init.body);
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.ok(telegramMessage);
+    assert.match(telegramMessage.text, /INFO.*Selling all tokens may be restricted/);
+    assert.match(telegramMessage.text, /INFO.*Trading tax can be modified/);
+    assert.match(telegramMessage.text, /INFO.*Owner can change token balances/);
+    assert.match(telegramMessage.text, /INFO.*Self-destruct capability detected/);
+    assert.match(telegramMessage.text, /MEDIUM.*Gas abuse indicator/);
+    assert.match(telegramMessage.text, /INFO.*Blacklist function detected/);
+    assert.match(telegramMessage.text, /CRITICAL.*Honeypot detected/);
+    assert.match(telegramMessage.text, /MEDIUM.*Source code is not verified/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("authenticated user can add an XRP Ledger issuer/currency pair", async () => {
   const env = createEnv();
   const initData = await makeInitData(7654321);

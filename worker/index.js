@@ -156,6 +156,18 @@ async function pacePersonalTonRequest(){
 
 function monitorFlag(value){return value===true||value===1||value==="1"||value==="true";}
 function monitorNumber(value){if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null;}
+// Align Watchlist labels with the main scanner's additive risk weights.
+function monitorRiskLevel(points){return points>50?"HIGH":points>20?"MEDIUM":"INFO";}
+function monitorTaxRisk(value){
+ const n=monitorNumber(value);if(n===null)return 0;
+ const percent=n<=1?n*100:n;
+ if(percent>=99)return 50;
+ if(percent>=90)return 30;
+ if(percent>=50)return 20;
+ if(percent>=25)return 12;
+ if(percent>=10)return 6;
+ return 0;
+}
 async function sha256Hex(value){
  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
  return [...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
@@ -190,44 +202,44 @@ async function scanPersonalEvm(chainId,address){
  for(const [address,security] of historyResults){
   if(!security)continue;
   const role=address===creatorAddress&&address===ownerAddress?"Creator/owner":address===creatorAddress?"Creator":"Owner";
-  if(monitorFlag(security.honeypot_related_address))signals.push({name:role+" address linked to honeypot activity",level:"HIGH"});
+  if(monitorFlag(security.honeypot_related_address))signals.push({name:role+" address linked to honeypot activity",level:monitorRiskLevel(35)});
   const maliciousFlags=["phishing_activities","stealing_attack","blackmail_activities","cybercrime","malicious_mining_activities","money_laundering","financial_crime","darkweb_transactions","blacklist_doubt"];
-  if(maliciousFlags.some(key=>monitorFlag(security[key])))signals.push({name:role+" address has malicious-activity indicators",level:"HIGH"});
-  if(monitorFlag(security.sanctioned))signals.push({name:role+" address is marked as sanctioned",level:"HIGH"});
+  if(maliciousFlags.some(key=>monitorFlag(security[key])))signals.push({name:role+" address has malicious-activity indicators",level:monitorRiskLevel(25)});
+  if(monitorFlag(security.sanctioned))signals.push({name:role+" address is marked as sanctioned",level:monitorRiskLevel(25)});
   const maliciousCount=monitorNumber(security.number_of_malicious_contracts_created);
-  if(maliciousCount!==null&&maliciousCount>0)signals.push({name:role+" address created "+maliciousCount+" contract(s) flagged as malicious",level:maliciousCount>=3?"HIGH":"MEDIUM"});
+  if(maliciousCount!==null&&maliciousCount>0){const points=Math.min(30,10+Math.max(0,maliciousCount-1)*5);signals.push({name:role+" address created "+maliciousCount+" contract(s) flagged as malicious",level:monitorRiskLevel(points)});}
  }
  if(monitorFlag(d.is_honeypot))signals.push({name:"Honeypot detected",level:"CRITICAL"});
  if(monitorFlag(d.cannot_buy))signals.push({name:"Buying may be restricted",level:"CRITICAL"});
- if(monitorFlag(d.cannot_sell_all))signals.push({name:"Selling all tokens may be restricted",level:"HIGH"});
+ if(monitorFlag(d.cannot_sell_all))signals.push({name:"Selling all tokens may be restricted",level:monitorRiskLevel(12)});
  if(monitorFlag(d.is_airdrop_scam))signals.push({name:"Airdrop scam indicator",level:"HIGH"});
  if(monitorFlag(d.fake_token?.value??d.fake_token))signals.push({name:"Possible fake token",level:"HIGH"});
  if(monitorFlag(d.honeypot_with_same_creator))signals.push({name:"Creator linked to honeypot tokens",level:"HIGH"});
- if(monitorFlag(d.is_blacklisted))signals.push({name:"Blacklist function detected",level:"MEDIUM"});
+ if(monitorFlag(d.is_blacklisted))signals.push({name:"Blacklist function detected",level:monitorRiskLevel(0)});
  if(monitorFlag(d.hidden_owner))signals.push({name:"Hidden owner detected",level:"HIGH"});
- if(monitorFlag(d.slippage_modifiable))signals.push({name:"Trading tax can be modified",level:"HIGH"});
- if(monitorFlag(d.transfer_pausable))signals.push({name:"Token transfers can be paused",level:"MEDIUM"});
- if(monitorFlag(d.can_take_back_ownership))signals.push({name:"Ownership can be reclaimed",level:"HIGH"});
- if(monitorFlag(d.owner_change_balance))signals.push({name:"Owner can change token balances",level:"HIGH"});
- if(monitorFlag(d.selfdestruct))signals.push({name:"Self-destruct capability detected",level:"HIGH"});
- if(monitorFlag(d.personal_slippage_modifiable))signals.push({name:"Personal slippage can be modified",level:"HIGH"});
- if(monitorFlag(d.gas_abuse))signals.push({name:"Gas abuse indicator",level:"HIGH"});
- if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:"MEDIUM"});
- if(d.is_open_source===false||d.is_open_source===0||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:"MEDIUM"});
+ if(monitorFlag(d.slippage_modifiable))signals.push({name:"Trading tax can be modified",level:monitorRiskLevel(15)});
+ if(monitorFlag(d.transfer_pausable))signals.push({name:"Token transfers can be paused",level:monitorRiskLevel(15)});
+ if(monitorFlag(d.can_take_back_ownership))signals.push({name:"Ownership can be reclaimed",level:monitorRiskLevel(15)});
+ if(monitorFlag(d.owner_change_balance))signals.push({name:"Owner can change token balances",level:monitorRiskLevel(20)});
+ if(monitorFlag(d.selfdestruct))signals.push({name:"Self-destruct capability detected",level:monitorRiskLevel(20)});
+ if(monitorFlag(d.personal_slippage_modifiable))signals.push({name:"Personal slippage can be modified",level:monitorRiskLevel(20)});
+ if(monitorFlag(d.gas_abuse))signals.push({name:"Gas abuse indicator",level:monitorRiskLevel(35)});
+ if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:monitorRiskLevel(10)});
+ if(d.is_open_source===false||d.is_open_source===0||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:monitorRiskLevel(25)});
  const isInDex=d.is_in_dex===false||d.is_in_dex===0||d.is_in_dex==="0"||d.is_in_dex==="false"?false:true;
  const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
  const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
- if(isInDex&&buyTax!==null&&buyTax>=50)signals.push({name:"Very high buy tax: "+buyTax.toFixed(2)+"%",level:"HIGH"});
- else if(isInDex&&buyTax!==null&&buyTax>=20)signals.push({name:"High buy tax: "+buyTax.toFixed(2)+"%",level:"MEDIUM"});
- if(isInDex&&sellTax!==null&&sellTax>=50)signals.push({name:"Very high sell tax: "+sellTax.toFixed(2)+"%",level:"HIGH"});
- else if(isInDex&&sellTax!==null&&sellTax>=20)signals.push({name:"High sell tax: "+sellTax.toFixed(2)+"%",level:"MEDIUM"});
+ if(isInDex&&buyTax!==null&&buyTax>=20)signals.push({name:(buyTax>=50?"Very high":"High")+" buy tax: "+buyTax.toFixed(2)+"%",level:monitorRiskLevel(monitorTaxRisk(d.buy_tax))});
+ 
+ if(isInDex&&sellTax!==null&&sellTax>=20)signals.push({name:(sellTax>=50?"Very high":"High")+" sell tax: "+sellTax.toFixed(2)+"%",level:monitorRiskLevel(monitorTaxRisk(d.sell_tax))});
+ 
  const holders=Array.isArray(d.holders)?d.holders:[];
  const excludedHolderTag=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|vesting)\b/i;
  const eligibleHolders=holders.filter(holder=>monitorFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(String(holder?.tag||"")));
  const holderShares=eligibleHolders.map(h=>monitorNumber(h?.percent)).filter(n=>n!==null&&n>=0&&n<=1);
  const maxHolder=holderShares.length?Math.max(...holderShares):null;
- if(maxHolder!==null&&maxHolder>=0.8)signals.push({name:"Holder concentration risk detected",level:"HIGH"});
- else if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:"MEDIUM"});
+ if(maxHolder!==null&&maxHolder>=0.6)signals.push({name:"Holder concentration risk detected",level:monitorRiskLevel(maxHolder>=0.8?25:18)});
+ 
  const dex=Array.isArray(d.dex)?d.dex:[];
  const liquidities=isInDex?dex.map(pool=>monitorNumber(pool?.liquidity)).filter(n=>n!==null&&n>=0):[];
  const liquidity=liquidities.length?liquidities.reduce((a,b)=>a+b,0):null;
