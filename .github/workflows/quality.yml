@@ -50,3 +50,5 @@ jobs:
         run: node --test tests/ui-modules.test.mjs
       - name: Run TON and GRAM label tests
         run: node --test tests/ton-gram-labels.test.mjs
+      - name: Verify complete test-suite coverage
+        run: node --test tests/ci-coverage.test.mjs
