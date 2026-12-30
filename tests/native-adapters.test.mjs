@@ -49,6 +49,20 @@ test("TRON scanner uses TRONSCAN-native security fields and exposes unknown defa
   assert.equal(new Headers(calls[0].init.headers).get("TRON-PRO-API-KEY"), "test-key");
 });
 
+test("TRON scanner treats negative provider liquidity as unknown", async () => {
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+    token_level: "2",
+    black_list_type: 2,
+    increase_total_supply: 2,
+    has_url: false,
+    swap_token: true,
+    sun_liquidity: "-100",
+    open_source: true,
+    is_proxy: false
+  }));
+  assert.equal(out.signals.find(x => x.key === "liquidityUsd").value, null);
+});
+
 test("TRON default security response does not become a clean bill of health", async () => {
   const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
     token_level: "0", black_list_type: 0, increase_total_supply: 0,
