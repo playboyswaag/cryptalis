@@ -664,9 +664,14 @@ async function scanPolkadot(assetId, env, fetchImpl) {
   }
   const name = decodeHexText(metadata.name);
   const symbol = decodeHexText(metadata.symbol);
-  const decimals = Number(metadata.decimals);
-  const supply = typeof asset.supply === "string" ? asset.supply : null;
-  if (supply === null || !/^\d+$/.test(supply) || !Number.isInteger(decimals) || decimals < 0 || decimals > 30) {
+  const decimalsRaw = metadata.decimals;
+  const decimals = typeof decimalsRaw === "number" && Number.isSafeInteger(decimalsRaw)
+    ? decimalsRaw
+    : typeof decimalsRaw === "string" && /^(?:0|[1-9]\d*)$/.test(decimalsRaw)
+      ? Number(decimalsRaw) : null;
+  const supply = asset.supply;
+  if (typeof supply !== "string" || !/^(?:0|[1-9]\d*)$/.test(supply) || supply.length > 39 ||
+      !Number.isInteger(decimals) || decimals < 0 || decimals > 30) {
     fail("Polkadot Asset Hub returned invalid metadata or supply fields", 502);
   }
   const signals = [
