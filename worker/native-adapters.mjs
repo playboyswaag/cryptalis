@@ -242,7 +242,13 @@ async function scanTon(address, env, fetchImpl) {
 }
 
 function decodeBase64(value) {
-  const binary = atob(value);
+  if (typeof value !== "string" || !value || value.length % 4 !== 0 ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+    fail("Solana RPC returned malformed base64 account data", 502);
+  }
+  let binary;
+  try { binary = atob(value); }
+  catch { fail("Solana RPC returned malformed base64 account data", 502); }
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 function readU16LE(bytes, offset) {
@@ -315,7 +321,10 @@ async function scanSolana(address, env, fetchImpl) {
   ]);
   const value = account?.value;
   if (!value || !SOLANA_TOKEN_PROGRAMS.has(value.owner)) fail("Address is not an SPL Token mint owned by a supported token program", 422);
-  const bytes = decodeBase64(value.data?.[0] || "");
+  if (!Array.isArray(value.data) || value.data.length !== 2 || value.data[1] !== "base64") {
+    fail("Solana RPC returned an unsupported mint account data encoding", 502);
+  }
+  const bytes = decodeBase64(value.data[0]);
   if (bytes.length < 82) fail("SPL mint account data is incomplete", 422);
   if (bytes[45] !== 1) fail("SPL mint account is not initialized", 422);
   const mintAuthorityOption = readU32LE(bytes, 0);
