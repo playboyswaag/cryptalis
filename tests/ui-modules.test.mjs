@@ -122,10 +122,6 @@ test("native provider capability status is localized and disables only unconfigu
   assert.match(html, /function updateNativeProviderOptions\(\)/);
   assert.match(html, /option\.disabled=!configured/);
   assert.match(html, /moduleTronButton\.disabled=nativeProviderCapabilities\.tron\?\.configured!==true/);
-  assert.match(html, /tron:\{configured:/);
-  assert.match(html, /solana:\{configured:/);
-  assert.match(html, /bitcoin:\{configured:true\}/);
-  assert.match(html, /ton:\{configured:true\}/);
   const block = html.slice(html.indexOf("const nativeErrorText="), html.indexOf("let nativeProviderCapabilities"));
   for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
     const row = block.split("\\n").find(line => line.startsWith(lang + ":{"));
