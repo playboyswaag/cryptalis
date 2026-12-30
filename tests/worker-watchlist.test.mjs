@@ -1107,3 +1107,40 @@ test("personal EVM monitor ignores negative and out-of-range tax values", async 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("GET /capabilities reports native provider configuration without exposing secrets", async () => {
+  const request = new Request("https://cryptalis.test/capabilities", {
+    method: "GET",
+    headers: { Origin: "https://playboyswaag.github.io" }
+  });
+  const env = createEnv();
+  const response = await worker.fetch(request, env);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.networks, {
+    tron: { configured: false },
+    bitcoin: { configured: true },
+    solana: { configured: false },
+    ton: { configured: true }
+  });
+  assert.equal(JSON.stringify(data).includes("API_KEY"), false);
+  assert.match(response.headers.get("Access-Control-Allow-Methods"), /GET/);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+});
+
+test("GET /capabilities only marks TRON and HTTPS Solana RPC as configured when present", async () => {
+  const request = new Request("https://cryptalis.test/capabilities", {
+    method: "GET",
+    headers: { Origin: "https://playboyswaag.github.io" }
+  });
+  const env = { ...createEnv(), TRONSCAN_API_KEY: "configured-test-key", SOLANA_RPC_URL: "https://rpc.example.test" };
+  const response = await worker.fetch(request, env);
+  const data = await response.json();
+  assert.equal(data.networks.tron.configured, true);
+  assert.equal(data.networks.solana.configured, true);
+  env.SOLANA_RPC_URL = "http://rpc.example.test";
+  const insecure = await worker.fetch(request, env);
+  assert.equal((await insecure.json()).networks.solana.configured, false);
+});

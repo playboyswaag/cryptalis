@@ -114,3 +114,19 @@ test("Solana Token-2022 security signals have localized labels in all supported 
     for (const key of keys) assert.match(languageBlock, new RegExp(key + ':"[^"]+"'));
   }
 });
+
+
+test("native provider capability status is localized and disables only unconfigured required providers", () => {
+  assert.match(html, /async function refreshNativeProviderCapabilities\(\)/);
+  assert.match(html, /notificationApiUrl\+"\/capabilities"/);
+  assert.match(html, /function updateNativeProviderOptions\(\)/);
+  assert.match(html, /option\.disabled=!configured/);
+  assert.match(html, /moduleTronButton\.disabled=nativeProviderCapabilities\.tron\?\.configured!==true/);
+  const block = html.slice(html.indexOf("const nativeErrorText="), html.indexOf("let nativeProviderCapabilities"));
+  for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
+    const rowStart = block.indexOf(lang + ":{");
+    assert.ok(rowStart >= 0, lang + " provider status text must exist");
+    const row = block.slice(rowStart).split(String.fromCharCode(10))[0];
+    assert.ok(row.includes("suffix:"), lang + " provider setup suffix must exist");
+  }
+});

@@ -1614,6 +1614,7 @@ function applyLanguage(){
   if(typeof watchlistPanel!=="undefined")renderWatchlist(lastWatchlistItems);
   if(typeof moduleEvmButton!=="undefined"){updateModuleLabels();updateModuleSelection();updateNativeInputLabel();}
   if(typeof monitorButton!=="undefined")updateMonitorUi();
+  if(nativeProviderCapabilities)updateNativeProviderOptions();
 }
 
 function parseFlag(value){
@@ -2303,17 +2304,54 @@ hi:{globalFreeze:"जारीकर्ता ने टोकन ग्लो�
 };
 function nativeText(key){return nativeUiText[currentLanguage]?.[key]??nativeExtraLabels[currentLanguage]?.[key]??nativeUiText.en[key]??nativeExtraLabels.en[key]??key;}
 const nativeErrorText={
-en:{config:"This scanner needs a server-side data provider that has not been configured yet.",rate:"The data provider is rate-limited. Wait a moment and retry."},
-ru:{config:"Для этого сканера ещё не настроен серверный поставщик данных.",rate:"Провайдер ограничивает частоту запросов. Подожди немного и повтори."},
-es:{config:"Este escáner necesita un proveedor de datos del servidor que aún no está configurado.",rate:"El proveedor limita las solicitudes. Espera un momento e inténtalo de nuevo."},
-de:{config:"Für diesen Scanner ist noch kein serverseitiger Datenanbieter konfiguriert.",rate:"Der Datenanbieter begrenzt die Anfragen. Bitte kurz warten und erneut versuchen."},
-fr:{config:"Ce scanner nécessite un fournisseur de données côté serveur qui n’est pas encore configuré.",rate:"Le fournisseur limite les requêtes. Attendez un instant puis réessayez."},
-pt:{config:"Este scanner precisa de um provedor de dados no servidor que ainda não foi configurado.",rate:"O provedor está limitando as solicitações. Aguarde um momento e tente novamente."},
-tr:{config:"Bu tarayıcı için sunucu tarafı veri sağlayıcısı henüz yapılandırılmadı.",rate:"Veri sağlayıcısı istekleri sınırlıyor. Biraz bekleyip tekrar dene."},
-zh:{config:"此扫描器尚未配置所需的服务器端数据提供商。",rate:"数据提供商限制了请求频率，请稍后重试。"},
-ar:{config:"لم يتم إعداد مزود البيانات على الخادم المطلوب لهذا الفاحص بعد.",rate:"مزود البيانات يحد من الطلبات. انتظر قليلاً ثم أعد المحاولة."},
-hi:{config:"इस स्कैनर के लिए सर्वर-साइड डेटा प्रदाता अभी कॉन्फ़िगर नहीं है।",rate:"डेटा प्रदाता अनुरोधों की दर सीमित कर रहा है। थोड़ी देर बाद फिर प्रयास करें।"}
+en:{config:"This scanner needs a server-side data provider that has not been configured yet.",rate:"The data provider is rate-limited. Wait a moment and retry.",suffix:" — setup required"},
+ru:{config:"Для этого сканера ещё не настроен серверный поставщик данных.",rate:"Провайдер ограничивает частоту запросов. Подожди немного и повтори.",suffix:" — требуется настройка"},
+es:{config:"Este escáner necesita un proveedor de datos del servidor que aún no está configurado.",rate:"El proveedor limita las solicitudes. Espera un momento e inténtalo de nuevo.",suffix:" — requiere configuración"},
+de:{config:"Für diesen Scanner ist noch kein serverseitiger Datenanbieter konfiguriert.",rate:"Der Datenanbieter begrenzt die Anfragen. Bitte kurz warten und erneut versuchen.",suffix:" — Einrichtung nötig"},
+fr:{config:"Ce scanner nécessite un fournisseur de données côté serveur qui n’est pas encore configuré.",rate:"Le fournisseur limite les requêtes. Attendez un instant puis réessayez.",suffix:" — configuration requise"},
+pt:{config:"Este scanner precisa de um provedor de dados no servidor que ainda não foi configurado.",rate:"O provedor está limitando as solicitações. Aguarde um momento e tente novamente.",suffix:" — configuração necessária"},
+tr:{config:"Bu tarayıcı için sunucu tarafı veri sağlayıcısı henüz yapılandırılmadı.",rate:"Veri sağlayıcısı istekleri sınırlıyor. Biraz bekleyip tekrar dene.",suffix:" — yapılandırma gerekli"},
+zh:{config:"此扫描器尚未配置所需的服务器端数据提供商。",rate:"数据提供商限制了请求频率，请稍后重试。",suffix:" — 需要配置"},
+ar:{config:"لم يتم إعداد مزود البيانات على الخادم المطلوب لهذا الفاحص بعد.",rate:"مزود البيانات يحد من الطلبات. انتظر قليلاً ثم أعد المحاولة.",suffix:" — يتطلب الإعداد"},
+hi:{config:"इस स्कैनर के लिए सर्वर-साइड डेटा प्रदाता अभी कॉन्फ़िगर नहीं है।",rate:"डेटा प्रदाता अनुरोधों की दर सीमित कर रहा है। थोड़ी देर बाद फिर प्रयास करें।",suffix:" — कॉन्फ़िगरेशन आवश्यक"}
 };
+let nativeProviderCapabilities=null;
+function updateNativeProviderOptions(){
+ if(!nativeProviderCapabilities)return;
+ const suffix=nativeErrorText[currentLanguage]?.suffix||nativeErrorText.en.suffix;
+ for(const chain of ["tron","solana","bitcoin","ton"]){
+  const option=networkSelect.querySelector('option[value="native:'+chain+'"]');
+  if(!option)continue;
+  if(!option.dataset.baseLabel)option.dataset.baseLabel=option.textContent;
+  const configured=nativeProviderCapabilities[chain]?.configured===true;
+  option.disabled=!configured;
+  option.textContent=option.dataset.baseLabel+(configured?"":suffix);
+  option.title=configured?"":(nativeErrorText[currentLanguage]?.config||nativeErrorText.en.config);
+ }
+ if(typeof moduleTronButton!=="undefined"){
+  moduleTronButton.disabled=nativeProviderCapabilities.tron?.configured!==true;
+  moduleTronButton.title=moduleTronButton.disabled?(nativeErrorText[currentLanguage]?.config||nativeErrorText.en.config):"";
+ }
+ if(networkSelect.selectedOptions[0]?.disabled){
+  networkSelect.value="1";
+  updateModuleSelection();
+  updateNativeInputLabel();
+  updateMonitorUi();
+ }
+}
+async function refreshNativeProviderCapabilities(){
+ if(!notificationApiUrl)return;
+ try{
+  const response=await fetch(notificationApiUrl+"/capabilities",{method:"GET"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok!==true||!data.networks)return;
+  nativeProviderCapabilities=data.networks;
+  updateNativeProviderOptions();
+ }catch(error){
+  console.warn("CRYPTALIS provider capability check unavailable:",error);
+ }
+}
+
 function nativeErrorMessage(error){
   const message=String(error?.message||"");
   const language=nativeErrorText[currentLanguage]||nativeErrorText.en;
@@ -2723,6 +2761,7 @@ contractInput.addEventListener("keydown",event=>{
 currentLanguage=detectLanguage();
 
 applyLanguage();
+refreshNativeProviderCapabilities();
 syncNotificationLanguage();
 loadWatchlist();
 

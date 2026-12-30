@@ -117,7 +117,7 @@ async function verifyInitData(initData, token) {
 function cors(request) {
   const origin=request.headers.get("Origin") || "";
   const allowed=["https://playboyswaag.github.io","https://web.telegram.org","https://telegram.org"];
-  return {"Access-Control-Allow-Origin":allowed.includes(origin)?origin:"https://playboyswaag.github.io","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"};
+  return {"Access-Control-Allow-Origin":allowed.includes(origin)?origin:"https://playboyswaag.github.io","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"};
 }
 function response(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"content-type":"application/json; charset=utf-8"}});}
 async function send(botToken, chatId, text) {
@@ -331,6 +331,18 @@ export default {
   const url=new URL(request.url);
   if(url.pathname==="/arx/webhook") return handleArxWebhook(request,env);
   if(url.pathname==="/arx/setup") return handleArxSetup(request,env);
+  if(request.method==="GET"&&url.pathname==="/capabilities"){
+   const isHttpsEndpoint=value=>{
+    try{const parsed=new URL(String(value||""));return parsed.protocol==="https:"&&Boolean(parsed.hostname);}
+    catch{return false;}
+   };
+   return response({ok:true,networks:{
+    tron:{configured:typeof env.TRONSCAN_API_KEY==="string"&&env.TRONSCAN_API_KEY.trim().length>0},
+    bitcoin:{configured:true},
+    solana:{configured:isHttpsEndpoint(env.SOLANA_RPC_URL)},
+    ton:{configured:true}
+   }},200,{...headers,"Cache-Control":"no-store"});
+  }
   if(request.method!=="POST")return response({error:"Method not allowed"},405,headers);
   if(url.pathname==="/register") {
    let body;try{body=await request.json();}catch{return response({error:"Invalid JSON"},400,headers);}
