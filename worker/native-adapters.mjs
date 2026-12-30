@@ -201,6 +201,8 @@ async function scanTon(address, env, fetchImpl) {
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
   return result("ton", address, "TON Center", signals, securityCoverage, mintable === null ? null : mintable ? 25 : 0, {
+    knownSignals: [mintable !== null, adminKnown].filter(Boolean).length,
+    totalSignals: 2,
     contractType: token.contract_type,
     metadata: token.jetton_content || null
   });
