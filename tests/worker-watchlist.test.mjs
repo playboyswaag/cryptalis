@@ -412,3 +412,46 @@ test("native scan endpoint enforces per-user scan rate limit before provider acc
   }
 });
 
+test("scheduled personal monitor stops when watchlist KV pagination cannot advance", async () => {
+  const store = new Map([
+    ["watchlist:user:456", JSON.stringify([{
+      id: "evm:1:0x" + "ab".repeat(20), kind: "evm", chain: "evm", chainId: "1",
+      address: "0x" + "ab".repeat(20), label: "Pagination guard token"
+    }])],
+    ["subscriber:456", JSON.stringify({ chatId: "456", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "" } = {}) {
+        return {
+          keys: [...store.keys()].filter(key => key.startsWith(prefix)).map(name => ({ name })),
+          list_complete: false
+        };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  let providerCalls = 0;
+  let logged = false;
+  globalThis.fetch = async () => {
+    providerCalls++;
+    throw new Error("Provider must not be called after incomplete KV pagination");
+  };
+  console.error = () => { logged = true; };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.equal(providerCalls, 0);
+    assert.equal(store.has("watchlist:scan-cursor"), false);
+    assert.equal(logged, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+  }
+});
+
