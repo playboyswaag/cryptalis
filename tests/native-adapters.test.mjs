@@ -766,6 +766,24 @@ test("NEAR scanner rejects malformed NEP-141 decimals and supply values", async 
   }
 });
 
+test("NEAR scanner accepts maximum u128 supply and rejects values above it", async () => {
+  const maxU128 = "340282366920938463463374607431768211455";
+  const encode = value => [...Buffer.from(JSON.stringify(value), "utf8")];
+  const scan = supply => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near-rpc.example.test" }, async (_url, init) => {
+    const method = JSON.parse(init.body).params.method_name;
+    const value = method === "ft_metadata"
+      ? { spec: "ft-1.0.0", name: "Wrapped NEAR", symbol: "wNEAR", decimals: 24 }
+      : supply;
+    return jsonResponse({ result: { result: encode(value), logs: [], block_height: 123 } });
+  });
+  const out = await scan(maxU128);
+  assert.equal(out.totalSupply, maxU128);
+  await assert.rejects(
+    () => scan("340282366920938463463374607431768211456"),
+    error => error.status === 422
+  );
+});
+
 test("NEAR scanner requires HTTPS RPC and validates contract account IDs", async () => {
   await assert.rejects(
     () => scanNativeAsset("near", "wrap.near", {}, async () => { throw new Error("must not call"); }),
