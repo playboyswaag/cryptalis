@@ -445,7 +445,7 @@ test("scheduled personal monitor stops when watchlist KV pagination cannot advan
   try {
     let pending;
     await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
-    await pending;
+    await assert.rejects(pending, /KV list pagination did not advance/);
     assert.equal(providerCalls, 0);
     assert.equal(store.has("watchlist:scan-cursor"), false);
     assert.equal(logged, true);
