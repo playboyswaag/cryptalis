@@ -417,10 +417,14 @@ export default {
    if(!Array.isArray(body.signals)||!body.signals.length)return response({error:"No signals"},400,headers);
    if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
    const listed=await listAllKeys(env.SUBSCRIBERS,"subscriber:");
+   // Delivery identity excludes volatile display data such as liquidity.
+   // This keeps retries stable after partial delivery if the market snapshot changes.
+   const normalizedSignals=body.signals
+    .map(s=>({name:String(s.name||""),level:String(s.level||"")}))
+    .sort((a,b)=>(a.name+"|"+a.level).localeCompare(b.name+"|"+b.level));
    const alertId=await sha256Hex(JSON.stringify({
-    label:String(body.label||"Unknown"),chainId:String(body.chainId||""),address:String(body.address||""),
-    liquidity:body.liquidity??null,
-    signals:body.signals.map(s=>({name:String(s.name||""),level:String(s.level||"")}))
+    label:String(body.label||"Unknown"),chainId:String(body.chainId||""),address:String(body.address||"").toLowerCase(),
+    signals:normalizedSignals
    }));
    let sent=0,failed=0,skipped=0;
    for(const key of listed){
