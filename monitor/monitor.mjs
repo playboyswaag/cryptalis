@@ -148,7 +148,7 @@ async function check(item) {
 
   const dex=Array.isArray(d.dex)?d.dex:[];
   // Do not understate liquidity by silently dropping malformed pool records.
-  const liquidity=sumDexLiquidity(dex);
+  const liquidity=sumDexLiquidity(dex,d.is_in_dex);
   const key=chain+":"+address.toLowerCase();
   const prev=state[key]??{};
   if (liquidity!==null && typeof prev.liquidity==="number" && prev.liquidity>0) {
