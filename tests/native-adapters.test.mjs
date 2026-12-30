@@ -96,6 +96,21 @@ test("TON scanner accepts raw addresses and requires a Jetton master", async () 
   );
 });
 
+test("TON scanner accepts bounceable, non-bounceable, and testnet friendly prefixes", async () => {
+  for (const prefix of ["EQ", "UQ", "kQ", "0Q"]) {
+    const address = prefix + "A".repeat(46);
+    let requested = false;
+    await scanNativeAsset("ton", address, {}, async (url, init) => {
+      requested = true;
+      assert.equal(JSON.parse(init.body).address, address);
+      return jsonResponse({ ok: true, result: {
+        contract_type: "jetton_master", mintable: false, admin_address: null
+      }});
+    });
+    assert.equal(requested, true, prefix + " address should reach TON Center");
+  }
+});
+
 test("Solana scanner reads SPL mint authorities and reports token-account share distinctly", async () => {
   const address = "So11111111111111111111111111111111111111112";
   const bytes = Buffer.alloc(82);
