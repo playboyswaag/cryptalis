@@ -417,16 +417,30 @@ export default {
    if(!Array.isArray(body.signals)||!body.signals.length)return response({error:"No signals"},400,headers);
    if(!env.TELEGRAM_BOT_TOKEN)return response({error:"Missing bot token"},500,headers);
    const listed=await listAllKeys(env.SUBSCRIBERS,"subscriber:");
-   let sent=0,failed=0;
+   const alertId=await sha256Hex(JSON.stringify({
+    label:String(body.label||"Unknown"),chainId:String(body.chainId||""),address:String(body.address||""),
+    liquidity:body.liquidity??null,
+    signals:body.signals.map(s=>({name:String(s.name||""),level:String(s.level||"")}))
+   }));
+   let sent=0,failed=0,skipped=0;
    for(const key of listed){
     const raw=await env.SUBSCRIBERS.get(key.name);if(!raw)continue;
     let sub;try{sub=JSON.parse(raw);}catch{failed++;continue;}
+    if(typeof sub.chatId!=="string"&&typeof sub.chatId!=="number"){failed++;continue;}
+    // Record only successful deliveries. A failed recipient can be retried without
+    // resending the same alert to recipients who already received it.
+    const deliveryKey="notify-delivery:"+alertId+":"+await sha256Hex(String(sub.chatId));
+    if(await env.SUBSCRIBERS.get(deliveryKey)){skipped++;continue;}
     const lang=LANGS.includes(sub.language)?sub.language:"en",t=TEXT[lang];
     const lines=body.signals.map(s=>"• <b>"+(t.levels[s.level]||esc(s.level))+"</b> — "+esc(signalText(String(s.name||""),lang))).join("\n");
     const msg=["🛡️ <b>"+t.title+"</b>",t.token+": <b>"+esc(body.label||"Unknown")+"</b>",t.chain+": <code>"+esc(body.chainId||"")+"</code>",t.contract+": <code>"+esc(body.address||"")+"</code>","",lines,"",t.liquidity+": "+(body.liquidity==null?t.unknown:"$"+Number(body.liquidity).toLocaleString(lang,{maximumFractionDigits:2})),"",t.footer].join("\n");
-    try{await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,msg);sent++;}catch(e){failed++;console.warn("Telegram delivery failed for subscriber "+key.name+": "+e.message);}
+    try{
+     await send(env.TELEGRAM_BOT_TOKEN,sub.chatId,msg);
+     await env.SUBSCRIBERS.put(deliveryKey,"1",{expirationTtl:2592000});
+     sent++;
+    }catch(e){failed++;console.warn("Telegram delivery failed for subscriber "+key.name+": "+e.message);}
    }
-   return response({ok:true,sent,failed},200,headers);
+   return response({ok:true,sent,failed,skipped},200,headers);
   }
   return response({error:"Not found"},404,headers);
  }
