@@ -455,3 +455,46 @@ test("scheduled personal monitor stops when watchlist KV pagination cannot advan
   }
 });
 
+
+
+test("scheduled personal monitor safely resets malformed or negative scan cursors", async () => {
+  const address = "0x" + "ac".repeat(20);
+  const originalFetch = globalThis.fetch;
+  try {
+    for (const cursor of ["not-a-number", "-1", "Infinity"]) {
+      const store = new Map([
+        ["watchlist:user:789", JSON.stringify([{
+          id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+          address, label: "Cursor recovery token"
+        }])],
+        ["subscriber:789", JSON.stringify({ chatId: "789", language: "en" })],
+        ["watchlist:scan-cursor", cursor]
+      ]);
+      const env = {
+        TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+        SUBSCRIBERS: {
+          async get(key) { return store.get(key) ?? null; },
+          async put(key, value) { store.set(key, String(value)); },
+          async list({ prefix = "", limit = 1000 } = {}) {
+            return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+          }
+        }
+      };
+      globalThis.fetch = async (url) => {
+        if (String(url).includes("gopluslabs.io")) {
+          return new Response(JSON.stringify({ code: "1", result: { [address]: { is_in_dex: "0" } } }), {
+            status: 200, headers: { "content-type": "application/json" }
+          });
+        }
+        throw new Error("Unexpected fetch " + url);
+      };
+      let pending;
+      await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+      await pending;
+      assert.equal(store.get("watchlist:scan-cursor"), "0");
+      assert.ok([...store.keys()].some(key => key.startsWith("watchlist-state:789:")), "asset should still be checked for cursor " + cursor);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
