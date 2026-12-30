@@ -32,6 +32,8 @@ jobs:
         run: node --check monitor/monitor.mjs && node --check monitor/native-monitor.mjs && node --check monitor/provider-values.mjs && node --check monitor/notification-delivery.mjs
       - name: Run global monitor provider-value tests
         run: node --test tests/provider-values.test.mjs
+      - name: Run Telegram notification delivery tests
+        run: node --test tests/notification-delivery.test.mjs
       - name: Check personal monitor value module
         run: node --check worker/monitor-values.mjs
       - name: Run personal monitor value tests
@@ -46,3 +48,5 @@ jobs:
         run: node --test tests/worker-watchlist.test.mjs
       - name: Run scanner module UI tests
         run: node --test tests/ui-modules.test.mjs
+      - name: Run TON and GRAM label tests
+        run: node --test tests/ton-gram-labels.test.mjs
