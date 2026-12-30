@@ -16,7 +16,8 @@ export function parseTaxPercent(value) {
 
 
 export function isExplicitlyNotInDex(value) {
-  return value === false || value === 0 || value === "0";
+  if (value === false || value === 0 || value === "0") return true;
+  return typeof value === "string" && ["false", "no"].includes(value.trim().toLowerCase());
 }
 
 export function sumDexLiquidity(pools, isInDex) {
