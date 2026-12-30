@@ -27,3 +27,22 @@ test("tax parser rejects negative, over-100, malformed, and boolean values", () 
     assert.equal(parseTaxPercent(value), null, String(value));
   }
 });
+
+
+test("DEX liquidity sum requires every returned pool value to be valid", async () => {
+  const { sumDexLiquidity } = await import("../monitor/provider-values.mjs");
+  assert.equal(sumDexLiquidity([{ liquidity: "50000" }, { liquidity: "125.5" }]), 50125.5);
+  for (const pools of [
+    [{ liquidity: "50000" }, { liquidity: " " }],
+    [{ liquidity: 50000 }, { liquidity: true }],
+    [{ liquidity: 50000 }, { liquidity: -1 }],
+    [{ liquidity: 50000 }, null],
+    [],
+    null
+  ]) assert.equal(sumDexLiquidity(pools), null);
+});
+
+test("DEX liquidity sum does not overflow to infinity", async () => {
+  const { sumDexLiquidity } = await import("../monitor/provider-values.mjs");
+  assert.equal(sumDexLiquidity([{ liquidity: 1e308 }, { liquidity: 1e308 }]), null);
+});

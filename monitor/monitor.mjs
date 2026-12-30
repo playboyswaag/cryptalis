@@ -13,7 +13,7 @@ if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
 const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
 const flag = v => v === true || v === 1 || v === "1";
-import { parseProviderNumber, parseTaxPercent } from "./provider-values.mjs";
+import { parseProviderNumber, parseTaxPercent, sumDexLiquidity } from "./provider-values.mjs";
 const num = parseProviderNumber;
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
@@ -147,8 +147,8 @@ async function check(item) {
   else if (sellTax!==null && sellTax>=20) signals.push(["High sell tax: "+pct(sellTax),"MEDIUM"]);
 
   const dex=Array.isArray(d.dex)?d.dex:[];
-  const liqs=dex.map(x=>num(x.liquidity)).filter(x=>x!==null && x>=0);
-  const liquidity=liqs.length?liqs.reduce((a,b)=>a+b,0):null;
+  // Do not understate liquidity by silently dropping malformed pool records.
+  const liquidity=sumDexLiquidity(dex);
   const key=chain+":"+address.toLowerCase();
   const prev=state[key]??{};
   if (liquidity!==null && typeof prev.liquidity==="number" && prev.liquidity>0) {
