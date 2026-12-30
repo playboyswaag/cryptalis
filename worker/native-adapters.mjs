@@ -167,15 +167,24 @@ async function scanBitcoin(address, fetchImpl) {
   if (!utxos.every(item => item && typeof item === "object" && Number.isSafeInteger(item.value) && item.value >= 0)) {
     fail("Bitcoin provider returned malformed UTXO data", 502);
   }
-  const confirmed = stats.chain_stats || {};
-  const pending = stats.mempool_stats || {};
+  const confirmed = stats.chain_stats && typeof stats.chain_stats === "object" ? stats.chain_stats : {};
+  const pending = stats.mempool_stats && typeof stats.mempool_stats === "object" ? stats.mempool_stats : {};
+  const readCounter = value => {
+    if (value === undefined || value === null) return null;
+    if (!Number.isSafeInteger(value) || value < 0) fail("Bitcoin provider returned malformed address statistics", 502);
+    return value;
+  };
+  const confirmedTransactions = readCounter(confirmed.tx_count);
+  const confirmedReceivedSats = readCounter(confirmed.funded_txo_sum);
+  const confirmedSpentSats = readCounter(confirmed.spent_txo_sum);
+  const mempoolTransactions = readCounter(pending.tx_count);
   const signals = [
     signal("addressValid", "Address validity", true),
-    signal("confirmedTransactions", "Confirmed transactions", Number.isFinite(confirmed.tx_count) ? confirmed.tx_count : null),
-    signal("confirmedReceivedSats", "Confirmed value received (sats)", Number.isFinite(confirmed.funded_txo_sum) ? confirmed.funded_txo_sum : null),
-    signal("confirmedSpentSats", "Confirmed value spent (sats)", Number.isFinite(confirmed.spent_txo_sum) ? confirmed.spent_txo_sum : null),
+    signal("confirmedTransactions", "Confirmed transactions", confirmedTransactions),
+    signal("confirmedReceivedSats", "Confirmed value received (sats)", confirmedReceivedSats),
+    signal("confirmedSpentSats", "Confirmed value spent (sats)", confirmedSpentSats),
     signal("unspentOutputs", "Unspent outputs", utxos.length),
-    signal("mempoolTransactions", "Unconfirmed transactions", Number.isFinite(pending.tx_count) ? pending.tx_count : null)
+    signal("mempoolTransactions", "Unconfirmed transactions", mempoolTransactions)
   ];
   return result("bitcoin", normalizedAddress, "mempool.space", signals, 0, null, {
     informational: true,
