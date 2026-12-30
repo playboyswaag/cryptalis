@@ -723,3 +723,21 @@ test("Cardano scanner requires HTTPS Koios and validates policy/name identifiers
     error => error.status === 503
   );
 });
+
+test("TRON metadata cannot inflate security coverage or unlock a numeric score", async () => {
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+    token_level: "2",
+    black_list_type: 0,
+    increase_total_supply: 0,
+    is_vip: true,
+    has_url: false,
+    swap_token: true,
+    sun_liquidity: "125000",
+    open_source: true,
+    is_proxy: false
+  }));
+  assert.ok(out.knownSignals >= 5, "provider metadata should be present for this regression case");
+  assert.ok(Math.abs(out.coverage - 100 / 3) < 1e-9);
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+});
