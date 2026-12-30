@@ -591,6 +591,17 @@ test("Aptos FA scanner reads metadata and supply without inventing a security ve
   assert.equal(out.capabilityAnalysis, "incomplete");
 });
 
+test("Aptos scanner accepts valid u128 supply values", async () => {
+  const metadataAddress = "0x" + "a".repeat(64);
+  const maxU128 = "340282366920938463463374607431768211455";
+  const out = await scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async () => jsonResponse([
+    { type: "0x1::fungible_asset::Metadata", data: { name: "Example", symbol: "EX", decimals: 32 } },
+    { type: "0x1::fungible_asset::Supply", data: { current: maxU128, maximum_supply: { vec: [maxU128] } } }
+  ]));
+  assert.equal(out.signals.find(x => x.key === "aptosCurrentSupply").value, maxU128);
+  assert.equal(out.signals.find(x => x.key === "aptosMaximumSupply").value, maxU128);
+});
+
 test("Aptos scanner rejects malformed metadata decimals and supply values", async () => {
   const metadataAddress = "0x" + "a".repeat(64);
   const base = [
@@ -599,6 +610,7 @@ test("Aptos scanner rejects malformed metadata decimals and supply values", asyn
   ];
   for (const mutate of [
     resources => { resources[0].data.decimals = -1; },
+    resources => { resources[0].data.decimals = 33; },
     resources => { resources[0].data.decimals = 256; },
     resources => { resources[1].data.current = "1.5"; },
     resources => { resources[1].data.current = "1e9"; },
