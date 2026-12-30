@@ -13,7 +13,7 @@ if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
 const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
 const flag = v => v === true || v === 1 || v === "1";
-import { parseProviderNumber, parseTaxPercent, sumDexLiquidity } from "./provider-values.mjs";
+import { parseProviderNumber, parseTaxPercent, sumDexLiquidity, isExplicitlyNotInDex } from "./provider-values.mjs";
 const num = parseProviderNumber;
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
@@ -177,7 +177,7 @@ async function check(item) {
     console.log("No Telegram risk alert required for "+label+".");
   }
   // Persist the new alert fingerprint only after any required Telegram send succeeds.
-  state[key]={liquidity:liquidity??prev.liquidity??null,fingerprint,checkedAt:new Date().toISOString()};
+  state[key]={liquidity:isExplicitlyNotInDex(d.is_in_dex)?null:(liquidity??prev.liquidity??null),fingerprint,checkedAt:new Date().toISOString()};
 }
 
 if (!watchlist.tokens.length) console.log("Watchlist empty: add tokens to monitor/watchlist.json.");
