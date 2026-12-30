@@ -14,6 +14,7 @@ const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"
 const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
 const flag = v => v === true || v === 1 || v === "1";
 import { parseProviderNumber, parseTaxPercent, sumDexLiquidity, isExplicitlyNotInDex } from "./provider-values.mjs";
+import { validateNotificationDelivery } from "./notification-delivery.mjs";
 const num = parseProviderNumber;
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
@@ -29,9 +30,8 @@ async function sendNotification(path, payload = {}) {
   });
   const j = await r.json().catch(()=>({}));
   if (!r.ok || j.ok !== true) throw new Error("Notification service failed: " + JSON.stringify(j));
-  console.log("Telegram delivery: sent=" + (j.sent ?? 0) + ", failed=" + (j.failed ?? 0));
-  if (Number(j.sent ?? 0) === 0) throw new Error("No Telegram subscribers received the notification. Check user registration and that each user has started the bot.");
-  if (Number(j.failed ?? 0) > 0) throw new Error("Telegram delivery was partial: " + j.failed + " subscriber(s) failed. Check Worker logs before treating this alert as fully delivered.");
+  const delivery = validateNotificationDelivery(j);
+  console.log("Telegram delivery: sent=" + delivery.sent + ", skipped=" + delivery.skipped + ", failed=" + delivery.failed);
 }
 
 async function fetchAddressSecurity(chain, address) {
