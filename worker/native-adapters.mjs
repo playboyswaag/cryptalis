@@ -91,7 +91,10 @@ function validateTronAddress(address) {
   return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
 }
 function validateBitcoinAddress(address) {
-  return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
+  const base58 = /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/;
+  const bech32 = /^bc1[ac-hj-np-z02-9]{11,71}$/i;
+  if (bech32.test(address)) return address === address.toLowerCase() || address === address.toUpperCase();
+  return base58.test(address);
 }
 function validateTonAddress(address) {
   return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
@@ -151,13 +154,16 @@ async function scanTron(address, env, fetchImpl) {
 
 async function scanBitcoin(address, fetchImpl) {
   if (!validateBitcoinAddress(address)) fail("Invalid Bitcoin mainnet address format", 400);
+  // BIP-173 permits all-lowercase or all-uppercase Bech32, but never mixed case.
+  // Use lowercase as the canonical provider/API representation.
+  const normalizedAddress = address.toLowerCase().startsWith("bc1") ? address.toLowerCase() : address;
   const base = "https://mempool.space/api";
   const [validation, stats, utxos] = await Promise.all([
-    fetchJson(base + "/v1/validate-address/" + encodeURIComponent(address), {}, fetchImpl),
-    fetchJson(base + "/address/" + encodeURIComponent(address), {}, fetchImpl),
-    fetchJson(base + "/address/" + encodeURIComponent(address) + "/utxo", {}, fetchImpl)
+    fetchJson(base + "/v1/validate-address/" + encodeURIComponent(normalizedAddress), {}, fetchImpl),
+    fetchJson(base + "/address/" + encodeURIComponent(normalizedAddress), {}, fetchImpl),
+    fetchJson(base + "/address/" + encodeURIComponent(normalizedAddress) + "/utxo", {}, fetchImpl)
   ]);
-  if (validation?.isvalid !== true || stats?.address !== address || !Array.isArray(utxos)) fail("Bitcoin provider could not validate this address", 404);
+  if (validation?.isvalid !== true || stats?.address !== normalizedAddress || !Array.isArray(utxos)) fail("Bitcoin provider could not validate this address", 404);
   const confirmed = stats.chain_stats || {};
   const pending = stats.mempool_stats || {};
   const signals = [
@@ -168,7 +174,7 @@ async function scanBitcoin(address, fetchImpl) {
     signal("unspentOutputs", "Unspent outputs", utxos.length),
     signal("mempoolTransactions", "Unconfirmed transactions", Number.isFinite(pending.tx_count) ? pending.tx_count : null)
   ];
-  return result("bitcoin", address, "mempool.space", signals, 0, null, {
+  return result("bitcoin", normalizedAddress, "mempool.space", signals, 0, null, {
     informational: true,
     assessment: "Address activity data only. No fraud attribution or safety verdict is inferred from transaction counts or UTXOs.",
     unspentValueSats: utxos.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0)
