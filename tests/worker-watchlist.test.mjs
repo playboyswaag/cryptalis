@@ -542,7 +542,7 @@ test("scheduled personal monitor retries an alert after Telegram delivery fails"
     await pending;
   }
   try {
-    await runScheduled();
+    await assert.rejects(runScheduled(), /Personal watchlist asset checks failed: 1\/1/);
     assert.equal(telegramAttempts, 1);
     assert.equal([...store.keys()].some(key => key.startsWith("watchlist-state:654:")), false,
       "failed delivery must not persist the alert fingerprint");
