@@ -164,6 +164,9 @@ async function scanBitcoin(address, fetchImpl) {
     fetchJson(base + "/address/" + encodeURIComponent(normalizedAddress) + "/utxo", {}, fetchImpl)
   ]);
   if (validation?.isvalid !== true || stats?.address !== normalizedAddress || !Array.isArray(utxos)) fail("Bitcoin provider could not validate this address", 404);
+  if (!utxos.every(item => item && typeof item === "object" && Number.isSafeInteger(item.value) && item.value >= 0)) {
+    fail("Bitcoin provider returned malformed UTXO data", 502);
+  }
   const confirmed = stats.chain_stats || {};
   const pending = stats.mempool_stats || {};
   const signals = [
