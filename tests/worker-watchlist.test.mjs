@@ -242,7 +242,7 @@ test("personal EVM monitor aligns alert labels with scanner risk weights and pre
     if (String(url).includes("gopluslabs.io")) {
       return new Response(JSON.stringify({ code: "1", result: {
         [address]: {
-          is_open_source: "1", is_in_dex: "0", cannot_sell_all: "1",
+          is_open_source: "0", is_in_dex: "0", is_honeypot: "1", cannot_sell_all: "1",
           slippage_modifiable: "1", owner_change_balance: "1",
           selfdestruct: "1", gas_abuse: "1", is_blacklisted: "1"
         }
@@ -259,12 +259,12 @@ test("personal EVM monitor aligns alert labels with scanner risk weights and pre
     await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
     await pending;
     assert.ok(telegramMessage);
-    assert.match(telegramMessage.text, /MEDIUM.*Selling all tokens may be restricted/);
-    assert.match(telegramMessage.text, /MEDIUM.*Trading tax can be modified/);
-    assert.match(telegramMessage.text, /MEDIUM.*Owner can change token balances/);
-    assert.match(telegramMessage.text, /MEDIUM.*Self-destruct capability detected/);
-    assert.match(telegramMessage.text, /HIGH.*Gas abuse indicator/);
-    assert.match(telegramMessage.text, /INFO.*Blacklist function detected/);
+    assert.match(telegramMessage.text, /INFO.*Selling all tokens may be restricted/);
+    assert.match(telegramMessage.text, /INFO.*Trading tax can be modified/);
+    assert.match(telegramMessage.text, /INFO.*Owner can change token balances/);
+    assert.match(telegramMessage.text, /INFO.*Self-destruct capability detected/);
+    assert.match(telegramMessage.text, /MEDIUM.*Gas abuse indicator/);
+    assert.match(telegramMessage.text, /INFO.*Blacklist function detected/);\n    assert.match(telegramMessage.text, /CRITICAL.*Honeypot detected/);\n    assert.match(telegramMessage.text, /MEDIUM.*Source code is not verified/);
   } finally {
     globalThis.fetch = originalFetch;
   }
