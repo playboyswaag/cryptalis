@@ -1812,10 +1812,13 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
 
   const dexPools=Array.isArray(data.dex)?data.dex:[];
   const applicableDexPools=isInDex===false?[]:dexPools;
-  const liquidityValues=applicableDexPools
-    .map(pool=>parseNumber(pool?.liquidity))
-    .filter(value=>value!==null&&value>=0);
-  const dexLiquidity=isInDex===false?null:liquidityValues.length
+  const liquidityValues=applicableDexPools.map(pool=>
+    pool&&typeof pool==="object"&&!Array.isArray(pool)?parseNumber(pool.liquidity):null
+  );
+  const dexLiquidityDataComplete=applicableDexPools.length>0&&liquidityValues.every(value=>
+    value!==null&&value>=0
+  );
+  const dexLiquidity=isInDex===false?null:dexLiquidityDataComplete
     ?liquidityValues.reduce((sum,value)=>sum+value,0)
     :null;
   const lpPoolCount=isInDex===false?null:dexPools.length;
