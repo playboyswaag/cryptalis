@@ -677,8 +677,11 @@ async function scanPolkadot(assetId, env, fetchImpl) {
     : typeof decimalsRaw === "string" && /^(?:0|[1-9]\d*)$/.test(decimalsRaw)
       ? Number(decimalsRaw) : null;
   const supply = asset.supply;
-  if (typeof supply !== "string" || !/^(?:0|[1-9]\d*)$/.test(supply) || supply.length > 39 ||
-      !Number.isInteger(decimals) || decimals < 0 || decimals > 30) {
+  const maxU128 = "340282366920938463463374607431768211455";
+  const validSupply = typeof supply === "string" &&
+    /^(?:0|[1-9]\d*)$/.test(supply) &&
+    (supply.length < maxU128.length || (supply.length === maxU128.length && supply <= maxU128));
+  if (!validSupply || !Number.isInteger(decimals) || decimals < 0 || decimals > 30) {
     fail("Polkadot Asset Hub returned invalid metadata or supply fields", 502);
   }
   const signals = [
