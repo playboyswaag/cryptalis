@@ -66,6 +66,47 @@ test("holder concentration is unknown when any eligible holder percentage is mal
   assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
 });
 
+test("LP locked share is unknown when any holder lock status is missing", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    lp_total_supply: "100",
+    lp_holders: [
+      { is_locked: true, percent: "0.5" },
+      { percent: "0.1" }
+    ]
+  });
+  assert.equal(result.lpLockedShare, null);
+  assert.equal(result.indicators.find(x => x.key === "lpLockedShare").value, null);
+});
+
+test("LP locked share is unknown when one locked detail amount is malformed", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    lp_total_supply: "100",
+    lp_holders: [
+      { is_locked: true, percent: "0.5", locked_detail: [{ amount: "20", end_time: "9999999999" }] },
+      { is_locked: true, percent: "0.2", locked_detail: [{ amount: " ", end_time: "9999999999" }] }
+    ]
+  });
+  assert.equal(result.lpLockedShare, null);
+  assert.equal(result.indicators.find(x => x.key === "lpLockedShare").value, null);
+});
+
+test("LP locked share uses complete active lock details and excludes expired locks", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    lp_total_supply: "100",
+    lp_holders: [
+      { is_locked: true, percent: "0.9", locked_detail: [
+        { amount: "20", end_time: "9999999999" },
+        { amount: "30", end_time: "1" }
+      ] },
+      { is_locked: false, percent: "0.1" }
+    ]
+  });
+  assert.equal(result.lpLockedShare, 0.2);
+});
+
 test("LP concentration is unknown when an eligible LP holder percentage is malformed", () => {
   const result = analyzeToken({
     is_in_dex: "1",
