@@ -256,6 +256,29 @@ test("TON scanner does not treat metadata fields as security coverage", async ()
   assert.equal(out.score, null);
 });
 
+test("Solana scanner rejects malformed SPL token supply and decimals", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(82);
+  bytes[45] = 1;
+  const encoded = bytes.toString("base64");
+  for (const [amount, decimals] of [
+    ["-1", 6], ["1.5", 6], ["1e9", 6], ["01", 6],
+    ["18446744073709551616", 6], ["100", -1], ["100", 256]
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (_url, init) => {
+        const method = JSON.parse(init.body).method;
+        if (method === "getAccountInfo") return jsonResponse({ result: { value: {
+          owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: [encoded, "base64"]
+        }}});
+        if (method === "getTokenSupply") return jsonResponse({ result: { value: { amount, decimals } } });
+        throw new Error("Supply validation should stop before holder lookup");
+      }),
+      error => error.status === 502 && /malformed token supply/.test(error.message)
+    );
+  }
+});
+
 test("Solana Token-2022 scanner analyzes supported mint extensions and flags active controls", async () => {
   const address = "So11111111111111111111111111111111111111112";
   const base = Buffer.alloc(82);
