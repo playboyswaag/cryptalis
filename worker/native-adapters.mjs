@@ -624,7 +624,8 @@ async function scanNear(accountId, env, fetchImpl) {
   if (!metadata || metadata.spec !== "ft-1.0.0" || typeof metadata.name !== "string" ||
       typeof metadata.symbol !== "string" || !Number.isInteger(metadata.decimals) ||
       metadata.decimals < 0 || metadata.decimals > 255 ||
-      typeof totalSupply !== "string" || !/^(?:0|[1-9]\d*)$/.test(totalSupply) || totalSupply.length > 39) {
+      typeof totalSupply !== "string" || !/^(?:0|[1-9]\d*)$/.test(totalSupply) ||
+      totalSupply.length > 39 || (totalSupply.length === 39 && totalSupply > "340282366920938463463374607431768211455")) {
     fail("NEAR contract did not return valid NEP-141 metadata and supply", 422);
   }
   const signals = [
