@@ -4,6 +4,7 @@ import {
   monitorFlag,
   monitorNumber,
   monitorTaxPercent,
+  nativeLiquidityValue,
   maxCompleteShare,
   sumCompleteDexLiquidity
 } from "../worker/monitor-values.mjs";
@@ -63,4 +64,14 @@ test("personal monitor tax parser rejects negative, over-range, and malformed va
   for (const value of [-0.01, "-1", 100.01, "101", 1000, true, false, " ", "0x10", [], {}, null, undefined]) {
     assert.equal(monitorTaxPercent(value), null, String(value));
   }
+});
+
+test("native liquidity reader accepts only finite non-negative numeric values", () => {
+  assert.equal(nativeLiquidityValue([{ key: "liquidityUsd", value: 123.45 }]), 123.45);
+  assert.equal(nativeLiquidityValue([{ key: "liquidityUsd", value: 0 }]), 0);
+  for (const value of [-1, Infinity, -Infinity, NaN, "123.45", true, null, undefined]) {
+    assert.equal(nativeLiquidityValue([{ key: "liquidityUsd", value }]), null, String(value));
+  }
+  assert.equal(nativeLiquidityValue([{ key: "other", value: 123 }]), null);
+  assert.equal(nativeLiquidityValue(null), null);
 });

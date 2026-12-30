@@ -48,3 +48,10 @@ export function monitorTaxPercent(value) {
   const percent = number <= 1 ? number * 100 : number;
   return percent <= 100 ? percent : null;
 }
+
+export function nativeLiquidityValue(signals) {
+  if (!Array.isArray(signals)) return null;
+  const signal = signals.find(item => item && item.key === "liquidityUsd");
+  const value = signal?.value;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
