@@ -213,8 +213,11 @@ async function scanTon(address, env, fetchImpl) {
   const token = data.result;
   if (token.contract_type !== "jetton_master") fail("TON address is not a Jetton master contract", 422);
   const mintable = typeof token.mintable === "boolean" ? token.mintable : null;
-  const adminKnown = Object.prototype.hasOwnProperty.call(token, "admin_address");
-  const admin = typeof token.admin_address === "string" && token.admin_address.length > 0 ? token.admin_address : null;
+  const adminFieldPresent = Object.prototype.hasOwnProperty.call(token, "admin_address");
+  const admin = typeof token.admin_address === "string" && validateTonAddress(token.admin_address.trim())
+    ? token.admin_address.trim() : null;
+  // Explicit null means the provider reports no admin; malformed or empty values remain unknown.
+  const adminKnown = adminFieldPresent && (token.admin_address === null || admin !== null);
   const metadataType = token.jetton_content?.type || null;
   // Metadata and supply do not prove mint/admin controls are understood.
   const securityCoverage = ([mintable !== null, adminKnown].filter(Boolean).length / 2) * 100;
