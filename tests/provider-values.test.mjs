@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseProviderNumber, parseTaxPercent } from "../monitor/provider-values.mjs";
+import { parseProviderNumber, parseTaxPercent, isExplicitlyNotInDex } from "../monitor/provider-values.mjs";
 
 test("provider number parser accepts finite numbers and strict decimal strings", () => {
   assert.equal(parseProviderNumber(12), 12);
@@ -46,7 +46,11 @@ test("DEX liquidity remains unknown when GoPlus explicitly says the token is not
   const { sumDexLiquidity } = await import("../monitor/provider-values.mjs");
   const pools = [{ liquidity: "50000" }];
   for (const notInDex of [false, 0, "0"]) {
+    assert.equal(isExplicitlyNotInDex(notInDex), true);
     assert.equal(sumDexLiquidity(pools, notInDex), null);
+  }
+  for (const unknown of [undefined, null, "", "unknown", true, 1, "1"]) {
+    assert.equal(isExplicitlyNotInDex(unknown), false);
   }
   assert.equal(sumDexLiquidity(pools, true), 50000);
   assert.equal(sumDexLiquidity(pools, "1"), 50000);
