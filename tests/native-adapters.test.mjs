@@ -568,6 +568,17 @@ test("Aptos FA scanner reads metadata and supply without inventing a security ve
   assert.equal(out.capabilityAnalysis, "incomplete");
 });
 
+test("Aptos scanner accepts valid u128 supply values", async () => {
+  const metadataAddress = "0x" + "a".repeat(64);
+  const maxU128 = "340282366920938463463374607431768211455";
+  const out = await scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async () => jsonResponse([
+    { type: "0x1::fungible_asset::Metadata", data: { name: "Example", symbol: "EX", decimals: 32 } },
+    { type: "0x1::fungible_asset::Supply", data: { current: maxU128, maximum_supply: { vec: [maxU128] } } }
+  ]));
+  assert.equal(out.signals.find(x => x.key === "aptosCurrentSupply").value, maxU128);
+  assert.equal(out.signals.find(x => x.key === "aptosMaximumSupply").value, maxU128);
+});
+
 test("Aptos scanner rejects malformed metadata decimals and supply values", async () => {
   const metadataAddress = "0x" + "a".repeat(64);
   const base = [
@@ -576,6 +587,329 @@ test("Aptos scanner rejects malformed metadata decimals and supply values", asyn
   ];
   for (const mutate of [
     resources => { resources[0].data.decimals = -1; },
+    resources => { resources[0].data.decimals = 33; },
+    resources => { resources[0].data.decimals = 256; },
+    resources => { resources[1].data.current = "1.5"; },
+    resources => { resources[1].data.current = "1e9"; },
+    resources => { resources[1].data.maximum_supply = { vec: ["-1"] }; }
+  ]) {
+    const resources = structuredClone(base);
+    mutate(resources);
+    await assert.rejects(
+      () => scanNativeAsset("aptos", metadataAddress, { APTOS_RPC_URL: "https://aptos-rpc.example.test" }, async () => jsonResponse(resources)),
+      error => error.status === 502 && /malformed fungible-asset metadata or supply/.test(error.message)
+    );
+  }
+});
+
+test("Aptos scanner requires a configured HTTPS fullnode and validates metadata object addresses", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0xnot-an-address", { APTOS_RPC_URL: "https://aptos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", { APTOS_RPC_URL: "http://aptos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("Aptos scanner rejects non-FA metadata objects", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("aptos", "0x1", { APTOS_RPC_URL: "https://aptos.example.test" }, async () => jsonResponse([])),
+    error => error.status === 422
+  );
+});
+
+
+test("Cosmos Hub scanner reads denom metadata and supply without inventing a risk score", async () => {
+  const calls = [];
+  const out = await scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "https://cosmos-lcd.example.test" }, async url => {
+    calls.push(String(url));
+    if (String(url).includes("/denoms_metadata/")) return jsonResponse({ metadata: {
+      description: "The native staking token of Cosmos Hub", base: "uatom",
+      display: "atom", name: "Cosmos Hub Atom", symbol: "ATOM"
+    }});
+    return jsonResponse({ amount: { denom: "uatom", amount: "390000000000000" }});
+  });
+  assert.equal(out.provider, "Configured Cosmos Hub LCD");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.assetType, "Cosmos Hub native ATOM");
+  assert.equal(out.signals.find(x => x.key === "cosmosSymbol").value, "ATOM");
+  assert.equal(out.signals.find(x => x.key === "cosmosSupply").value, "390000000000000");
+  assert.equal(calls.length, 2);
+});
+
+test("Cosmos Hub scanner rejects malformed supply amounts from the LCD", async () => {
+  for (const invalidAmount of ["", "-1", "1.5", "1e9", "NaN", "Infinity", "abc", "01"]) {
+    await assert.rejects(
+      () => scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "https://cosmos-lcd.example.test" }, async url => {
+        if (String(url).includes("/denoms_metadata/")) return jsonResponse({ metadata: {
+          description: "ATOM", base: "uatom", display: "atom", name: "Cosmos Hub Atom", symbol: "ATOM"
+        }});
+        return jsonResponse({ amount: { denom: "uatom", amount: invalidAmount }});
+      }),
+      error => error.status === 502 && /malformed/.test(error.message)
+    );
+  }
+});
+
+test("Cosmos Hub scanner requires HTTPS LCD configuration and rejects unknown denom syntax", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "uatom", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "atom", { COSMOS_HUB_LCD_URL: "https://cosmos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cosmos-hub", "uatom", { COSMOS_HUB_LCD_URL: "http://cosmos.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+ 
+test("NEAR scanner reads NEP-141 metadata and total supply without inventing a risk score", async () => {
+  const calls = [];
+  const encode = value => [...Buffer.from(JSON.stringify(value), "utf8")];
+  const out = await scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near-rpc.example.test" }, async (url, init) => {
+    const req = JSON.parse(init.body);
+    calls.push(req.params.method_name);
+    const value = req.params.method_name === "ft_metadata"
+      ? { spec: "ft-1.0.0", name: "Wrapped NEAR", symbol: "wNEAR", decimals: 24, icon: null }
+      : "1234567890000000000000000";
+    return jsonResponse({ result: { result: encode(value), logs: [], block_height: 123 } });
+  });
+  assert.equal(out.provider, "Configured NEAR RPC · NEP-141");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "nearSymbol").value, "wNEAR");
+  assert.equal(out.totalSupply, "1234567890000000000000000");
+  assert.deepEqual(calls.sort(), ["ft_metadata", "ft_total_supply"]);
+});
+
+test("NEAR scanner rejects malformed NEP-141 decimals and supply values", async () => {
+  const encode = value => [...Buffer.from(JSON.stringify(value), "utf8")];
+  for (const invalid of [
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: -1 }, supply: "100" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 256 }, supply: "100" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "-1" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "01" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "1e9" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "9".repeat(40) }
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near-rpc.example.test" }, async (_url, init) => {
+        const method = JSON.parse(init.body).params.method_name;
+        const value = method === "ft_metadata" ? invalid.metadata : invalid.supply;
+        return jsonResponse({ result: { result: encode(value), logs: [], block_height: 123 } });
+      }),
+      error => error.status === 422
+    );
+  }
+});
+
+test("NEAR scanner requires HTTPS RPC and validates contract account IDs", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("near", "Bad Account", { NEAR_RPC_URL: "https://near.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "http://near.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("NEAR scanner rejects contracts that do not implement valid NEP-141 views", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near.example.test" }, async () => jsonResponse({ result: { result: [...Buffer.from("{}")], logs: [] } })),
+    error => error.status === 422
+  );
+});
+
+ 
+test("Polkadot Asset Hub scanner reads metadata, supply and roles without assigning a fraud score", async () => {
+  const calls = [];
+  const out = await scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async url => {
+    calls.push(String(url));
+    if (String(url).includes("/Metadata")) return jsonResponse({
+      at: { hash: "0xblock" }, keys: ["1984"],
+      value: { name: "0x54657468657220555344", symbol: "0x55534474", decimals: "6", isFrozen: false }
+    });
+    return jsonResponse({
+      at: { hash: "0xblock", height: "12345" }, keys: ["1984"],
+      value: { owner: "owner", issuer: "issuer", admin: "admin", freezer: "freezer", supply: "123456", accounts: "42", status: "Live" }
+    });
+  });
+  assert.equal(out.provider, "Configured Polkadot Asset Hub Sidecar");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "polkadotSymbol").value, "USDt");
+  assert.equal(out.signals.find(x => x.key === "polkadotIssuer").value, "issuer");
+  assert.equal(out.roles.freezer, "freezer");
+  assert.equal(calls.length, 2);
+});
+
+test("Polkadot scanner rejects malformed decimals and supply values", async () => {
+  for (const invalid of [
+    { decimals: " ", supply: "100" },
+    { decimals: "6.0", supply: "100" },
+    { decimals: -1, supply: "100" },
+    { decimals: 31, supply: "100" },
+    { decimals: 6, supply: "-1" },
+    { decimals: 6, supply: "1.5" },
+    { decimals: 6, supply: "01" },
+    { decimals: 6, supply: "9".repeat(40) }
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async url => {
+        if (String(url).includes("/Metadata")) return jsonResponse({
+          at: { hash: "0xblock" }, keys: ["1984"],
+          value: { name: "0x54657374", symbol: "0x54455354", decimals: invalid.decimals, isFrozen: false }
+        });
+        return jsonResponse({
+          at: { hash: "0xblock" }, keys: ["1984"],
+          value: { supply: invalid.supply }
+        });
+      }),
+      error => error.status === 502 && /invalid metadata or supply/.test(error.message)
+    );
+  }
+});
+
+test("Polkadot scanner requires HTTPS Sidecar and validates numeric asset IDs", async () => {
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "1984", {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "DOT", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "http://sidecar.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+ 
+test("Cardano scanner reads native-asset metadata and supply without assigning a fraud score", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  let requestBody;
+  const out = await scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async (url, init) => {
+    assert.match(String(url), /\/asset_info$/);
+    requestBody = JSON.parse(init.body);
+    return jsonResponse([{
+      policy_id: policyId, asset_name: assetName, asset_name_ascii: "Cyberia0696",
+      fingerprint: "asset1example", total_supply: "1000000", mint_cnt: 2, burn_cnt: 1,
+      creation_time: 1665182000, minting_tx_hash: "f17b6fafbd1760d5d9defc0334c6a74926fd61a126842ac640b40ffb9c551a31",
+      token_registry_metadata: { ticker: "CYB" }, minting_tx_metadata: { "721": {} }
+    }]);
+  });
+  assert.deepEqual(requestBody, { _asset_list: [policyId + "." + assetName] });
+  assert.equal(out.provider, "Configured Koios Cardano API");
+  assert.equal(out.informational, true);
+  assert.equal(out.score, null);
+  assert.equal(out.coverage, 0);
+  assert.equal(out.signals.find(x => x.key === "cardanoAssetNameAscii").value, "Cyberia0696");
+  assert.equal(out.signals.find(x => x.key === "cardanoSupply").value, "1000000");
+  assert.equal(out.signals.find(x => x.key === "cardanoMintCount").value, 2);
+});
+
+test("Cardano scanner rejects malformed supply, counters, and metadata types", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  const valid = {
+    policy_id: policyId, asset_name: assetName, asset_name_ascii: "Cyberia0696",
+    fingerprint: "asset1example", total_supply: "1000000", mint_cnt: 2, burn_cnt: 1,
+    creation_time: 1665182000, minting_tx_hash: "f17b6fafbd1760d5d9defc0334c6a74926fd61a126842ac640b40ffb9c551a31",
+    token_registry_metadata: { ticker: "CYB" }
+  };
+  for (const [field, value] of [
+    ["total_supply", "-1"], ["total_supply", "1.5"], ["total_supply", "1e9"],
+    ["total_supply", "01"], ["mint_cnt", -1], ["mint_cnt", 1.5],
+    ["burn_cnt", Number.MAX_SAFE_INTEGER + 1], ["creation_time", -1],
+    ["asset_name_ascii", 123], ["fingerprint", {}], ["minting_tx_hash", false],
+    ["token_registry_metadata", []]
+  ]) {
+    const asset = { ...valid, [field]: value };
+    await assert.rejects(
+      () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([asset])),
+      error => error.status === 502 && /invalid Cardano/.test(error.message)
+    );
+  }
+});
+
+test("Cardano scanner rejects malformed provider record shapes and non-string identifiers", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  await assert.rejects(
+    () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([null])),
+    error => error.status === 502
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([{
+      policy_id: 123, asset_name: assetName, total_supply: "100"
+    }])),
+    error => error.status === 404
+  );
+});
+
+test("Cardano scanner requires HTTPS Koios and validates policy/name identifiers", async () => {
+  const valid = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd.";
+  await assert.rejects(
+    () => scanNativeAsset("cardano", valid, {}, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", "not-a-policy.name", { CARDANO_KOIOS_URL: "https://koios.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 400
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", valid, { CARDANO_KOIOS_URL: "http://koios.example.test" }, async () => { throw new Error("must not call"); }),
+    error => error.status === 503
+  );
+});
+
+test("TRON metadata cannot inflate security coverage or unlock a numeric score", async () => {
+  const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+    token_level: "2",
+    black_list_type: 0,
+    increase_total_supply: 0,
+    is_vip: true,
+    has_url: false,
+    swap_token: true,
+    sun_liquidity: "125000",
+    open_source: true,
+    is_proxy: false
+  }));
+  assert.ok(out.knownSignals >= 5, "provider metadata should be present for this regression case");
+  assert.ok(Math.abs(out.coverage - 100 / 3) < 1e-9);
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+});
+, async () => {
+  const metadataAddress = "0x" + "a".repeat(64);
+  const base = [
+    { type: "0x1::fungible_asset::Metadata", data: { name: "Example", symbol: "EX", decimals: 8 } },
+    { type: "0x1::fungible_asset::Supply", data: { current: "100", maximum_supply: { vec: ["1000"] } } }
+  ];
+  for (const mutate of [
+    resources => { resources[0].data.decimals = -1; },
+    resources => { resources[0].data.decimals = 33; },
     resources => { resources[0].data.decimals = 256; },
     resources => { resources[1].data.current = "1.5"; },
     resources => { resources[1].data.current = "1e9"; },
