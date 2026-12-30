@@ -345,13 +345,15 @@ async function scanSolana(address, env, fetchImpl) {
   const concentrationWeight = largest !== null && largest >= 80 ? 20 : largest !== null && largest >= 50 ? 10 : 0;
   const authorityWeight = (mintAuthority ? 15 : 0) + (freezeAuthority ? 15 : 0);
   const limitedExtensions = isToken2022 && unsupportedExtensions.length > 0;
-  const score = limitedExtensions ? null : Math.min(60, authorityWeight + concentrationWeight + extensionRiskWeight);
+  const incompleteCoverage = limitedExtensions || largest === null;
+  const score = incompleteCoverage ? null : Math.min(60, authorityWeight + concentrationWeight + extensionRiskWeight);
   return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, score, {
     tokenProgram: value.owner,
     supply: totalAmount,
     decimals,
     largestAccountsAvailable: largest !== null,
-    ...(limitedExtensions ? { status: "limited", score: null, extensionAnalysis: "partial" } : isToken2022 ? { extensionAnalysis: "supported-subset" } : {}),
+    ...(incompleteCoverage ? { status: "limited", score: null } : {}),
+    ...(limitedExtensions ? { extensionAnalysis: "partial" } : isToken2022 ? { extensionAnalysis: "supported-subset" } : {}),
     ...(largestError ? { largestAccountsNote: largestError } : {})
   });
 }
