@@ -86,6 +86,9 @@ test("TON scanner accepts raw addresses and requires a Jetton master", async () 
     }});
   });
   assert.equal(out.score, 25);
+  assert.equal(out.coverage, 100);
+  assert.equal(out.knownSignals, 2);
+  assert.equal(out.totalSignals, 2);
   assert.equal(out.signals.find(x => x.key === "mintable").value, true);
   await assert.rejects(
     () => scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: { contract_type: "jetton_wallet" } })),
@@ -135,6 +138,8 @@ test("TON scanner does not treat metadata fields as security coverage", async ()
     admin_address: "0:" + "b".repeat(64), jetton_content: { type: "onchain" }
   }}));
   assert.equal(out.coverage, 50);
+  assert.equal(out.knownSignals, 1);
+  assert.equal(out.totalSignals, 2);
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
 });
