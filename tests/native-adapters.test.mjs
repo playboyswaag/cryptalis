@@ -303,6 +303,8 @@ test("TON scanner counts an explicit null admin as a known renounced admin field
   assert.equal(out.coverage, 100);
   assert.equal(out.knownSignals, 2);
   assert.equal(out.score, 0);
+  assert.equal(out.signals.find(x => x.key === "adminAddress").value, false,
+    "an explicit null admin address is a known absence, not an unknown value");
 });
 
 test("TON scanner does not treat metadata fields as security coverage", async () => {
