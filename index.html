@@ -199,6 +199,7 @@ input:focus,select:focus{border-color:var(--blue)}
   margin-top:5px;
 }
 .status.low,.status.medium,.status.high,.status.limited{color:var(--risk-color)}
+.status.critical{color:var(--red)}
 .result-note{
   text-align:center;
   color:var(--muted);
@@ -513,7 +514,7 @@ networkLabel:"Network",
 limited:"LIMITED DATA",
 low:"LOW RISK",
 medium:"MEDIUM RISK",
-high:"HIGH RISK",
+high:"HIGH RISK",critical:"CRITICAL RISK",
 resultLimited:"Not enough verified data for a reliable risk assessment.",
 resultLow:"No major risks were detected in the available data. This does not guarantee safety.",
 resultMedium:"Some potentially risky indicators were detected.",
@@ -574,7 +575,7 @@ networkLabel:"Сеть",
 limited:"МАЛО ДАННЫХ",
 low:"НИЗКИЙ РИСК",
 medium:"СРЕДНИЙ РИСК",
-high:"ВЫСОКИЙ РИСК",
+high:"ВЫСОКИЙ РИСК",critical:"КРИТИЧЕСКИЙ РИСК",
 resultLimited:"Недостаточно проверенных данных для надёжной оценки риска.",
 resultLow:"В доступных данных серьёзных рисков не обнаружено. Это не гарантирует безопасность.",
 resultMedium:"Обнаружены потенциально рискованные показатели.",
@@ -635,7 +636,7 @@ networkLabel:"Red",
 limited:"DATOS LIMITADOS",
 low:"RIESGO BAJO",
 medium:"RIESGO MEDIO",
-high:"RIESGO ALTO",
+high:"RIESGO ALTO",critical:"RIESGO CRÍTICO",
 resultLimited:"No hay suficientes datos verificados para evaluar el riesgo.",
 resultLow:"No se detectaron riesgos importantes. Esto no garantiza seguridad.",
 resultMedium:"Se detectaron indicadores potencialmente peligrosos.",
@@ -696,7 +697,7 @@ networkLabel:"Netzwerk",
 limited:"BEGRENZTE DATEN",
 low:"NIEDRIGES RISIKO",
 medium:"MITTLERES RISIKO",
-high:"HOHES RISIKO",
+high:"HOHES RISIKO",critical:"KRITISCHES RISIKO",
 resultLimited:"Nicht genügend verifizierte Daten für eine zuverlässige Risikobewertung.",
 resultLow:"Keine größeren Risiken erkannt. Das garantiert keine Sicherheit.",
 resultMedium:"Einige potenziell riskante Indikatoren wurden erkannt.",
@@ -744,7 +745,7 @@ taxMedium:"Erhöhte Steuer erkannt",
 taxNormal:"Keine hohe Steuer erkannt"
 },
 fr:{
-tagline:"PROTECTION INTELLIGENTE DES CRYPTOMONNAIES",scanTitle:"Scanner de sécurité des jetons",network:"Réseau blockchain",contract:"Adresse du contrat du jeton",scanButton:"ANALYSER ET PROTÉGER",scanning:"ANALYSE EN COURS...",hint:"Saisissez une adresse de contrat pour vérifier les indicateurs de sécurité disponibles.",resultTitle:"Analyse de sécurité",coverage:"Couverture des données",networkLabel:"Réseau",limited:"DONNÉES LIMITÉES",low:"RISQUE FAIBLE",medium:"RISQUE MODÉRÉ",high:"RISQUE ÉLEVÉ",resultLimited:"Données vérifiées insuffisantes pour une évaluation fiable du risque.",resultLow:"Aucun risque majeur détecté dans les données disponibles. Cela ne garantit pas la sécurité.",resultMedium:"Certains indicateurs potentiellement risqués ont été détectés.",resultHigh:"Des indicateurs de risque sérieux ont été détectés. Soyez très prudent.",good:"Aucun risque détecté",bad:"Risque détecté",unknown:"Inconnu",yes:"Oui",no:"Non",disclaimer:"Cette analyse utilise des données tierces disponibles. Elle ne garantit pas la sécurité et ne constitue pas un conseil financier.",welcomeTitle:"Bienvenue sur CRYPTALIS",welcomeText:"Choisissez votre langue préférée. Vous pourrez la modifier à tout moment.",continue:"CONTINUER",invalidAddress:"Saisissez une adresse de contrat valide.",requestError:"Impossible de récupérer les données de sécurité. Réessayez plus tard.",noData:"Aucune donnée de sécurité n'a été renvoyée pour ce jeton.",honeypot:"Honeypot — piège",cannotBuy:"Achat restreint",cannotSell:"Vente de la totalité des jetons restreinte",openSource:"Code source vérifié",proxy:"Contrat proxy",mintable:"Fonction de création de jetons",blacklist:"Fonction de liste noire",hiddenOwner:"Propriétaire dissimulé",buyTax:"Taxe à l'achat",sellTax:"Taxe à la vente",slippage:"Taxe de transaction modifiable",pausable:"Transferts pouvant être suspendus",ownership:"Propriété pouvant être récupérée",balance:"Solde des utilisateurs modifiable",riskDetails:"Détails des risques",mintDetail:"Le contrat permet de créer de nouveaux jetons. Cela ne précise pas à lui seul qui est autorisé à le faire.",blacklistDetail:"Un mécanisme de liste noire existe. Cela ne signifie pas que votre adresse est actuellement bloquée.",sellDetail:"Le contrat peut empêcher la vente de la totalité du solde en une seule transaction.",proxyDetail:"Une architecture proxy n'est pas malveillante en soi, mais les modifications de l'implémentation peuvent être importantes.",limitedDetail:"Certains indicateurs n'ont pas été fournis par le fournisseur de données.",taxUnknown:"Données de taxe indisponibles",coverageText:"indicateurs connus",apiEmpty:"Aucune donnée de jeton n'a été renvoyée pour cette adresse et ce réseau.",apiError:"Le fournisseur de sécurité a renvoyé une erreur.",httpError:"Impossible de joindre le fournisseur de sécurité.",timeoutError:"La requête a expiré. Veuillez réessayer.",taxHigh:"Taxe très élevée détectée",taxMedium:"Taxe élevée détectée",taxNormal:"Aucune taxe élevée détectée"
+tagline:"PROTECTION INTELLIGENTE DES CRYPTOMONNAIES",scanTitle:"Scanner de sécurité des jetons",network:"Réseau blockchain",contract:"Adresse du contrat du jeton",scanButton:"ANALYSER ET PROTÉGER",scanning:"ANALYSE EN COURS...",hint:"Saisissez une adresse de contrat pour vérifier les indicateurs de sécurité disponibles.",resultTitle:"Analyse de sécurité",coverage:"Couverture des données",networkLabel:"Réseau",limited:"DONNÉES LIMITÉES",low:"RISQUE FAIBLE",medium:"RISQUE MODÉRÉ",high:"RISQUE ÉLEVÉ",critical:"RISQUE CRITIQUE",resultLimited:"Données vérifiées insuffisantes pour une évaluation fiable du risque.",resultLow:"Aucun risque majeur détecté dans les données disponibles. Cela ne garantit pas la sécurité.",resultMedium:"Certains indicateurs potentiellement risqués ont été détectés.",resultHigh:"Des indicateurs de risque sérieux ont été détectés. Soyez très prudent.",good:"Aucun risque détecté",bad:"Risque détecté",unknown:"Inconnu",yes:"Oui",no:"Non",disclaimer:"Cette analyse utilise des données tierces disponibles. Elle ne garantit pas la sécurité et ne constitue pas un conseil financier.",welcomeTitle:"Bienvenue sur CRYPTALIS",welcomeText:"Choisissez votre langue préférée. Vous pourrez la modifier à tout moment.",continue:"CONTINUER",invalidAddress:"Saisissez une adresse de contrat valide.",requestError:"Impossible de récupérer les données de sécurité. Réessayez plus tard.",noData:"Aucune donnée de sécurité n'a été renvoyée pour ce jeton.",honeypot:"Honeypot — piège",cannotBuy:"Achat restreint",cannotSell:"Vente de la totalité des jetons restreinte",openSource:"Code source vérifié",proxy:"Contrat proxy",mintable:"Fonction de création de jetons",blacklist:"Fonction de liste noire",hiddenOwner:"Propriétaire dissimulé",buyTax:"Taxe à l'achat",sellTax:"Taxe à la vente",slippage:"Taxe de transaction modifiable",pausable:"Transferts pouvant être suspendus",ownership:"Propriété pouvant être récupérée",balance:"Solde des utilisateurs modifiable",riskDetails:"Détails des risques",mintDetail:"Le contrat permet de créer de nouveaux jetons. Cela ne précise pas à lui seul qui est autorisé à le faire.",blacklistDetail:"Un mécanisme de liste noire existe. Cela ne signifie pas que votre adresse est actuellement bloquée.",sellDetail:"Le contrat peut empêcher la vente de la totalité du solde en une seule transaction.",proxyDetail:"Une architecture proxy n'est pas malveillante en soi, mais les modifications de l'implémentation peuvent être importantes.",limitedDetail:"Certains indicateurs n'ont pas été fournis par le fournisseur de données.",taxUnknown:"Données de taxe indisponibles",coverageText:"indicateurs connus",apiEmpty:"Aucune donnée de jeton n'a été renvoyée pour cette adresse et ce réseau.",apiError:"Le fournisseur de sécurité a renvoyé une erreur.",httpError:"Impossible de joindre le fournisseur de sécurité.",timeoutError:"La requête a expiré. Veuillez réessayer.",taxHigh:"Taxe très élevée détectée",taxMedium:"Taxe élevée détectée",taxNormal:"Aucune taxe élevée détectée"
 },
 pt:{
 tagline:"PROTEÇÃO INTELIGENTE PARA CRIPTOMOEDAS",
@@ -760,7 +761,7 @@ networkLabel:"Rede",
 limited:"DADOS LIMITADOS",
 low:"RISCO BAIXO",
 medium:"RISCO MÉDIO",
-high:"RISCO ALTO",
+high:"RISCO ALTO",critical:"RISCO CRÍTICO",
 resultLimited:"Não há dados verificados suficientes para avaliar o risco.",
 resultLow:"Nenhum risco importante foi detectado. Isso não garante segurança.",
 resultMedium:"Foram detectados indicadores potencialmente arriscados.",
@@ -821,7 +822,7 @@ networkLabel:"Ağ",
 limited:"SINIRLI VERİ",
 low:"DÜŞÜK RİSK",
 medium:"ORTA RİSK",
-high:"YÜKSEK RİSK",
+high:"YÜKSEK RİSK",critical:"KRİTİK RİSK",
 resultLimited:"Güvenilir değerlendirme için yeterli doğrulanmış veri yok.",
 resultLow:"Önemli bir risk tespit edilmedi. Bu güvenliği garanti etmez.",
 resultMedium:"Potansiyel risk göstergeleri tespit edildi.",
@@ -882,7 +883,7 @@ networkLabel:"网络",
 limited:"数据有限",
 low:"低风险",
 medium:"中等风险",
-high:"高风险",
+high:"高风险",critical:"极高风险",
 resultLimited:"缺少足够的已验证数据，无法可靠评估风险。",
 resultLow:"未发现重大风险，但这并不保证安全。",
 resultMedium:"发现潜在风险指标。",
@@ -943,7 +944,7 @@ networkLabel:"الشبكة",
 limited:"بيانات محدودة",
 low:"مخاطر منخفضة",
 medium:"مخاطر متوسطة",
-high:"مخاطر عالية",
+high:"مخاطر عالية",critical:"مخاطر حرجة",
 resultLimited:"لا توجد بيانات موثقة كافية لتقييم المخاطر بشكل موثوق.",
 resultLow:"لم يتم اكتشاف مخاطر كبيرة. هذا لا يضمن الأمان.",
 resultMedium:"تم اكتشاف مؤشرات مخاطر محتملة.",
@@ -1004,7 +1005,7 @@ networkLabel:"नेटवर्क",
 limited:"सीमित डेटा",
 low:"कम जोखिम",
 medium:"मध्यम जोखिम",
-high:"उच्च जोखिम",
+high:"उच्च जोखिम",critical:"गंभीर जोखिम",
 resultLimited:"विश्वसनीय जोखिम मूल्यांकन के लिए पर्याप्त सत्यापित डेटा नहीं है।",
 resultLow:"कोई बड़ा जोखिम नहीं मिला। यह सुरक्षा की गारंटी नहीं है।",
 resultMedium:"कुछ संभावित जोखिम संकेतक मिले हैं।",
@@ -2109,7 +2110,11 @@ function renderAnalysis(analysis,skipAnimation=false){
       document.documentElement.style.setProperty("--risk-color","var(--orange)");
     }
 
-    if(analysis.score<=20){
+    if(analysis.critical){
+      statusElement.textContent=t("critical");
+      statusElement.className="status critical";
+      resultNote.textContent=t("resultHigh");
+    }else if(analysis.score<=20){
       statusElement.textContent=t("low");
       statusElement.className="status low";
       resultNote.textContent=t("resultLow");
