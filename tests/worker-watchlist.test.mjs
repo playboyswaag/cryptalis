@@ -952,3 +952,63 @@ test("personal TRON monitor clears a stale liquidity baseline when TRONSCAN says
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("personal EVM monitor does not compare liquidity against a partial pool sample", async () => {
+  const address = "0x" + "af".repeat(20);
+  const store = new Map([
+    ["watchlist:user:861", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Partial DEX sample token"
+    }])],
+    ["subscriber:861", JSON.stringify({ chatId: "861", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let providerRecord = {
+    is_in_dex: "1",
+    dex: [{ liquidity: "1000" }, { liquidity: " " }]
+  };
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: { [address]: providerRecord } }), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  async function runScheduled() {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+  }
+  try {
+    await runScheduled();
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:861:"));
+    assert.ok(stateKey);
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, null,
+      "an incomplete pool sample must not establish a liquidity baseline");
+
+    providerRecord = { is_in_dex: "1", dex: [{ liquidity: "400" }] };
+    await runScheduled();
+    assert.equal(JSON.parse(store.get(stateKey)).liquidity, 400);
+    assert.equal(telegramCalls, 0,
+      "a valid later sample must not be compared with an earlier partial sample");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
