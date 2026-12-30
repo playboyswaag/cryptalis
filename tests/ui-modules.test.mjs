@@ -94,3 +94,24 @@ test("native critical risk classifications use the red gauge color", () => {
   assert.match(renderer, /item\.severity===\"critical\"/);
   assert.match(renderer, /critical\?\"var\(--red\)\"/);
 });
+
+
+test("Solana Token-2022 security signals have localized labels in all supported languages", () => {
+  const keys = ["token2022PermanentDelegate","token2022TransferHook","token2022DefaultFrozen","token2022Extensions"];
+  const mapStart = html.indexOf("const nativeKeyMap=");
+  const mapEnd = html.indexOf(";\nconst nativeExtraLabels", mapStart);
+  assert.ok(mapStart >= 0 && mapEnd > mapStart, "native signal key map must exist");
+  const keyMap = html.slice(mapStart, mapEnd);
+  for (const key of keys) assert.match(keyMap, new RegExp(key + ':"' + key + '"'));
+  const labelsStart = html.indexOf("const nativeExtraLabels=");
+  const labelsEnd = html.indexOf(";\nfunction nativeText", labelsStart);
+  assert.ok(labelsStart >= 0 && labelsEnd > labelsStart, "native extra labels must exist");
+  const labels = html.slice(labelsStart, labelsEnd);
+  for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
+    const start = labels.indexOf(lang + ":{");
+    assert.ok(start >= 0, lang + " translations must exist");
+    const next = labels.indexOf("\\n", start);
+    const languageBlock = labels.slice(start, next < 0 ? labels.length : next);
+    for (const key of keys) assert.match(languageBlock, new RegExp(key + ':"[^"]+"'));
+  }
+});
