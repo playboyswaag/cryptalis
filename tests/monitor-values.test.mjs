@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   monitorFlag,
   monitorNumber,
+  monitorTaxPercent,
   maxCompleteShare,
   sumCompleteDexLiquidity
 } from "../worker/monitor-values.mjs";
@@ -48,4 +49,18 @@ test("DEX liquidity is summed only when every returned pool is valid", () => {
 
 test("DEX liquidity aggregate rejects numeric overflow", () => {
   assert.equal(sumCompleteDexLiquidity([{ liquidity: 1e308 }, { liquidity: 1e308 }]), null);
+});
+
+test("personal monitor tax parser accepts supported fractions and percentages", () => {
+  assert.equal(monitorTaxPercent(0.25), 25);
+  assert.equal(monitorTaxPercent("0.25"), 25);
+  assert.equal(monitorTaxPercent("25"), 25);
+  assert.equal(monitorTaxPercent(100), 100);
+  assert.equal(monitorTaxPercent("0"), 0);
+});
+
+test("personal monitor tax parser rejects negative, over-range, and malformed values", () => {
+  for (const value of [-0.01, "-1", 100.01, "101", 1000, true, false, " ", "0x10", [], {}, null, undefined]) {
+    assert.equal(monitorTaxPercent(value), null, String(value));
+  }
 });

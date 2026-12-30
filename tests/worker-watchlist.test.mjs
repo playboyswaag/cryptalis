@@ -1060,3 +1060,50 @@ test("personal EVM watchlist suppresses INFO-only findings instead of sending a 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("personal EVM monitor ignores negative and out-of-range tax values", async () => {
+  const address = "0x" + "b2".repeat(20);
+  const store = new Map([
+    ["watchlist:user:863", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Malformed tax values token"
+    }])],
+    ["subscriber:863", JSON.stringify({ chatId: "863", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: { is_in_dex: "1", buy_tax: "1000", sell_tax: "-1", dex: [{ liquidity: "50000" }] }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.equal(telegramCalls, 0, "malformed/out-of-range tax values must not produce tax alerts");
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:863:"));
+    assert.ok(stateKey);
+    assert.equal(JSON.parse(store.get(stateKey)).fingerprint, "");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
