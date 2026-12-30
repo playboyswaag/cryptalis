@@ -49,6 +49,22 @@ test("TRON scanner uses TRONSCAN-native security fields and exposes unknown defa
   assert.equal(new Headers(calls[0].init.headers).get("TRON-PRO-API-KEY"), "test-key");
 });
 
+test("TRON scanner treats malformed provider enum values as unknown", async () => {
+  const address = "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn";
+  for (const values of [
+    { token_level: true, black_list_type: "1.0", increase_total_supply: "2.0" },
+    { token_level: "4.0", black_list_type: {}, increase_total_supply: false },
+    { token_level: " 4 ", black_list_type: 1.5, increase_total_supply: "yes" }
+  ]) {
+    const out = await scanNativeAsset("tron", address, { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse(values));
+    assert.equal(out.signals.find(x => x.key === "providerTokenLevel").value, null);
+    assert.equal(out.signals.find(x => x.key === "blacklist").value, null);
+    assert.equal(out.signals.find(x => x.key === "mintable").value, null);
+    assert.equal(out.score, null);
+    assert.equal(out.coverage, 0);
+  }
+});
+
 test("TRON scanner treats negative provider liquidity as unknown", async () => {
   const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
     token_level: "2",
