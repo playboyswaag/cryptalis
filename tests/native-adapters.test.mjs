@@ -196,6 +196,18 @@ test("TON scanner accepts bounceable, non-bounceable, and testnet friendly prefi
   }
 });
 
+test("TON scanner removes tabs and line breaks from pasted addresses", async () => {
+  const canonical = "0:" + "a".repeat(64);
+  const pasted = "0:" + "a".repeat(16) + "\n" + "a".repeat(16) + "\t" + "a".repeat(32);
+  const out = await scanNativeAsset("ton", pasted, {}, async (url, init) => {
+    assert.equal(JSON.parse(init.body).address, canonical);
+    return jsonResponse({ ok: true, result: {
+      contract_type: "jetton_master", mintable: false, admin_address: null
+    }});
+  });
+  assert.equal(out.assetId, canonical);
+});
+
 test("TON scanner removes pasted whitespace before calling TON Center", async () => {
   const canonical = "0:" + "a".repeat(64);
   const pasted = "0:" + "a".repeat(32) + " " + "a".repeat(32);
@@ -241,6 +253,30 @@ test("TRON scanner withholds a low-risk score when security coverage is incomple
   assert.ok(out.coverage < 70);
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
+});
+
+test("TON scanner does not count malformed admin addresses as known security coverage", async () => {
+  const address = "0:" + "a".repeat(64);
+  for (const admin_address of ["", "not-a-ton-address", 123, {}, undefined]) {
+    const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+      contract_type: "jetton_master", mintable: true,
+      ...(admin_address === undefined ? {} : { admin_address })
+    }}));
+    assert.equal(out.coverage, 50);
+    assert.equal(out.knownSignals, 1);
+    assert.equal(out.score, null);
+    assert.equal(out.signals.find(x => x.key === "adminAddress").value, null);
+  }
+});
+
+test("TON scanner counts an explicit null admin as a known renounced admin field", async () => {
+  const address = "0:" + "a".repeat(64);
+  const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+    contract_type: "jetton_master", mintable: false, admin_address: null
+  }}));
+  assert.equal(out.coverage, 100);
+  assert.equal(out.knownSignals, 2);
+  assert.equal(out.score, 0);
 });
 
 test("TON scanner does not treat metadata fields as security coverage", async () => {

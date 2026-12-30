@@ -97,7 +97,7 @@ function validateBitcoinAddress(address) {
   return base58.test(address);
 }
 function validateTonAddress(address) {
-  return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
+  return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/\s/g, ""));
 }
 function validateSolanaAddress(address) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
@@ -201,7 +201,7 @@ async function scanBitcoin(address, fetchImpl) {
 
 async function scanTon(address, env, fetchImpl) {
   if (!validateTonAddress(address)) fail("Invalid TON address format", 400);
-  const normalizedAddress = address.replace(/ /g, "");
+  const normalizedAddress = address.replace(/\s/g, "");
   const headers = { "Content-Type": "application/json" };
   if (env.TONCENTER_API_KEY) headers["X-API-Key"] = env.TONCENTER_API_KEY;
   const data = await fetchJson("https://toncenter.com/api/v2/getTokenData", {
@@ -213,8 +213,11 @@ async function scanTon(address, env, fetchImpl) {
   const token = data.result;
   if (token.contract_type !== "jetton_master") fail("TON address is not a Jetton master contract", 422);
   const mintable = typeof token.mintable === "boolean" ? token.mintable : null;
-  const adminKnown = Object.prototype.hasOwnProperty.call(token, "admin_address");
-  const admin = typeof token.admin_address === "string" && token.admin_address.length > 0 ? token.admin_address : null;
+  const adminFieldPresent = Object.prototype.hasOwnProperty.call(token, "admin_address");
+  const admin = typeof token.admin_address === "string" && validateTonAddress(token.admin_address.trim())
+    ? token.admin_address.trim() : null;
+  // Explicit null means the provider reports no admin; malformed or empty values remain unknown.
+  const adminKnown = adminFieldPresent && (token.admin_address === null || admin !== null);
   const metadataType = token.jetton_content?.type || null;
   // Metadata and supply do not prove mint/admin controls are understood.
   const securityCoverage = ([mintable !== null, adminKnown].filter(Boolean).length / 2) * 100;
