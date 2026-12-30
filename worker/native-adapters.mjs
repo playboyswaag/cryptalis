@@ -784,7 +784,16 @@ async function scanXrpl(assetId, env, fetchImpl) {
     const params = { account: parsed.issuer, ledger_index: "validated", limit: 400, ...(marker ? { marker } : {}) };
     const response = await xrplRpc(env.XRPL_RPC_URL, "account_lines", params, fetchImpl);
     if (!Array.isArray(response.lines)) fail("XRPL returned an invalid trust-line response", 502);
-    lines.push(...response.lines.filter(line => String(line.currency).toUpperCase() === parsed.currency.toUpperCase()));
+    if (!response.lines.every(line =>
+      line && typeof line === "object" && !Array.isArray(line) &&
+      typeof line.currency === "string" &&
+      typeof line.balance === "string" &&
+      /^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(line.balance) &&
+      Number.isFinite(Number(line.balance)) &&
+      (line.freeze === undefined || typeof line.freeze === "boolean") &&
+      (line.deep_freeze === undefined || typeof line.deep_freeze === "boolean")
+    )) fail("XRPL returned malformed trust-line data", 502);
+    lines.push(...response.lines.filter(line => line.currency.toUpperCase() === parsed.currency.toUpperCase()));
     marker = response.marker || null;
     if (!marker) break;
     if (page === 2) complete = false;
