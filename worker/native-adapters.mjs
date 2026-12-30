@@ -203,10 +203,15 @@ async function scanBitcoin(address, fetchImpl) {
     signal("unspentOutputs", "Unspent outputs", utxos.length),
     signal("mempoolTransactions", "Unconfirmed transactions", mempoolTransactions)
   ];
+  const unspentValueSats = utxos.reduce((sum, item) => {
+    const next = sum + item.value;
+    return Number.isSafeInteger(next) ? next : null;
+  }, 0);
   return result("bitcoin", normalizedAddress, "mempool.space", signals, 0, null, {
     informational: true,
     assessment: "Address activity data only. No fraud attribution or safety verdict is inferred from transaction counts or UTXOs.",
-    unspentValueSats: utxos.reduce((sum, item) => sum + (Number.isFinite(item.value) ? item.value : 0), 0)
+    // Never publish an imprecise JavaScript number when the UTXO sum exceeds MAX_SAFE_INTEGER.
+    unspentValueSats
   });
 }
 
