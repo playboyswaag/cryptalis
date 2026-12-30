@@ -429,6 +429,31 @@ test("XRPL clawback capability is a moderate control warning, not a fraud verdic
   assert.equal(out.signals.find(x => x.key === "clawback").severity, "medium");
 });
 
+
+test("XRPL scanner rejects malformed trust-line balances instead of calculating partial concentration", async () => {
+  const issuer = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn";
+  for (const badLine of [
+    { currency: "USD", balance: "not-a-number" },
+    { currency: "USD", balance: "1e9" },
+    { currency: "USD", balance: "Infinity" },
+    { currency: "USD", balance: 100 },
+    { currency: "USD", balance: "10", freeze: "true" },
+    null
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("xrpl", issuer + ":USD", { XRPL_RPC_URL: "https://xrpl-rpc.example.test" }, async (url, init) => {
+        const body = JSON.parse(init.body);
+        if (body.method === "account_info") return jsonResponse({ result: {
+          account_data: { Account: issuer, Flags: 0 },
+          account_flags: { lsfGlobalFreeze: false, lsfAllowTrustLineClawback: false, lsfRequireAuth: false, lsfNoFreeze: true, lsfDefaultRipple: true }
+        }});
+        return jsonResponse({ result: { lines: [ { currency: "USD", balance: "-60" }, badLine ] }});
+      }),
+      error => error.status === 502 && /malformed trust-line data/.test(error.message)
+    );
+  }
+});
+
 test("Solana scanner rejects base58 strings that do not decode to a 32-byte public key", async () => {
   await assert.rejects(
     () => scanNativeAsset("solana", "22222222222222222222222222222222", { SOLANA_RPC_URL: "https://rpc.example.test" }, async () => { throw new Error("must not call"); }),
