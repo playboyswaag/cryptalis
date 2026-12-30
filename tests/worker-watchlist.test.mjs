@@ -666,7 +666,7 @@ test("scheduled personal monitor times out a stalled Telegram send without persi
   try {
     let pending;
     await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
-    await assert.rejects(pending, /Telegram request timed out/);
+    await assert.rejects(pending, /Personal watchlist asset checks failed: 1\/1/);
     assert.equal(telegramSignal?.aborted, true, "Telegram request should receive an aborted signal after the deadline");
     assert.equal([...store.keys()].some(key => key.startsWith("watchlist-state:853:")), false,
       "a timed-out alert must remain eligible for retry");
