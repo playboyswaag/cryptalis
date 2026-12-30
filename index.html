@@ -1829,9 +1829,13 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const dexLiquidityDataComplete=applicableDexPools.length>0&&liquidityValues.every(value=>
     value!==null&&value>=0
   );
-  const dexLiquidity=isInDex===false?null:dexLiquidityDataComplete
+  const dexLiquidityTotal=dexLiquidityDataComplete
     ?liquidityValues.reduce((sum,value)=>sum+value,0)
     :null;
+  const dexLiquidity=isInDex===false?null:
+    dexLiquidityDataComplete&&Number.isFinite(dexLiquidityTotal)
+      ?dexLiquidityTotal
+      :null;
   const lpPoolCount=isInDex===false?null:dexPools.length;
 
   const concentrationRisk=value=>{

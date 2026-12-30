@@ -44,6 +44,18 @@ test("DEX liquidity is unknown when any returned pool liquidity is malformed", (
   assert.equal(result.indicators.find(item => item.key === "dexLiquidity").weight, 0);
 });
 
+
+test("DEX liquidity remains unknown when a complete-looking aggregate overflows", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    dex: [{ liquidity: 1e308 }, { liquidity: 1e308 }]
+  });
+  assert.equal(result.dexLiquidity, null);
+  const indicator = result.indicators.find(item => item.key === "dexLiquidity");
+  assert.equal(indicator.value, null);
+  assert.equal(indicator.weight, 0);
+});
+
 test("valid decimal and scientific numeric strings remain parseable", () => {
   const result = analyzeToken({
     is_in_dex: "1",
