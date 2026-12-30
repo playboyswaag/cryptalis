@@ -759,12 +759,12 @@ test("notify retries failed subscribers without resending to recipients already 
     delivered.push(chatId);
     return new Response(JSON.stringify({ ok: true, result: { message_id: delivered.length } }), { status: 200 });
   };
-  async function notify() {
+  async function notify(liquidity = 1000) {
     const request = new Request("https://cryptalis.test/notify", {
       method: "POST",
       headers: { "content-type": "application/json", Authorization: "Bearer unit-monitor-secret", Origin: "https://playboyswaag.github.io" },
       body: JSON.stringify({
-        label: "Retry token", chainId: "1", address: "0x" + "bc".repeat(20),
+        label: "Retry token", chainId: "1", address: "0x" + "bc".repeat(20), liquidity,
         signals: [{ name: "Honeypot detected", level: "HIGH" }]
       })
     });
@@ -777,7 +777,7 @@ test("notify retries failed subscribers without resending to recipients already 
     assert.equal(first.data.sent, 1);
     assert.equal(first.data.failed, 1);
     assert.deepEqual(delivered, ["101"]);
-    const second = await notify();
+    const second = await notify(875.25); // changed display liquidity must not defeat retry deduplication
     assert.equal(second.status, 200);
     assert.equal(second.data.sent, 1);
     assert.equal(second.data.failed, 0);
