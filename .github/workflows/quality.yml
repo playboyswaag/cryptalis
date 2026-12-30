@@ -29,7 +29,13 @@ jobs:
       - name: Run native adapter tests
         run: node --test tests/native-adapters.test.mjs
       - name: Check monitor scripts
-        run: node --check monitor/monitor.mjs && node --check monitor/native-monitor.mjs
+        run: node --check monitor/monitor.mjs && node --check monitor/native-monitor.mjs && node --check monitor/provider-values.mjs && node --check monitor/notification-delivery.mjs
+      - name: Run global monitor provider-value tests
+        run: node --test tests/provider-values.test.mjs
+      - name: Check personal monitor value module
+        run: node --check worker/monitor-values.mjs
+      - name: Run personal monitor value tests
+        run: node --test tests/monitor-values.test.mjs
       - name: Run native monitor tests
         run: node --test tests/native-monitor.test.mjs
       - name: Check watchlist module syntax
