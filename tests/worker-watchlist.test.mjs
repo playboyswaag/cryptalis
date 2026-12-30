@@ -445,7 +445,7 @@ test("scheduled personal monitor stops when watchlist KV pagination cannot advan
   try {
     let pending;
     await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
-    await pending;
+    await assert.rejects(pending, /KV list pagination did not advance/);
     assert.equal(providerCalls, 0);
     assert.equal(store.has("watchlist:scan-cursor"), false);
     assert.equal(logged, true);
@@ -542,7 +542,7 @@ test("scheduled personal monitor retries an alert after Telegram delivery fails"
     await pending;
   }
   try {
-    await runScheduled();
+    await assert.rejects(runScheduled(), /Personal watchlist asset checks failed: 1\/1/);
     assert.equal(telegramAttempts, 1);
     assert.equal([...store.keys()].some(key => key.startsWith("watchlist-state:654:")), false,
       "failed delivery must not persist the alert fingerprint");
@@ -557,5 +557,66 @@ test("scheduled personal monitor retries an alert after Telegram delivery fails"
     assert.equal(telegramAttempts, 2, "a delivered alert should not be sent again without a signal change");
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("scheduled personal monitor reports partial asset failures after checking the whole batch", async () => {
+  const failedAddress = "0x" + "fa".repeat(20);
+  const successfulAddress = "0x" + "fb".repeat(20);
+  const store = new Map([
+    ["watchlist:user:852", JSON.stringify([
+      { id: "evm:1:" + failedAddress, kind: "evm", chain: "evm", chainId: "1", address: failedAddress, label: "Temporarily unavailable token" },
+      { id: "evm:1:" + successfulAddress, kind: "evm", chain: "evm", chainId: "1", address: successfulAddress, label: "Healthy monitor token" }
+    ])],
+    ["subscriber:852", JSON.stringify({ chatId: "852", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  const originalWarn = console.warn;
+  let telegramCalls = 0;
+  let loggedError = false;
+  let loggedAssetFailure = false;
+  globalThis.fetch = async (url) => {
+    const target = String(url);
+    if (target.includes("gopluslabs.io")) {
+      if (target.includes(failedAddress)) return new Response("provider unavailable", { status: 503 });
+      if (target.includes(successfulAddress)) {
+        return new Response(JSON.stringify({ code: "1", result: {
+          [successfulAddress]: { is_honeypot: "1", dex: [] }
+        }}), { status: 200, headers: { "content-type": "application/json" } });
+      }
+    }
+    if (target.includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramCalls } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  console.error = () => { loggedError = true; };
+  console.warn = () => { loggedAssetFailure = true; };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await assert.rejects(pending, /Personal watchlist asset checks failed: 1\/2/);
+    assert.equal(telegramCalls, 1, "the healthy asset should still be checked and notified");
+    assert.equal(loggedError, true, "the cron-level failure should be logged");
+    assert.equal(loggedAssetFailure, true, "the failed asset should be logged");
+    const states = [...store.keys()].filter(key => key.startsWith("watchlist-state:852:"));
+    assert.equal(states.length, 1, "only the successfully checked asset should persist state");
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+    console.warn = originalWarn;
   }
 });
