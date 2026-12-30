@@ -41,3 +41,10 @@ export function sumCompleteDexLiquidity(pools) {
   }
   return total;
 }
+
+export function monitorTaxPercent(value) {
+  const number = monitorNumber(value);
+  if (number === null || number < 0) return null;
+  const percent = number <= 1 ? number * 100 : number;
+  return percent <= 100 ? percent : null;
+}
