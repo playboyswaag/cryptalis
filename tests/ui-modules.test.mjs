@@ -124,8 +124,6 @@ test("native provider capability status is localized and disables only unconfigu
   assert.match(html, /moduleTronButton\.disabled=nativeProviderCapabilities\.tron\?\.configured!==true/);
   const block = html.slice(html.indexOf("const nativeErrorText="), html.indexOf("let nativeProviderCapabilities"));
   for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
-    const row = block.split("\\n").find(line => line.startsWith(lang + ":{"));
-    assert.ok(row, lang + " provider status text must exist");
-    assert.match(row, /suffix:/);
+    assert.match(block, new RegExp(lang + ':\\\\{[^\\\\n]*suffix:'), lang + " provider status text must exist");
   }
 });
