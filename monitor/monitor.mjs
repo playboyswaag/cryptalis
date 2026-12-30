@@ -82,7 +82,7 @@ async function checkNative(item, chain) {
     console.log("No supported native security alert required for " + label + ".");
   }
   state[key] = {
-    liquidity: snapshot.liquidity ?? previous.liquidity ?? null,
+    liquidity: snapshot.liquidityBaselineReset ? null : snapshot.liquidity ?? previous.liquidity ?? null,
     fingerprint: snapshot.fingerprint,
     checkedAt: new Date().toISOString()
   };
