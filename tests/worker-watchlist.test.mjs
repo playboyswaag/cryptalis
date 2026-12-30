@@ -264,7 +264,9 @@ test("personal EVM monitor aligns alert labels with scanner risk weights and pre
     assert.match(telegramMessage.text, /INFO.*Owner can change token balances/);
     assert.match(telegramMessage.text, /INFO.*Self-destruct capability detected/);
     assert.match(telegramMessage.text, /MEDIUM.*Gas abuse indicator/);
-    assert.match(telegramMessage.text, /INFO.*Blacklist function detected/);\n    assert.match(telegramMessage.text, /CRITICAL.*Honeypot detected/);\n    assert.match(telegramMessage.text, /MEDIUM.*Source code is not verified/);
+    assert.match(telegramMessage.text, /INFO.*Blacklist function detected/);
+    assert.match(telegramMessage.text, /CRITICAL.*Honeypot detected/);
+    assert.match(telegramMessage.text, /MEDIUM.*Source code is not verified/);
   } finally {
     globalThis.fetch = originalFetch;
   }
