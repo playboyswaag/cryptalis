@@ -44,6 +44,27 @@ test("TRON liquidity is preserved for monitoring state", () => {
   assert.equal(snapshot.shouldAlert, false);
 });
 
+test("TRON not-listed status clears the liquidity baseline and suppresses false drop alerts", () => {
+  const snapshot = createNativeMonitorSnapshot({ signals: [
+    { key: "dexListed", label: "Listed on Sun.io", value: false, severity: "info" },
+    { key: "liquidityUsd", label: "Reported Sun liquidity (USD)", value: 0, severity: "info" }
+  ]}, { liquidity: 12000, fingerprint: "" });
+  assert.equal(snapshot.liquidity, null);
+  assert.equal(snapshot.liquidityBaselineReset, true);
+  assert.equal(snapshot.shouldAlert, false);
+  assert.equal(snapshot.fingerprint, "");
+});
+
+test("TRON listed status keeps valid liquidity eligible for decline monitoring", () => {
+  const snapshot = createNativeMonitorSnapshot({ signals: [
+    { key: "dexListed", label: "Listed on Sun.io", value: true, severity: "info" },
+    { key: "liquidityUsd", label: "Reported Sun liquidity (USD)", value: 600, severity: "info" }
+  ]}, { liquidity: 1000, fingerprint: "" });
+  assert.equal(snapshot.liquidity, 600);
+  assert.equal(snapshot.liquidityBaselineReset, false);
+  assert.match(snapshot.fingerprint, /DEX liquidity dropped 40.00%/);
+});
+
 test("native liquidity decline of 30 percent or more triggers an alert", () => {
   const snapshot = createNativeMonitorSnapshot({ signals: [
     { key: "liquidityUsd", label: "Reported Sun liquidity (USD)", value: 600, severity: "info" }
