@@ -198,12 +198,13 @@ async function scanBitcoin(address, fetchImpl) {
 
 async function scanTon(address, env, fetchImpl) {
   if (!validateTonAddress(address)) fail("Invalid TON address format", 400);
+  const normalizedAddress = address.replace(/ /g, "");
   const headers = { "Content-Type": "application/json" };
   if (env.TONCENTER_API_KEY) headers["X-API-Key"] = env.TONCENTER_API_KEY;
   const data = await fetchJson("https://toncenter.com/api/v2/getTokenData", {
     method: "POST",
     headers,
-    body: JSON.stringify({ address })
+    body: JSON.stringify({ address: normalizedAddress })
   }, fetchImpl);
   if (data?.ok !== true || !data.result) fail("TON Center did not return token data for this address", 404);
   const token = data.result;
@@ -221,7 +222,7 @@ async function scanTon(address, env, fetchImpl) {
     signal("metadataType", "Metadata source", metadataType, "info", "Off-chain metadata is not inherently malicious; verify content and provenance separately."),
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
-  return result("ton", address, "TON Center", signals, securityCoverage, mintable === null ? null : mintable ? 25 : 0, {
+  return result("ton", normalizedAddress, "TON Center", signals, securityCoverage, mintable === null ? null : mintable ? 25 : 0, {
     knownSignals: [mintable !== null, adminKnown].filter(Boolean).length,
     totalSignals: 2,
     contractType: token.contract_type,
