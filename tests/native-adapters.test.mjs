@@ -366,6 +366,33 @@ test("Solana Token-2022 scanner rejects malformed extension TLV lengths", async 
   );
 });
 
+test("Solana scanner withholds score for malformed or impossible largest-account amounts", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(82);
+  bytes[45] = 1;
+  const encoded = bytes.toString("base64");
+  for (const holderValue of [
+    [{ amount: "-1" }],
+    [{ amount: "1.5" }],
+    [{ amount: "1e9" }],
+    [{ amount: "1000001" }],
+    null
+  ]) {
+    const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (_url, init) => {
+      const method = JSON.parse(init.body).method;
+      if (method === "getAccountInfo") return jsonResponse({ result: { value: {
+        owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: [encoded, "base64"]
+      }}});
+      if (method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 } } });
+      if (method === "getTokenLargestAccounts") return jsonResponse({ result: { value: holderValue } });
+      throw new Error("Unexpected RPC method");
+    });
+    assert.equal(out.score, null);
+    assert.equal(out.status, "limited");
+    assert.equal(out.signals.find(x => x.key === "largestTokenAccountShare").value, null);
+  }
+});
+
 test("Solana scanner withholds a score when largest-account data is unavailable", async () => {
   const address = "So11111111111111111111111111111111111111112";
   const bytes = Buffer.alloc(82);
