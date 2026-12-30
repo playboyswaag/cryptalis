@@ -319,7 +319,13 @@ async function scanSolana(address, env, fetchImpl) {
   const freezeAuthority = freezeAuthorityOption === 1;
   const totalAmount = supply?.value?.amount;
   const decimals = supply?.value?.decimals;
-  if (typeof totalAmount !== "string" || !Number.isInteger(decimals)) fail("Solana RPC returned incomplete token supply data", 502);
+  const maxU64 = "18446744073709551615";
+  const validU64 = amount => typeof amount === "string" &&
+    /^(?:0|[1-9]\d*)$/.test(amount) &&
+    (amount.length < maxU64.length || (amount.length === maxU64.length && amount <= maxU64));
+  if (!validU64(totalAmount) || !Number.isInteger(decimals) || decimals < 0 || decimals > 255) {
+    fail("Solana RPC returned malformed token supply or decimals", 502);
+  }
   let largest = null;
   let largestError = null;
   try {
