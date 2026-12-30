@@ -330,7 +330,12 @@ async function scanSolana(address, env, fetchImpl) {
   let largestError = null;
   try {
     const holders = await solanaRpc(env.SOLANA_RPC_URL, "getTokenLargestAccounts", [address, { commitment: "finalized" }], fetchImpl);
-    const list = Array.isArray(holders?.value) ? holders.value : [];
+    if (!Array.isArray(holders?.value)) throw new Error("Solana largest-account response is malformed");
+    const list = holders.value;
+    if (list.some(item => !item || typeof item !== "object" || Array.isArray(item) ||
+        !validU64(item.amount) || BigInt(item.amount) > BigInt(totalAmount))) {
+      throw new Error("Solana largest-account response contains invalid token amounts");
+    }
     if (list.length && BigInt(totalAmount) > 0n) {
       const max = list.reduce((best, item) => BigInt(item.amount) > BigInt(best.amount) ? item : best, list[0]);
       largest = Number((BigInt(max.amount) * 10000n) / BigInt(totalAmount)) / 100;
