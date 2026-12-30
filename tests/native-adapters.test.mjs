@@ -75,6 +75,43 @@ test("Bitcoin scanner returns address activity without inventing a fraud score",
   assert.match(out.assessment, /No fraud attribution/);
 });
 
+test("Bitcoin scanner canonicalizes all-uppercase Bech32 and rejects mixed case", async () => {
+  const address = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080";
+  const requested = [];
+  const fetchMock = async url => {
+    const value = String(url);
+    requested.push(value);
+    if (value.includes("validate-address")) return jsonResponse({ isvalid: true, address });
+    if (value.endsWith("/utxo")) return jsonResponse([]);
+    return jsonResponse({ address, chain_stats: {}, mempool_stats: {} });
+  };
+  const out = await scanNativeAsset("bitcoin", address.toUpperCase(), {}, fetchMock);
+  assert.equal(out.assetId, address);
+  assert.equal(requested.length, 3);
+  assert.ok(requested.every(url => url.includes(encodeURIComponent(address))));
+  let called = false;
+  await assert.rejects(
+    () => scanNativeAsset("bitcoin", "bc1Qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080", {}, async () => {
+      called = true;
+      throw new Error("must not call");
+    }),
+    error => error.status === 400
+  );
+  assert.equal(called, false);
+});
+
+test("Bitcoin Base58 addresses remain case-sensitive", async () => {
+  let called = false;
+  await assert.rejects(
+    () => scanNativeAsset("bitcoin", "1boatSLRHtKNngkdXEeobR76b53LETtpyT", {}, async () => {
+      called = true;
+      throw new Error("must not call");
+    }),
+    error => error.status === 400
+  );
+  assert.equal(called, false);
+});
+
 test("TON scanner accepts raw addresses and requires a Jetton master", async () => {
   const address = "0:" + "a".repeat(64);
   const out = await scanNativeAsset("ton", address, {}, async (url, init) => {
