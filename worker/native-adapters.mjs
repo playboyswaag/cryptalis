@@ -494,7 +494,7 @@ async function scanAptos(metadataAddress, env, fetchImpl) {
   const name = typeof metadata.name === "string" ? metadata.name : null;
   const symbol = typeof metadata.symbol === "string" ? metadata.symbol : null;
   const decimals = metadata.decimals;
-  const validSupply = value => typeof value === "string" && /^(?:0|[1-9]\\d*)$/.test(value) && value.length <= 20;
+  const validSupply = value => typeof value === "string" && /^(?:0|[1-9]\d*)$/.test(value) && value.length <= 20;
   if (typeof metadata.name !== "string" || typeof metadata.symbol !== "string" ||
       !Number.isInteger(decimals) || decimals < 0 || decimals > 255 ||
       (currentSupply !== null && !validSupply(currentSupply)) ||
