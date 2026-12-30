@@ -212,6 +212,52 @@ function decodeBase64(value) {
   const binary = atob(value);
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
+function readU16LE(bytes, offset) {
+  return bytes[offset] | (bytes[offset + 1] << 8);
+}
+function parseToken2022MintExtensions(bytes) {
+  if (bytes.length === 82) return { extensions: [], unsupported: [] };
+  if (bytes.length < 166) fail("Token-2022 mint extension layout is incomplete", 422);
+  for (let i = 82; i < 165; i++) {
+    if (bytes[i] !== 0) fail("Token-2022 mint padding is malformed", 422);
+  }
+  if (bytes[165] !== 1) fail("Token-2022 extension account type is not a mint", 422);
+  const extensions = [];
+  const unsupported = [];
+  const seen = new Set();
+  let offset = 166;
+  while (offset < bytes.length) {
+    const remaining = bytes.subarray(offset);
+    if (remaining.every(byte => byte === 0)) break;
+    if (remaining.length < 4) fail("Token-2022 extension TLV header is truncated", 422);
+    const type = readU16LE(bytes, offset);
+    const length = readU16LE(bytes, offset + 2);
+    if (type === 0 && length === 0) {
+      if (!remaining.every(byte => byte === 0)) fail("Token-2022 extension padding is malformed", 422);
+      break;
+    }
+    if (type === 0 || seen.has(type)) fail("Token-2022 extension type is invalid or duplicated", 422);
+    const start = offset + 4;
+    const end = start + length;
+    if (end > bytes.length) fail("Token-2022 extension value is truncated", 422);
+    seen.add(type);
+    const data = bytes.subarray(start, end);
+    if (type === 6) {
+      if (length !== 1 || data[0] > 2) fail("Token-2022 default account state is malformed", 422);
+      extensions.push({ type, name: "Default account state", frozen: data[0] === 2 });
+    } else if (type === 12) {
+      if (length !== 32) fail("Token-2022 permanent delegate extension is malformed", 422);
+      extensions.push({ type, name: "Permanent delegate", active: data.some(byte => byte !== 0) });
+    } else if (type === 14) {
+      if (length !== 64) fail("Token-2022 transfer hook extension is malformed", 422);
+      extensions.push({ type, name: "Transfer hook", active: data.subarray(32).some(byte => byte !== 0) });
+    } else {
+      unsupported.push(type);
+    }
+    offset = end;
+  }
+  return { extensions, unsupported };
+}
 function readU32LE(bytes, offset) {
   return bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24);
 }
@@ -265,24 +311,47 @@ async function scanSolana(address, env, fetchImpl) {
     signal("largestTokenAccountShare", "Largest token account share", largest, largest !== null && largest >= 80 ? "high" : largest !== null && largest >= 50 ? "medium" : "info", "This is the largest token account, not a beneficial-owner concentration estimate.")
   ];
   const isToken2022 = value.owner === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+  let unsupportedExtensions = [];
+  let extensionRiskWeight = 0;
   if (isToken2022) {
+    const parsed = parseToken2022MintExtensions(bytes);
+    unsupportedExtensions = parsed.unsupported;
+    const permanentDelegate = parsed.extensions.find(x => x.type === 12);
+    const transferHook = parsed.extensions.find(x => x.type === 14);
+    const defaultState = parsed.extensions.find(x => x.type === 6);
+    const hasPermanentDelegate = permanentDelegate?.active === true;
+    const hasTransferHook = transferHook?.active === true;
+    const defaultsToFrozen = defaultState?.frozen === true;
+    signals.push(
+      signal("token2022PermanentDelegate", "Permanent delegate", hasPermanentDelegate, hasPermanentDelegate ? "high" : "info",
+        hasPermanentDelegate ? "A permanent delegate can transfer or burn tokens from any holder account." : "No active permanent delegate was found in the parsed mint extensions."),
+      signal("token2022TransferHook", "Transfer hook", hasTransferHook, hasTransferHook ? "medium" : "info",
+        hasTransferHook ? "Transfers invoke a configured external program; this can add rules or prevent transfers." : "No active transfer hook was found in the parsed mint extensions."),
+      signal("token2022DefaultFrozen", "New accounts default to frozen", defaultsToFrozen, defaultsToFrozen ? "medium" : "info",
+        defaultsToFrozen ? "New token accounts start frozen and require an authorized thaw before normal use." : "The mint does not configure new token accounts to start frozen.")
+    );
+    extensionRiskWeight = (hasPermanentDelegate ? 25 : 0) + (hasTransferHook ? 10 : 0) + (defaultsToFrozen ? 15 : 0);
     signals.push(signal(
       "token2022Extensions",
-      "Token-2022 extension controls",
-      null,
-      "unknown",
-      "Token-2022 extensions such as permanent delegate, transfer hook, and default account state are not yet analyzed. The scan is limited and no overall risk score is issued."
+      "Token-2022 extension coverage",
+      unsupportedExtensions.length ? null : parsed.extensions.map(x => x.name),
+      unsupportedExtensions.length ? "unknown" : "info",
+      unsupportedExtensions.length
+        ? "Some Token-2022 extension types are not yet analyzed (type IDs: " + unsupportedExtensions.join(", ") + "). The scan is limited and no overall risk score is issued."
+        : "The currently supported extension checks were parsed. This does not constitute a complete audit of token behavior."
     ));
   }
   const known = signals.filter(x => x.value !== null).length;
   const concentrationWeight = largest !== null && largest >= 80 ? 20 : largest !== null && largest >= 50 ? 10 : 0;
   const authorityWeight = (mintAuthority ? 15 : 0) + (freezeAuthority ? 15 : 0);
-  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, isToken2022 ? null : Math.min(60, authorityWeight + concentrationWeight), {
+  const limitedExtensions = isToken2022 && unsupportedExtensions.length > 0;
+  const score = limitedExtensions ? null : Math.min(60, authorityWeight + concentrationWeight + extensionRiskWeight);
+  return result("solana", address, "Configured Solana RPC", signals, known / signals.length * 100, score, {
     tokenProgram: value.owner,
     supply: totalAmount,
     decimals,
     largestAccountsAvailable: largest !== null,
-    ...(isToken2022 ? { status: "limited", score: null, extensionAnalysis: "unsupported" } : {}),
+    ...(limitedExtensions ? { status: "limited", score: null, extensionAnalysis: "partial" } : isToken2022 ? { extensionAnalysis: "supported-subset" } : {}),
     ...(largestError ? { largestAccountsNote: largestError } : {})
   });
 }
