@@ -1124,3 +1124,19 @@ test("TRON metadata cannot inflate security coverage or unlock a numeric score",
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
 });
+
+
+test("Bitcoin scanner withholds an imprecise UTXO total when the sum exceeds safe integer range", async () => {
+  const address = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT";
+  const fetchMock = async url => {
+    const value = String(url);
+    if (value.includes("validate-address")) return jsonResponse({ isvalid: true, address });
+    if (value.endsWith("/utxo")) return jsonResponse([
+      { value: Number.MAX_SAFE_INTEGER }, { value: 1 }
+    ]);
+    return jsonResponse({ address, chain_stats: {}, mempool_stats: {} });
+  };
+  const out = await scanNativeAsset("bitcoin", address, {}, fetchMock);
+  assert.equal(out.unspentValueSats, null);
+  assert.equal(out.score, null);
+});
