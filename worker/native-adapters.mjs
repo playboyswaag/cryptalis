@@ -788,7 +788,7 @@ async function scanXrpl(assetId, env, fetchImpl) {
       line && typeof line === "object" && !Array.isArray(line) &&
       typeof line.currency === "string" &&
       typeof line.balance === "string" &&
-      /^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(line.balance) &&
+      /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(line.balance) &&
       Number.isFinite(Number(line.balance)) &&
       (line.freeze === undefined || typeof line.freeze === "boolean") &&
       (line.deep_freeze === undefined || typeof line.deep_freeze === "boolean")
