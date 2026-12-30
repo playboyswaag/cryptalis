@@ -1773,11 +1773,17 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
     ?Math.min(1,lpLockRecords.reduce((sum,holder)=>sum+(holder.locked===true?holder.lockedShare:0),0))
     :null;
   const lpTagExcluded=/\b(uniswap|pancake|sushi|liquidity|lp|pool|pair|burn|dead|lock|locker|staking|masterchef|farm|vesting)\b/i;
-  const unlockedLPHolders=lpHolders.filter(holder=>
-    parseFlag(holder?.is_locked)===false&&!lpTagExcluded.test(String(holder?.tag||""))
+  const lpConcentrationCandidates=lpHolders.filter(holder=>
+    !lpTagExcluded.test(String(holder?.tag||""))
+  );
+  const lpConcentrationHasUnknownLock=lpConcentrationCandidates.some(holder=>
+    parseFlag(holder?.is_locked)===null
+  );
+  const unlockedLPHolders=lpConcentrationCandidates.filter(holder=>
+    parseFlag(holder?.is_locked)===false
   );
   const unlockedLPPercents=unlockedLPHolders.map(holder=>parseNumber(holder?.percent));
-  const lpConcentration=unlockedLPPercents.length&&unlockedLPPercents.every(value=>value!==null&&value>=0&&value<=1)
+  const lpConcentration=!lpConcentrationHasUnknownLock&&unlockedLPPercents.length&&unlockedLPPercents.every(value=>value!==null&&value>=0&&value<=1)
     ?Math.max(...unlockedLPPercents):null;
   const lpUnlockDataComplete=lpLockRecords.every(holder=>holder.detailsValid);
   const lpUnlockTimes=lpUnlockDataComplete?lpLockRecords.flatMap(holder=>holder.details)
