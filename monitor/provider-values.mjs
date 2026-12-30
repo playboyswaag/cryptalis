@@ -13,3 +13,17 @@ export function parseTaxPercent(value) {
   const percent = number <= 1 ? number * 100 : number;
   return percent <= 100 ? percent : null;
 }
+
+
+export function sumDexLiquidity(pools) {
+  if (!Array.isArray(pools) || pools.length === 0) return null;
+  let total = 0;
+  for (const pool of pools) {
+    if (!pool || typeof pool !== "object" || Array.isArray(pool)) return null;
+    const liquidity = parseProviderNumber(pool.liquidity);
+    if (liquidity === null || liquidity < 0) return null;
+    total += liquidity;
+    if (!Number.isFinite(total)) return null;
+  }
+  return total;
+}
