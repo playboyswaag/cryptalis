@@ -226,23 +226,24 @@ test("ARX persists all ten flagged language choices and renders each localized m
     ["ar", "🇸🇦 العربية", "💼 الأعمال", "🆘 مساعدة"],
     ["hi", "🇮🇳 हिन्दी", "💼 व्यवसाय", "🆘 सहायता"]
   ];
-  const kv = new MemoryKV();
-  const env = { ARX_WEBHOOK_SECRET:"secret", ARX_BOT_TOKEN:"bot", SUBSCRIBERS:kv };
   const originalFetch = globalThis.fetch;
-  const sent = [];
-  globalThis.fetch = async (url, init={}) => {
-    const body = init.body ? JSON.parse(init.body) : {};
-    sent.push(body);
-    return Response.json({ok:true,result:{}});
-  };
+  globalThis.fetch = async () => Response.json({ok:true,result:{}});
   try {
-    await handleArxWebhook(request(telegramUpdate("/start",50,"en")),env);
-    const languagePrompt = sent.at(-1);
-    assert.equal(languagePrompt.reply_markup.keyboard.length,5);
-    assert.deepEqual(languagePrompt.reply_markup.keyboard.flat().map(x=>x.text),options.map(x=>x[1]));
     for (let i=0;i<options.length;i++) {
       const [code,label,business,help] = options[i];
-      await handleArxWebhook(request(telegramUpdate(label,51+i,"en")),env);
+      const kv = new MemoryKV();
+      const env = { ARX_WEBHOOK_SECRET:"secret", ARX_BOT_TOKEN:"bot", SUBSCRIBERS:kv };
+      const sent = [];
+      globalThis.fetch = async (url, init={}) => {
+        const body = init.body ? JSON.parse(init.body) : {};
+        sent.push(body);
+        return Response.json({ok:true,result:{}});
+      };
+      await handleArxWebhook(request(telegramUpdate("/start",100+i*2,"en")),env);
+      const languagePrompt = sent.at(-1);
+      assert.equal(languagePrompt.reply_markup.keyboard.length,5);
+      assert.deepEqual(languagePrompt.reply_markup.keyboard.flat().map(x=>x.text),options.map(x=>x[1]));
+      await handleArxWebhook(request(telegramUpdate(label,101+i*2,"en")),env);
       assert.equal(JSON.parse(await kv.get("subscriber:123")).language,code);
       assert.deepEqual(sent.at(-1).reply_markup.keyboard,[[{text:business},{text:help}]]);
     }
