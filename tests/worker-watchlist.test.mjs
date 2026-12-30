@@ -728,3 +728,62 @@ test("personal EVM monitor does not infer DEX presence when provider omits is_in
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("notify retries failed subscribers without resending to recipients already delivered", async () => {
+  const store = new Map([
+    ["subscriber:101", JSON.stringify({ chatId: "101", language: "en" })],
+    ["subscriber:202", JSON.stringify({ chatId: "202", language: "ru" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    MONITOR_SECRET: "unit-monitor-secret",
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const delivered = [];
+  let fail202 = true;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).includes("api.telegram.org")) throw new Error("Unexpected fetch " + url);
+    const chatId = String(JSON.parse(init.body).chat_id);
+    if (chatId === "202" && fail202) {
+      fail202 = false;
+      return new Response(JSON.stringify({ ok: false, description: "temporary failure" }), { status: 200 });
+    }
+    delivered.push(chatId);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: delivered.length } }), { status: 200 });
+  };
+  async function notify() {
+    const request = new Request("https://cryptalis.test/notify", {
+      method: "POST",
+      headers: { "content-type": "application/json", Authorization: "Bearer unit-monitor-secret", Origin: "https://playboyswaag.github.io" },
+      body: JSON.stringify({
+        label: "Retry token", chainId: "1", address: "0x" + "bc".repeat(20),
+        signals: [{ name: "Honeypot detected", level: "HIGH" }]
+      })
+    });
+    const response = await worker.fetch(request, env);
+    return { status: response.status, data: await response.json() };
+  }
+  try {
+    const first = await notify();
+    assert.equal(first.status, 200);
+    assert.equal(first.data.sent, 1);
+    assert.equal(first.data.failed, 1);
+    assert.deepEqual(delivered, ["101"]);
+    const second = await notify();
+    assert.equal(second.status, 200);
+    assert.equal(second.data.sent, 1);
+    assert.equal(second.data.failed, 0);
+    assert.equal(second.data.skipped, 1);
+    assert.deepEqual(delivered, ["101", "202"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
