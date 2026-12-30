@@ -232,7 +232,7 @@ async function scanPersonalEvm(chainId,address){
  if(monitorFlag(d.gas_abuse))signals.push({name:"Gas abuse indicator",level:monitorRiskLevel(35)});
  if(monitorFlag(d.anti_whale_modifiable))signals.push({name:"Anti-whale limits can be modified",level:monitorRiskLevel(10)});
  if(d.is_open_source===false||d.is_open_source===0||d.is_open_source==="0")signals.push({name:"Source code is not verified",level:monitorRiskLevel(25)});
- const isInDex=d.is_in_dex===false||d.is_in_dex===0||d.is_in_dex==="0"||d.is_in_dex==="false"?false:true;
+ const isInDex=monitorFlag(d.is_in_dex);
  const tax=value=>{const n=monitorNumber(value);return n===null?null:n<=1?n*100:n;};
  const buyTax=tax(d.buy_tax),sellTax=tax(d.sell_tax);
  if(isInDex&&buyTax!==null&&buyTax>=20)signals.push({name:(buyTax>=50?"Very high":"High")+" buy tax: "+buyTax.toFixed(2)+"%",level:monitorRiskLevel(monitorTaxRisk(d.buy_tax))});

@@ -676,3 +676,55 @@ test("scheduled personal monitor times out a stalled Telegram send without persi
     globalThis.clearTimeout = originalClearTimeout;
   }
 });
+
+
+test("personal EVM monitor does not infer DEX presence when provider omits is_in_dex", async () => {
+  const address = "0x" + "ce".repeat(20);
+  const store = new Map([
+    ["watchlist:user:856", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Unknown DEX status token"
+    }])],
+    ["subscriber:856", JSON.stringify({ chatId: "856", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: {
+          buy_tax: "0.95", sell_tax: "0.95",
+          dex: [{ liquidity: "1000000" }]
+        }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramCalls++;
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+    assert.equal(telegramCalls, 0, "unknown DEX status must not trigger DEX-only tax alerts");
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:856:"));
+    assert.ok(stateKey);
+    const state = JSON.parse(store.get(stateKey));
+    assert.equal(state.fingerprint, "");
+    assert.equal(state.liquidity, null, "DEX liquidity must remain unknown when DEX presence is not confirmed");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
