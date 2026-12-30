@@ -1762,9 +1762,9 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const unlockedLPHolders=lpHolders.filter(holder=>
     parseFlag(holder?.is_locked)===false&&!lpTagExcluded.test(String(holder?.tag||""))
   );
-  const unlockedLPPercents=unlockedLPHolders.map(holder=>parseNumber(holder?.percent))
-    .filter(value=>value!==null&&value>=0&&value<=1);
-  const lpConcentration=unlockedLPPercents.length?Math.max(...unlockedLPPercents):null;
+  const unlockedLPPercents=unlockedLPHolders.map(holder=>parseNumber(holder?.percent));
+  const lpConcentration=unlockedLPPercents.length&&unlockedLPPercents.every(value=>value!==null&&value>=0&&value<=1)
+    ?Math.max(...unlockedLPPercents):null;
   const lpUnlockTimes=lpLockRecords.flatMap(holder=>holder.details)
     .map(item=>parseNumber(item?.end_time))
     .filter(value=>value!==null&&value>0&&value>Date.now()/1000);
@@ -1780,19 +1780,16 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
     const tag=String(holder?.tag||"");
     return parseFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(tag);
   });
-  const holderPercents=eligibleHolders
-    .map(holder=>parseNumber(holder?.percent))
-    .filter(value=>value!==null&&value>=0&&value<=1);
+  const holderPercents=eligibleHolders.map(holder=>parseNumber(holder?.percent));
   const ownerPercent=parseNumber(data.owner_percent);
   const creatorPercent=parseNumber(data.creator_percent);
   let holderConcentration=null;
 
-  if(holderPercents.length){
-    // Concentration means the largest eligible holder, not the combined share
-    // of the returned top-holder sample. Summing holders can falsely report
-    // near-total concentration even when ownership is well distributed.
+  if(holderPercents.length&&holderPercents.every(value=>value!==null&&value>=0&&value<=1)){
+    // Do not calculate concentration from a partial holder sample: the omitted
+    // or malformed entry could be the dominant holder.
     holderConcentration=Math.max(...holderPercents);
-  }else{
+  }else if(!eligibleHolders.length){
     const fallback=[ownerPercent,creatorPercent]
       .filter(value=>value!==null&&value>=0&&value<=1);
     if(fallback.length)holderConcentration=Math.max(...fallback);
