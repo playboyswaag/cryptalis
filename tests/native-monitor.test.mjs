@@ -80,3 +80,14 @@ test("native monitor supports all eleven non-EVM network adapters", () => {
     "solana", "sui", "ton", "tron", "xrpl"
   ]);
 });
+
+test("invalid native liquidity values never trigger false drop alerts", () => {
+  for (const value of [-1, Infinity, -Infinity, NaN, "600"]) {
+    const snapshot = createNativeMonitorSnapshot({ signals: [
+      { key: "liquidityUsd", label: "Reported Sun liquidity (USD)", value, severity: "info" }
+    ]}, { liquidity: 1000, fingerprint: "" });
+    assert.equal(snapshot.liquidity, null, String(value));
+    assert.equal(snapshot.shouldAlert, false, String(value));
+    assert.equal(snapshot.fingerprint, "", String(value));
+  }
+});
