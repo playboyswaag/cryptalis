@@ -298,13 +298,15 @@ async function runPersonalWatchlists(env){
  const offset=Number.isSafeInteger(parsedCursor)&&parsedCursor>=0?parsedCursor%jobs.length:0;
  const batch=Array.from({length:Math.min(PERSONAL_WATCHLIST_BATCH_SIZE,jobs.length)},(_,i)=>jobs[(offset+i)%jobs.length]);
  await env.SUBSCRIBERS.put("watchlist:scan-cursor",String((offset+batch.length)%jobs.length),{expirationTtl:60*60*24*30});
+ let failed=0;
  for(let i=0;i<batch.length;i+=PERSONAL_WATCHLIST_CONCURRENCY){
   await Promise.all(batch.slice(i,i+PERSONAL_WATCHLIST_CONCURRENCY).map(async job=>{
    try{await checkPersonalWatchlistAsset(env,job.userId,job.subscriber,job.item);}
-   catch(error){console.warn("Personal watchlist scan failed for "+job.item.id+": "+error.message);}
+   catch(error){failed++;console.warn("Personal watchlist scan failed for "+job.item.id+": "+error.message);}
   }));
  }
- console.log("Personal watchlists checked: "+batch.length+" asset(s) across "+new Set(batch.map(job=>job.userId)).size+" user(s).");
+ console.log("Personal watchlists checked: "+batch.length+" asset(s) across "+new Set(batch.map(job=>job.userId)).size+" user(s); failed: "+failed+".");
+ if(failed)throw new Error("Personal watchlist asset checks failed: "+failed+"/"+batch.length);
 }
 
 export default {
