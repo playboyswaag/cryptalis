@@ -13,6 +13,41 @@ vm.createContext(context);
 vm.runInContext("function t(key){ return key; }\n" + engineSource + "\nglobalThis.analyzeToken = analyzeToken;", context);
 const analyzeToken = context.analyzeToken;
 
+test("malformed numeric provider values remain unknown instead of becoming zero", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    buy_tax: " ",
+    sell_tax: "0x1",
+    transfer_tax: true,
+    holders: [{ percent: " " }],
+    owner_percent: "0x1",
+    creator_percent: false,
+    dex: [{ liquidity: "  " }]
+  });
+  assert.equal(result.buyTax, null);
+  assert.equal(result.sellTax, null);
+  assert.equal(result.transferTax, null);
+  assert.equal(result.holderConcentration, null);
+  assert.equal(result.dexLiquidity, null);
+  for (const key of ["buyTax", "sellTax", "transferTax", "holderConcentration", "dexLiquidity"]) {
+    assert.equal(result.indicators.find(item => item.key === key).weight, 0);
+  }
+});
+
+test("valid decimal and scientific numeric strings remain parseable", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    buy_tax: "0.05",
+    sell_tax: "5e-2",
+    holders: [{ percent: "0.85" }],
+    dex: [{ liquidity: "1.25e4" }]
+  });
+  assert.equal(result.buyTax, 0.05);
+  assert.equal(result.sellTax, 0.05);
+  assert.equal(result.holderConcentration, 0.85);
+  assert.equal(result.dexLiquidity, 12500);
+});
+
 test("holder concentration uses the largest eligible holder, not the sum", () => {
   const holders = Array.from({ length: 10 }, () => ({ percent: "0.1" }));
   const result = analyzeToken({ is_in_dex: "0", holders });
