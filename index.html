@@ -1738,6 +1738,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
     const detailsFieldValid=holder?.locked_detail===undefined||holder?.locked_detail===null||Array.isArray(holder.locked_detail);
     const details=Array.isArray(holder?.locked_detail)?holder.locked_detail:[];
     let lockedShare=locked===false?0:null;
+    let detailsValid=detailsFieldValid;
     if(locked===true){
       if(!detailsFieldValid){
         lockedShare=null;
@@ -1747,7 +1748,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
           amount:parseNumber(item?.amount),
           endTime:parseNumber(item?.end_time)
         }));
-        const detailsValid=detailRecords.every(item=>
+        detailsValid=detailRecords.every(item=>
           item.valid&&item.amount!==null&&item.amount>=0&&item.endTime!==null&&item.endTime>=0
         );
         if(detailsValid){
@@ -1763,7 +1764,7 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
       }
     }
     if(lockedShare!==null&&(!Number.isFinite(lockedShare)||lockedShare<0||lockedShare>1))lockedShare=null;
-    return {locked,lockedShare};
+    return {locked,lockedShare,details,detailsValid};
   });
   const lpLockDataComplete=lpHolders.length>0&&lpLockRecords.every(holder=>
     holder.locked!==null&&holder.lockedShare!==null
@@ -1778,10 +1779,11 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
   const unlockedLPPercents=unlockedLPHolders.map(holder=>parseNumber(holder?.percent));
   const lpConcentration=unlockedLPPercents.length&&unlockedLPPercents.every(value=>value!==null&&value>=0&&value<=1)
     ?Math.max(...unlockedLPPercents):null;
-  const lpUnlockTimes=lpLockRecords.flatMap(holder=>holder.details)
+  const lpUnlockDataComplete=lpLockRecords.every(holder=>holder.detailsValid);
+  const lpUnlockTimes=lpUnlockDataComplete?lpLockRecords.flatMap(holder=>holder.details)
     .map(item=>parseNumber(item?.end_time))
-    .filter(value=>value!==null&&value>0&&value>Date.now()/1000);
-  const lpNextUnlock=lpUnlockTimes.length?Math.min(...lpUnlockTimes):null;
+    .filter(value=>value!==null&&value>0&&value>Date.now()/1000):[];
+  const lpNextUnlock=lpUnlockDataComplete&&lpUnlockTimes.length?Math.min(...lpUnlockTimes):null;
 
   const buyTax=parseTax(data.buy_tax);
   const sellTax=parseTax(data.sell_tax);
