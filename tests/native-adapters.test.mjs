@@ -729,6 +729,33 @@ test("Polkadot Asset Hub scanner reads metadata, supply and roles without assign
   assert.equal(calls.length, 2);
 });
 
+test("Polkadot scanner rejects malformed decimals and supply values", async () => {
+  for (const invalid of [
+    { decimals: " ", supply: "100" },
+    { decimals: "6.0", supply: "100" },
+    { decimals: -1, supply: "100" },
+    { decimals: 31, supply: "100" },
+    { decimals: 6, supply: "-1" },
+    { decimals: 6, supply: "1.5" },
+    { decimals: 6, supply: "01" },
+    { decimals: 6, supply: "9".repeat(40) }
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("polkadot", "1984", { POLKADOT_ASSET_HUB_SIDECAR_URL: "https://sidecar.example.test" }, async url => {
+        if (String(url).includes("/Metadata")) return jsonResponse({
+          at: { hash: "0xblock" }, keys: ["1984"],
+          value: { name: "0x54657374", symbol: "0x54455354", decimals: invalid.decimals, isFrozen: false }
+        });
+        return jsonResponse({
+          at: { hash: "0xblock" }, keys: ["1984"],
+          value: { supply: invalid.supply }
+        });
+      }),
+      error => error.status === 502 && /invalid metadata or supply/.test(error.message)
+    );
+  }
+});
+
 test("Polkadot scanner requires HTTPS Sidecar and validates numeric asset IDs", async () => {
   await assert.rejects(
     () => scanNativeAsset("polkadot", "1984", {}, async () => { throw new Error("must not call"); }),
