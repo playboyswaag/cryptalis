@@ -145,6 +145,21 @@ test("LP concentration is unknown when any candidate holder lock status is unkno
   assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
 });
 
+test("holder concentration does not fall back when all returned rows are excluded", () => {
+  const result = analyzeToken({
+    is_in_dex: "0",
+    owner_percent: "0.95",
+    creator_percent: "0.9",
+    holders: [
+      { percent: "0.4", tag: "Uniswap V2" },
+      { percent: "0.3", tag: "vesting contract" }
+    ]
+  });
+  assert.equal(result.holderConcentration, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
+});
+
 test("a genuinely dominant holder receives concentration risk", () => {
   const result = analyzeToken({ is_in_dex: "0", holders: [{ percent: "0.85" }, { percent: "0.05" }] });
   assert.equal(result.holderConcentration, 0.85);
