@@ -107,11 +107,10 @@ test("Solana Token-2022 security signals have localized labels in all supported 
   const labelsEnd = html.indexOf(";\nfunction nativeText", labelsStart);
   assert.ok(labelsStart >= 0 && labelsEnd > labelsStart, "native extra labels must exist");
   const labels = html.slice(labelsStart, labelsEnd);
+  const languageLines = labels.split("\n");
   for (const lang of ["en","ru","es","de","fr","pt","tr","zh","ar","hi"]) {
-    const start = labels.indexOf(lang + ":{");
-    assert.ok(start >= 0, lang + " translations must exist");
-    const next = labels.indexOf("\\n", start);
-    const languageBlock = labels.slice(start, next < 0 ? labels.length : next);
+    const languageBlock = languageLines.find(line => line.startsWith(lang + ":{"));
+    assert.ok(languageBlock, lang + " translations must exist");
     for (const key of keys) assert.match(languageBlock, new RegExp(key + ':"[^"]+"'));
   }
 });
