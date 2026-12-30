@@ -721,14 +721,29 @@ async function scanCardano(assetId, env, fetchImpl) {
     body: JSON.stringify({ _asset_list: [parsed.policyId + "." + parsed.assetName] })
   }, fetchImpl);
   if (!Array.isArray(payload)) fail("Koios returned an invalid asset-info response", 502);
+  if (!payload.every(item => item && typeof item === "object" && !Array.isArray(item))) {
+    fail("Koios returned malformed Cardano asset records", 502);
+  }
   const asset = payload.find(item =>
-    String(item?.policy_id || "").toLowerCase() === parsed.policyId &&
-    String(item?.asset_name || "").toLowerCase() === parsed.assetName
+    typeof item.policy_id === "string" && item.policy_id.toLowerCase() === parsed.policyId &&
+    typeof item.asset_name === "string" && item.asset_name.toLowerCase() === parsed.assetName
   );
   if (!asset) fail("Koios has no record for this Cardano native asset", 404);
-  const supply = typeof asset.total_supply === "string" ? asset.total_supply : null;
-  if (supply === null || !/^\d+$/.test(supply)) fail("Koios returned invalid Cardano asset supply", 502);
-  const registry = asset.token_registry_metadata || null;
+  const supply = asset.total_supply;
+  const validOptionalCount = value => value === undefined || value === null ||
+    (Number.isSafeInteger(value) && value >= 0);
+  const validOptionalText = value => value === undefined || value === null || typeof value === "string";
+  if (typeof supply !== "string" || !/^(?:0|[1-9]\d*)$/.test(supply) || supply.length > 78 ||
+      !validOptionalCount(asset.mint_cnt) || !validOptionalCount(asset.burn_cnt) ||
+      !validOptionalCount(asset.creation_time) ||
+      !validOptionalText(asset.asset_name_ascii) || !validOptionalText(asset.fingerprint) ||
+      !validOptionalText(asset.minting_tx_hash)) {
+    fail("Koios returned invalid Cardano asset supply or metadata fields", 502);
+  }
+  const registry = asset.token_registry_metadata ?? null;
+  if (registry !== null && (typeof registry !== "object" || Array.isArray(registry))) {
+    fail("Koios returned invalid Cardano token-registry metadata", 502);
+  }
   const signals = [
     signal("cardanoPolicyId", "Minting policy ID", parsed.policyId),
     signal("cardanoAssetName", "Asset name (hex)", parsed.assetName),

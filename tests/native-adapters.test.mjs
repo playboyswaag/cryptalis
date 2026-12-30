@@ -817,6 +817,45 @@ test("Cardano scanner reads native-asset metadata and supply without assigning a
   assert.equal(out.signals.find(x => x.key === "cardanoMintCount").value, 2);
 });
 
+test("Cardano scanner rejects malformed supply, counters, and metadata types", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  const valid = {
+    policy_id: policyId, asset_name: assetName, asset_name_ascii: "Cyberia0696",
+    fingerprint: "asset1example", total_supply: "1000000", mint_cnt: 2, burn_cnt: 1,
+    creation_time: 1665182000, minting_tx_hash: "f17b6fafbd1760d5d9defc0334c6a74926fd61a126842ac640b40ffb9c551a31",
+    token_registry_metadata: { ticker: "CYB" }
+  };
+  for (const [field, value] of [
+    ["total_supply", "-1"], ["total_supply", "1.5"], ["total_supply", "1e9"],
+    ["total_supply", "01"], ["mint_cnt", -1], ["mint_cnt", 1.5],
+    ["burn_cnt", Number.MAX_SAFE_INTEGER + 1], ["creation_time", -1],
+    ["asset_name_ascii", 123], ["fingerprint", {}], ["minting_tx_hash", false],
+    ["token_registry_metadata", []]
+  ]) {
+    const asset = { ...valid, [field]: value };
+    await assert.rejects(
+      () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([asset])),
+      error => error.status === 502 && /invalid Cardano/.test(error.message)
+    );
+  }
+});
+
+test("Cardano scanner rejects malformed provider record shapes and non-string identifiers", async () => {
+  const policyId = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd";
+  const assetName = "4379626572696130363936";
+  await assert.rejects(
+    () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([null])),
+    error => error.status === 502
+  );
+  await assert.rejects(
+    () => scanNativeAsset("cardano", policyId + "." + assetName, { CARDANO_KOIOS_URL: "https://koios.example.test/api/v1" }, async () => jsonResponse([{
+      policy_id: 123, asset_name: assetName, total_supply: "100"
+    }])),
+    error => error.status === 404
+  );
+});
+
 test("Cardano scanner requires HTTPS Koios and validates policy/name identifiers", async () => {
   const valid = "07697e6ca1e21777ac76f26d0779c53f7d08e47b9e32d23bd8fed9cd.";
   await assert.rejects(
