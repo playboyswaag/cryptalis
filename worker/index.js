@@ -293,7 +293,9 @@ async function runPersonalWatchlists(env){
   for(const item of items)jobs.push({userId,subscriber,item});
  }
  if(!jobs.length)return;
- const offset=Number(await env.SUBSCRIBERS.get("watchlist:scan-cursor")||"0")%jobs.length;
+ const rawCursor=await env.SUBSCRIBERS.get("watchlist:scan-cursor");
+ const parsedCursor=rawCursor===null?0:Number(rawCursor);
+ const offset=Number.isSafeInteger(parsedCursor)&&parsedCursor>=0?parsedCursor%jobs.length:0;
  const batch=Array.from({length:Math.min(PERSONAL_WATCHLIST_BATCH_SIZE,jobs.length)},(_,i)=>jobs[(offset+i)%jobs.length]);
  await env.SUBSCRIBERS.put("watchlist:scan-cursor",String((offset+batch.length)%jobs.length),{expirationTtl:60*60*24*30});
  for(let i=0;i<batch.length;i+=PERSONAL_WATCHLIST_CONCURRENCY){
