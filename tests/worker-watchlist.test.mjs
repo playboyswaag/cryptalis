@@ -1127,6 +1127,7 @@ test("GET /capabilities reports native provider configuration without exposing s
   });
   assert.equal(JSON.stringify(data).includes("API_KEY"), false);
   assert.match(response.headers.get("Access-Control-Allow-Methods"), /GET/);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
 });
 
 test("GET /capabilities only marks TRON and HTTPS Solana RPC as configured when present", async () => {
