@@ -15,7 +15,10 @@ export function parseTaxPercent(value) {
 }
 
 
-export function sumDexLiquidity(pools) {
+export function sumDexLiquidity(pools, isInDex) {
+  // Match the scanner: an explicit provider "not in DEX" flag overrides
+  // any contradictory pool payload and must not become a liquidity baseline.
+  if (isInDex === false || isInDex === 0 || isInDex === "0") return null;
   if (!Array.isArray(pools) || pools.length === 0) return null;
   let total = 0;
   for (const pool of pools) {
