@@ -280,7 +280,10 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
   const drop=Math.max(0,(1-liquidity/previous.liquidity)*100);
   if(drop>=30)signals.push({name:"DEX liquidity dropped "+drop.toFixed(2)+"% since previous check",level:"HIGH"});
  }
- const fingerprint=signals.map(s=>s.name+":"+s.level).sort().join("|");
+ // INFO findings may be included as context alongside actionable findings,
+ // but must not trigger a standalone Telegram alert or alter its deduplication key.
+ const actionableSignals=signals.filter(s=>["CRITICAL","HIGH","MEDIUM"].includes(String(s.level).toUpperCase()));
+ const fingerprint=actionableSignals.map(s=>s.name+":"+String(s.level).toUpperCase()).sort().join("|");
  if(fingerprint&&fingerprint!==String(previous.fingerprint||"")){
   if(!env.TELEGRAM_BOT_TOKEN)throw new Error("Missing TELEGRAM_BOT_TOKEN");
   await sendPersonalWatchlistAlert(env,subscriber,item,signals,liquidity);
