@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  monitorFlag,
+  monitorNumber,
+  maxCompleteShare,
+  sumCompleteDexLiquidity
+} from "../worker/monitor-values.mjs";
+
+test("monitor flags distinguish explicit true, false, and unknown values", () => {
+  for (const value of [true, 1, "1", "true", " YES "]) assert.equal(monitorFlag(value), true);
+  for (const value of [false, 0, "0", "false", "FALSE", " no "]) assert.equal(monitorFlag(value), false);
+  for (const value of [null, undefined, "", "maybe", "0.0", "off", {}, []]) assert.equal(monitorFlag(value), null);
+});
+
+test("personal monitor numeric parser rejects coercible malformed values", () => {
+  assert.equal(monitorNumber(12), 12);
+  assert.equal(monitorNumber(" 1.25e2 "), 125);
+  assert.equal(monitorNumber("0"), 0);
+  for (const value of [true, false, [], {}, "", "   ", "0x10", "Infinity", "NaN", "1abc", null, undefined]) {
+    assert.equal(monitorNumber(value), null, String(value));
+  }
+});
+
+test("holder concentration is withheld when any eligible holder percentage is incomplete", () => {
+  assert.equal(maxCompleteShare(["0.85", "0.05"]), 0.85);
+  for (const values of [
+    ["0.85", " "],
+    ["0.05", true],
+    ["0.05", "-0.1"],
+    ["0.05", "1.01"],
+    [],
+    null
+  ]) assert.equal(maxCompleteShare(values), null);
+});
+
+test("DEX liquidity is summed only when every returned pool is valid", () => {
+  assert.equal(sumCompleteDexLiquidity([{ liquidity: "50000" }, { liquidity: "125.5" }]), 50125.5);
+  for (const pools of [
+    [{ liquidity: "50000" }, { liquidity: " " }],
+    [{ liquidity: 50000 }, { liquidity: true }],
+    [{ liquidity: 50000 }, { liquidity: -1 }],
+    [{ liquidity: 50000 }, null],
+    [],
+    null
+  ]) assert.equal(sumCompleteDexLiquidity(pools), null);
+});
+
+test("DEX liquidity aggregate rejects numeric overflow", () => {
+  assert.equal(sumCompleteDexLiquidity([{ liquidity: 1e308 }, { liquidity: 1e308 }]), null);
+});
