@@ -240,7 +240,7 @@ async function scanTon(address, env, fetchImpl) {
   const signals = [
     signal("jettonMaster", "Jetton master contract", true),
     signal("mintable", "Minting enabled", mintable, mintable === true ? "medium" : "info"),
-    signal("adminAddress", "Admin address", admin, admin ? "info" : "unknown", "An admin address is a control point; its existence alone is not proof of malicious intent."),
+    signal("adminAddress", "Admin address", adminKnown ? (admin || false) : null, admin ? "info" : "unknown", "An admin address is a control point; its existence alone is not proof of malicious intent."),
     signal("metadataType", "Metadata source", metadataType, "info", "Off-chain metadata is not inherently malicious; verify content and provenance separately."),
     signal("totalSupply", "Total supply (base units)", token.total_supply != null ? String(token.total_supply) : null)
   ];
