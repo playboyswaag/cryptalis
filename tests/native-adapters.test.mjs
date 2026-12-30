@@ -683,6 +683,27 @@ test("NEAR scanner reads NEP-141 metadata and total supply without inventing a r
   assert.deepEqual(calls.sort(), ["ft_metadata", "ft_total_supply"]);
 });
 
+test("NEAR scanner rejects malformed NEP-141 decimals and supply values", async () => {
+  const encode = value => [...Buffer.from(JSON.stringify(value), "utf8")];
+  for (const invalid of [
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: -1 }, supply: "100" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 256 }, supply: "100" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "-1" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "01" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "1e9" },
+    { metadata: { spec: "ft-1.0.0", name: "Example", symbol: "EX", decimals: 8 }, supply: "9".repeat(40) }
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("near", "wrap.near", { NEAR_RPC_URL: "https://near-rpc.example.test" }, async (_url, init) => {
+        const method = JSON.parse(init.body).params.method_name;
+        const value = method === "ft_metadata" ? invalid.metadata : invalid.supply;
+        return jsonResponse({ result: { result: encode(value), logs: [], block_height: 123 } });
+      }),
+      error => error.status === 422
+    );
+  }
+});
+
 test("NEAR scanner requires HTTPS RPC and validates contract account IDs", async () => {
   await assert.rejects(
     () => scanNativeAsset("near", "wrap.near", {}, async () => { throw new Error("must not call"); }),
