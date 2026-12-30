@@ -94,7 +94,7 @@ function validateBitcoinAddress(address) {
   return /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[ac-hj-np-z02-9]{11,71})$/i.test(address);
 }
 function validateTonAddress(address) {
-  return /^(?:-?\d+:[0-9a-fA-F]{64}|[EU]Q[ A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
+  return /^(?:-?\d+:[0-9a-fA-F]{64}|(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46})$/.test(address.replace(/ /g, ""));
 }
 function validateSolanaAddress(address) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
