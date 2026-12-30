@@ -120,9 +120,15 @@ function cors(request) {
 }
 function response(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"content-type":"application/json; charset=utf-8"}});}
 async function send(botToken, chatId, text) {
-  const r=await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text,parse_mode:"HTML",disable_web_page_preview:true})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+   const r=await fetch("https://api.telegram.org/bot"+botToken+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text,parse_mode:"HTML",disable_web_page_preview:true}),signal:controller.signal});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||j.ok!==true)throw new Error(j.description||"Telegram send failed");
+  }catch(error){
+   if(error.name==="AbortError")throw new Error("Telegram request timed out");
+   throw error;
+  }finally{clearTimeout(timer);}
 }
 async function listAllKeys(kv, prefix) {
   const keys = [];
