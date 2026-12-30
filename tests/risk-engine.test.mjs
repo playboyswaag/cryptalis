@@ -76,6 +76,20 @@ test("holder concentration is unknown when any eligible holder percentage is mal
   assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
 });
 
+test("holder concentration is unknown when an eligible holder lock status is missing", () => {
+  const result = analyzeToken({
+    is_in_dex: "0",
+    owner_percent: "0.95",
+    holders: [
+      { is_locked: false, percent: "0.05" },
+      { is_locked: "unknown", percent: "0.9" }
+    ]
+  });
+  assert.equal(result.holderConcentration, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
+});
+
 test("LP locked share is unknown when any holder lock status is missing", () => {
   const result = analyzeToken({
     is_in_dex: "1",
