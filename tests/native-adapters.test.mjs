@@ -673,7 +673,7 @@ test("Sui scanner uses GoPlus native capability fields and reports capability ow
   assert.equal(out.coverage, 100);
   assert.equal(out.knownSignals, 4);
   assert.equal(out.totalSignals, 4);
-  assert.equal(out.score, 50);
+  assert.equal(out.score, 35); // Mintability plus trusted_token: 0 is not a negative trust signal.
   assert.equal(out.signals.find(x => x.key === "suiUpgradeable").value, true);
   assert.equal(out.capabilityOwners.upgrade, "Shared");
   assert.equal(out.signals.find(x => x.key === "suiUpgradeCapOwner").value, "Shared");
@@ -698,6 +698,24 @@ test("Sui scanner does not treat an unknown trust marker as an untrusted token",
     assert.equal(out.signals.find(x => x.key === "suiTrustedToken").value, null);
     assert.equal(out.signals.find(x => x.key === "suiMintable").severity, "info");
   }
+});
+
+test("Sui trust marker value zero is not evidence of an untrusted token or extra mint risk", async () => {
+  const coinType = "0x2::sui::SUI";
+  const out = await scanNativeAsset("sui", coinType, {}, async () => jsonResponse({
+    code: 1, result: { [coinType]: {
+      mintable: { value: "1" },
+      metadata_modifiable: { value: "0" },
+      blacklist: { value: "0" },
+      contract_upgradeable: { value: "0" },
+      trusted_token: "0"
+    } }
+  }));
+  assert.equal(out.coverage, 100);
+  assert.equal(out.score, 0);
+  assert.equal(out.trustedToken, null);
+  assert.equal(out.signals.find(x => x.key === "suiTrustedToken").value, null);
+  assert.equal(out.signals.find(x => x.key === "suiMintable").severity, "info");
 });
 
 test("Sui scanner keeps missing capability fields unknown and withholds an incomplete score", async () => {
