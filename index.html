@@ -1804,7 +1804,11 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
     // Do not calculate concentration from a partial holder sample: the omitted
     // or malformed entry could be the dominant holder.
     holderConcentration=Math.max(...holderPercents);
-  }else if(!eligibleHolders.length){
+  }else if(holders.length===0){
+    // Owner/creator percentages are only a safe fallback when the provider
+    // returned no holder sample at all. If every returned row was excluded
+    // (for example, tagged LP/vesting wallets), do not substitute a different
+    // and potentially non-representative concentration figure.
     const fallback=[ownerPercent,creatorPercent]
       .filter(value=>value!==null&&value>=0&&value<=1);
     if(fallback.length)holderConcentration=Math.max(...fallback);
