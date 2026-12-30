@@ -1,5 +1,5 @@
 import { scanNativeAsset } from "./native-adapters.mjs";
-import { monitorFlag, monitorNumber, monitorTaxPercent, sumCompleteDexLiquidity, maxCompleteShare } from "./monitor-values.mjs";
+import { monitorFlag, monitorNumber, monitorTaxPercent, sumCompleteDexLiquidity, maxCompleteShare, nativeLiquidityValue } from "./monitor-values.mjs";
 import { normalizeWatchlistEntry, addWatchlistEntry, removeWatchlistEntry } from "./watchlist.mjs";
 import { handleArxWebhook, handleArxSetup } from "./arx.mjs";
 const LANGS = ["en","ru","es","de","fr","pt","tr","zh","ar","hi"];
@@ -273,7 +273,7 @@ async function checkPersonalWatchlistAsset(env,userId,subscriber,item){
   ?nativeDexListed?.value===false
   :scan.liquidityBaselineReset===true;
  const liquidity=liquidityBaselineReset?null:isNative
-  ?(scan.signals||[]).find(s=>s.key==="liquidityUsd"&&typeof s.value==="number")?.value??null
+  ?nativeLiquidityValue(scan.signals)
   :scan.liquidity;
  if(!liquidityBaselineReset&&liquidity!==null&&typeof previous.liquidity==="number"&&previous.liquidity>0){
   const drop=Math.max(0,(1-liquidity/previous.liquidity)*100);
