@@ -196,6 +196,18 @@ test("TON scanner accepts bounceable, non-bounceable, and testnet friendly prefi
   }
 });
 
+test("TON scanner removes tabs and line breaks from pasted addresses", async () => {
+  const canonical = "0:" + "a".repeat(64);
+  const pasted = "0:" + "a".repeat(16) + "\n" + "a".repeat(16) + "\t" + "a".repeat(32);
+  const out = await scanNativeAsset("ton", pasted, {}, async (url, init) => {
+    assert.equal(JSON.parse(init.body).address, canonical);
+    return jsonResponse({ ok: true, result: {
+      contract_type: "jetton_master", mintable: false, admin_address: null
+    }});
+  });
+  assert.equal(out.assetId, canonical);
+});
+
 test("TON scanner removes pasted whitespace before calling TON Center", async () => {
   const canonical = "0:" + "a".repeat(64);
   const pasted = "0:" + "a".repeat(32) + " " + "a".repeat(32);
