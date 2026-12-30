@@ -580,6 +580,28 @@ test("Solana scanner rejects base58 strings that do not decode to a 32-byte publ
   );
 });
 
+test("Solana scanner rejects malformed or unexpected account data encodings", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  for (const data of [
+    ["not base64!", "base64"],
+    ["AAAA", "base58"],
+    ["AAAA", "base64", "extra"],
+    { encoded: "AAAA" }
+  ]) {
+    await assert.rejects(
+      () => scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
+        const req = JSON.parse(init.body);
+        if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+          owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data
+        }}});
+        if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 }}});
+        throw new Error("Unexpected RPC method");
+      }),
+      error => error.status === 502 && /account data encoding|base64/.test(error.message)
+    );
+  }
+});
+
 test("Solana scanner rejects uninitialized SPL mint accounts", async () => {
   const address = "So11111111111111111111111111111111111111112";
   const bytes = Buffer.alloc(82);
