@@ -341,7 +341,7 @@ export default {
     bitcoin:{configured:true},
     solana:{configured:isHttpsEndpoint(env.SOLANA_RPC_URL)},
     ton:{configured:true}
-   }},200,headers);
+   }},200,{...headers,"Cache-Control":"no-store"});
   }
   if(request.method!=="POST")return response({error:"Method not allowed"},405,headers);
   if(url.pathname==="/register") {
