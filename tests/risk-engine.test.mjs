@@ -20,6 +20,30 @@ test("holder concentration uses the largest eligible holder, not the sum", () =>
   assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
 });
 
+test("holder concentration is unknown when any eligible holder percentage is malformed", () => {
+  const result = analyzeToken({
+    is_in_dex: "0",
+    owner_percent: "0.95",
+    holders: [{ percent: " " }, { percent: "0.05" }]
+  });
+  assert.equal(result.holderConcentration, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "holderConcentration").weight, 0);
+});
+
+test("LP concentration is unknown when an eligible LP holder percentage is malformed", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    lp_holders: [
+      { is_locked: false, percent: " " },
+      { is_locked: false, percent: "0.05" }
+    ]
+  });
+  assert.equal(result.lpConcentration, null);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").value, null);
+  assert.equal(result.indicators.find(x => x.key === "lpConcentration").weight, 0);
+});
+
 test("a genuinely dominant holder receives concentration risk", () => {
   const result = analyzeToken({ is_in_dex: "0", holders: [{ percent: "0.85" }, { percent: "0.05" }] });
   assert.equal(result.holderConcentration, 0.85);
