@@ -42,6 +42,18 @@ test("DEX liquidity sum requires every returned pool value to be valid", async (
   ]) assert.equal(sumDexLiquidity(pools), null);
 });
 
+test("DEX liquidity remains unknown when GoPlus explicitly says the token is not in a DEX", async () => {
+  const { sumDexLiquidity } = await import("../monitor/provider-values.mjs");
+  const pools = [{ liquidity: "50000" }];
+  for (const notInDex of [false, 0, "0"]) {
+    assert.equal(sumDexLiquidity(pools, notInDex), null);
+  }
+  assert.equal(sumDexLiquidity(pools, true), 50000);
+  assert.equal(sumDexLiquidity(pools, "1"), 50000);
+  assert.equal(sumDexLiquidity(pools, undefined), 50000,
+    "unknown DEX status follows the scanner's existing pool-data fallback");
+});
+
 test("DEX liquidity sum does not overflow to infinity", async () => {
   const { sumDexLiquidity } = await import("../monitor/provider-values.mjs");
   assert.equal(sumDexLiquidity([{ liquidity: 1e308 }, { liquidity: 1e308 }]), null);
