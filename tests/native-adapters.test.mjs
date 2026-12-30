@@ -480,6 +480,23 @@ test("XRPL clawback capability is a moderate control warning, not a fraud verdic
 });
 
 
+test("XRPL scanner rejects missing or invalid issuer Flags instead of inferring controls are disabled", async () => {
+  const issuer = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn";
+  for (const flags of [undefined, null, "0", -1, 4294967296, 1.5]) {
+    await assert.rejects(
+      () => scanNativeAsset("xrpl", issuer + ":USD", { XRPL_RPC_URL: "https://xrpl-rpc.example.test" }, async (_url, init) => {
+        const body = JSON.parse(init.body);
+        if (body.method === "account_info") return jsonResponse({ result: {
+          account_data: { Account: issuer, ...(flags === undefined ? {} : { Flags: flags }) },
+          account_flags: { lsfGlobalFreeze: false, lsfAllowTrustLineClawback: false, lsfRequireAuth: false, lsfNoFreeze: true, lsfDefaultRipple: true }
+        }});
+        return jsonResponse({ result: { lines: [] } });
+      }),
+      error => error.status === 502 && /invalid issuer account flags/.test(error.message)
+    );
+  }
+});
+
 test("XRPL scanner rejects malformed trust-line balances instead of calculating partial concentration", async () => {
   const issuer = "rG1QQv2nh2gr7RCZ1P8YYcBUKCCN633jCn";
   for (const badLine of [

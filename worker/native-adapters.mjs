@@ -820,8 +820,12 @@ async function scanXrpl(assetId, env, fetchImpl) {
   }, fetchImpl);
   const account = accountInfo.account_data;
   if (!account || account.Account !== parsed.issuer) fail("XRPL issuer account was not found", 404);
-  const flags = Number(account.Flags);
-  const flagMap = accountInfo.account_flags && typeof accountInfo.account_flags === "object" ? accountInfo.account_flags : {};
+  if (!Number.isSafeInteger(account.Flags) || account.Flags < 0 || account.Flags > 0xffffffff) {
+    fail("XRPL returned invalid issuer account flags", 502);
+  }
+  const flags = account.Flags;
+  const flagMap = accountInfo.account_flags && typeof accountInfo.account_flags === "object" && !Array.isArray(accountInfo.account_flags)
+    ? accountInfo.account_flags : {};
   const flag = (name, mask) => typeof flagMap[name] === "boolean" ? flagMap[name] : Number.isFinite(flags) ? (flags & mask) !== 0 : null;
   const globalFreeze = flag("lsfGlobalFreeze", 4194304);
   const clawback = flag("lsfAllowTrustLineClawback", 2147483648);
