@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseProviderNumber, parseTaxPercent, isExplicitlyNotInDex } from "../monitor/provider-values.mjs";
+import { parseProviderFlag, parseProviderNumber, parseTaxPercent, isExplicitlyNotInDex } from "../monitor/provider-values.mjs";
+
+test("provider flag parser matches scanner true/false semantics and preserves unknown values", () => {
+  for (const value of [true, 1, "1", "true", " TRUE ", "yes", " YES "]) {
+    assert.equal(parseProviderFlag(value), true, String(value));
+  }
+  for (const value of [false, 0, "0", "false", " FALSE ", "no", " NO "]) {
+    assert.equal(parseProviderFlag(value), false, String(value));
+  }
+  for (const value of [null, undefined, "", "maybe", "0.0", "off", [], {}]) {
+    assert.equal(parseProviderFlag(value), null, String(value));
+  }
+});
 
 test("provider number parser accepts finite numbers and strict decimal strings", () => {
   assert.equal(parseProviderNumber(12), 12);
