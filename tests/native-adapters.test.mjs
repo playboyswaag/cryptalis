@@ -144,12 +144,55 @@ test("TON scanner does not treat metadata fields as security coverage", async ()
   assert.equal(out.score, null);
 });
 
-test("Solana Token-2022 scanner withholds a score until extension controls are analyzed", async () => {
+test("Solana Token-2022 scanner analyzes supported mint extensions and flags active controls", async () => {
   const address = "So11111111111111111111111111111111111111112";
-  const bytes = Buffer.alloc(82);
-  bytes.writeUInt32LE(1, 0);
-  bytes.writeUInt32LE(1, 46);
-  bytes[45] = 1;
+  const base = Buffer.alloc(82);
+  base.writeUInt32LE(1, 0);
+  base.writeUInt32LE(1, 46);
+  base[45] = 1;
+  const entries = [
+    [6, Buffer.from([2])],
+    [12, Buffer.alloc(32, 7)],
+    [14, Buffer.concat([Buffer.alloc(32), Buffer.alloc(32, 9)])]
+  ];
+  const total = 166 + entries.reduce((sum, [type, data]) => sum + 4 + data.length, 0);
+  const bytes = Buffer.alloc(total);
+  base.copy(bytes);
+  bytes[165] = 1; // Token-2022 mint account type
+  let offset = 166;
+  for (const [type, data] of entries) {
+    bytes.writeUInt16LE(type, offset);
+    bytes.writeUInt16LE(data.length, offset + 2);
+    data.copy(bytes, offset + 4);
+    offset += 4 + data.length;
+  }
+  const encoded = bytes.toString("base64");
+  const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
+    const req = JSON.parse(init.body);
+    if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+      owner: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", data: [encoded, "base64"]
+    }}});
+    if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 } } });
+    if (req.method === "getTokenLargestAccounts") return jsonResponse({ result: { value: [{ amount: "500000" }] } });
+    throw new Error("Unexpected RPC method");
+  });
+  assert.equal(out.status, "assessed");
+  assert.equal(out.extensionAnalysis, "supported-subset");
+  assert.equal(out.signals.find(x => x.key === "token2022PermanentDelegate").severity, "high");
+  assert.equal(out.signals.find(x => x.key === "token2022TransferHook").severity, "medium");
+  assert.equal(out.signals.find(x => x.key === "token2022DefaultFrozen").value, true);
+  assert.equal(out.score, 60);
+});
+
+test("Solana Token-2022 scanner withholds score for extension types it does not analyze", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const base = Buffer.alloc(82);
+  base[45] = 1;
+  const bytes = Buffer.alloc(166 + 4 + 108);
+  base.copy(bytes);
+  bytes[165] = 1;
+  bytes.writeUInt16LE(1, 166); // TransferFeeConfig is intentionally not yet interpreted.
+  bytes.writeUInt16LE(108, 168);
   const encoded = bytes.toString("base64");
   const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
     const req = JSON.parse(init.body);
@@ -162,9 +205,30 @@ test("Solana Token-2022 scanner withholds a score until extension controls are a
   });
   assert.equal(out.status, "limited");
   assert.equal(out.score, null);
-  assert.equal(out.extensionAnalysis, "unsupported");
-  assert.equal(out.signals.find(x => x.key === "token2022Extensions").value, null);
-  assert.match(out.signals.find(x => x.key === "token2022Extensions").detail, /permanent delegate/);
+  assert.equal(out.extensionAnalysis, "partial");
+  assert.match(out.signals.find(x => x.key === "token2022Extensions").detail, /type IDs: 1/);
+});
+
+test("Solana Token-2022 scanner rejects malformed extension TLV lengths", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(170);
+  bytes[45] = 1;
+  bytes[165] = 1;
+  bytes.writeUInt16LE(12, 166);
+  bytes.writeUInt16LE(32, 168); // Claims 32 bytes but only 2 are present.
+  const encoded = bytes.toString("base64");
+  await assert.rejects(
+    () => scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
+      const req = JSON.parse(init.body);
+      if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+        owner: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", data: [encoded, "base64"]
+      }}});
+      if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 } } });
+      if (req.method === "getTokenLargestAccounts") return jsonResponse({ result: { value: [{ amount: "500000" }] } });
+      throw new Error("Unexpected RPC method");
+    }),
+    error => error.status === 422 && /truncated/.test(error.message)
+  );
 });
 
 test("Solana scanner withholds a score when largest-account data is unavailable", async () => {
