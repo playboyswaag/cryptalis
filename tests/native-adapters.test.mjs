@@ -144,6 +144,29 @@ test("TON scanner does not treat metadata fields as security coverage", async ()
   assert.equal(out.score, null);
 });
 
+test("Solana Token-2022 scanner withholds a score until extension controls are analyzed", async () => {
+  const address = "So11111111111111111111111111111111111111112";
+  const bytes = Buffer.alloc(82);
+  bytes.writeUInt32LE(1, 0);
+  bytes.writeUInt32LE(1, 46);
+  bytes[45] = 1;
+  const encoded = bytes.toString("base64");
+  const out = await scanNativeAsset("solana", address, { SOLANA_RPC_URL: "https://rpc.example.test" }, async (url, init) => {
+    const req = JSON.parse(init.body);
+    if (req.method === "getAccountInfo") return jsonResponse({ result: { value: {
+      owner: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", data: [encoded, "base64"]
+    }}});
+    if (req.method === "getTokenSupply") return jsonResponse({ result: { value: { amount: "1000000", decimals: 6 } } });
+    if (req.method === "getTokenLargestAccounts") return jsonResponse({ result: { value: [{ amount: "500000" }] } });
+    throw new Error("Unexpected RPC method");
+  });
+  assert.equal(out.status, "limited");
+  assert.equal(out.score, null);
+  assert.equal(out.extensionAnalysis, "unsupported");
+  assert.equal(out.signals.find(x => x.key === "token2022Extensions").value, null);
+  assert.match(out.signals.find(x => x.key === "token2022Extensions").detail, /permanent delegate/);
+});
+
 test("Solana scanner withholds a score when largest-account data is unavailable", async () => {
   const address = "So11111111111111111111111111111111111111112";
   const bytes = Buffer.alloc(82);
