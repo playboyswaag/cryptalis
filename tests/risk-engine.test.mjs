@@ -34,6 +34,16 @@ test("malformed numeric provider values remain unknown instead of becoming zero"
   }
 });
 
+test("DEX liquidity is unknown when any returned pool liquidity is malformed", () => {
+  const result = analyzeToken({
+    is_in_dex: "1",
+    dex: [{ liquidity: "50000" }, { liquidity: " " }]
+  });
+  assert.equal(result.dexLiquidity, null);
+  assert.equal(result.indicators.find(item => item.key === "dexLiquidity").value, null);
+  assert.equal(result.indicators.find(item => item.key === "dexLiquidity").weight, 0);
+});
+
 test("valid decimal and scientific numeric strings remain parseable", () => {
   const result = analyzeToken({
     is_in_dex: "1",
