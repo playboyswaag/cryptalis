@@ -309,7 +309,10 @@ async function runPersonalWatchlists(env){
 
 export default {
  async scheduled(controller,env,ctx) {
-  ctx.waitUntil(runPersonalWatchlists(env).catch(error=>console.error("Personal watchlist cron failed:",error.message)));
+  ctx.waitUntil(runPersonalWatchlists(env).catch(error=>{
+   console.error("Personal watchlist cron failed:",error.message);
+   throw error;
+  }));
  },
  async fetch(request,env) {
   const headers=cors(request);
