@@ -90,6 +90,7 @@ test("LP locked share is unknown when one locked detail amount is malformed", ()
   });
   assert.equal(result.lpLockedShare, null);
   assert.equal(result.indicators.find(x => x.key === "lpLockedShare").value, null);
+  assert.equal(result.lpNextUnlock, null);
 });
 
 test("LP locked share uses complete active lock details and excludes expired locks", () => {
@@ -105,6 +106,7 @@ test("LP locked share uses complete active lock details and excludes expired loc
     ]
   });
   assert.equal(result.lpLockedShare, 0.2);
+  assert.equal(result.lpNextUnlock, 9999999999);
 });
 
 test("LP concentration is unknown when an eligible LP holder percentage is malformed", () => {
