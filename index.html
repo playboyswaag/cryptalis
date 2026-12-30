@@ -1802,12 +1802,17 @@ function analyzeToken(data,addressHistory={},liquidityTrend=null){
     const tag=String(holder?.tag||"");
     return parseFlag(holder?.is_locked)!==true&&!excludedHolderTag.test(tag);
   });
+  // A holder with unknown lock status may be excluded from the concentration
+  // sample. Do not treat it as eligible or silently omit it.
+  const holderConcentrationHasUnknownLock=eligibleHolders.some(holder=>
+    parseFlag(holder?.is_locked)===null
+  );
   const holderPercents=eligibleHolders.map(holder=>parseNumber(holder?.percent));
   const ownerPercent=parseNumber(data.owner_percent);
   const creatorPercent=parseNumber(data.creator_percent);
   let holderConcentration=null;
 
-  if(holderPercents.length&&holderPercents.every(value=>value!==null&&value>=0&&value<=1)){
+  if(!holderConcentrationHasUnknownLock&&holderPercents.length&&holderPercents.every(value=>value!==null&&value>=0&&value<=1)){
     // Do not calculate concentration from a partial holder sample: the omitted
     // or malformed entry could be the dominant holder.
     holderConcentration=Math.max(...holderPercents);
