@@ -620,3 +620,59 @@ test("scheduled personal monitor reports partial asset failures after checking t
     console.warn = originalWarn;
   }
 });
+
+
+test("scheduled personal monitor times out a stalled Telegram send without persisting alert state", async () => {
+  const address = "0x" + "ac".repeat(20);
+  const store = new Map([
+    ["watchlist:user:853", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Telegram timeout token"
+    }])],
+    ["subscriber:853", JSON.stringify({ chatId: "853", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let telegramSignal;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: { is_honeypot: "1", dex: [] }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramSignal = init.signal;
+      if (telegramSignal?.aborted) throw new DOMException("Aborted", "AbortError");
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  globalThis.setTimeout = (callback, delay, ...args) => {
+    if (delay === 10000) callback(...args);
+    return { fakeTimer: true };
+  };
+  globalThis.clearTimeout = () => {};
+  try {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await assert.rejects(pending, /Telegram request timed out/);
+    assert.equal(telegramSignal?.aborted, true, "Telegram request should receive an aborted signal after the deadline");
+    assert.equal([...store.keys()].some(key => key.startsWith("watchlist-state:853:")), false,
+      "a timed-out alert must remain eligible for retry");
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
