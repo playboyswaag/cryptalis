@@ -498,3 +498,64 @@ test("scheduled personal monitor safely resets malformed or negative scan cursor
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("scheduled personal monitor retries an alert after Telegram delivery fails", async () => {
+  const address = "0x" + "de".repeat(20);
+  const store = new Map([
+    ["watchlist:user:654", JSON.stringify([{
+      id: "evm:1:" + address, kind: "evm", chain: "evm", chainId: "1",
+      address, label: "Delivery retry token"
+    }])],
+    ["subscriber:654", JSON.stringify({ chatId: "654", language: "en" })]
+  ]);
+  const env = {
+    TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+    SUBSCRIBERS: {
+      async get(key) { return store.get(key) ?? null; },
+      async put(key, value) { store.set(key, String(value)); },
+      async list({ prefix = "", limit = 1000 } = {}) {
+        return { keys: [...store.keys()].filter(key => key.startsWith(prefix)).slice(0, limit).map(name => ({ name })), list_complete: true };
+      }
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  let telegramAttempts = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("gopluslabs.io")) {
+      return new Response(JSON.stringify({ code: "1", result: {
+        [address]: { is_honeypot: "1", dex: [] }
+      }}), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("api.telegram.org")) {
+      telegramAttempts++;
+      if (telegramAttempts === 1) {
+        return new Response(JSON.stringify({ ok: false, description: "Too Many Requests: retry later" }), { status: 429 });
+      }
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramAttempts } }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  };
+  async function runScheduled() {
+    let pending;
+    await worker.scheduled({}, env, { waitUntil(promise) { pending = promise; } });
+    await pending;
+  }
+  try {
+    await runScheduled();
+    assert.equal(telegramAttempts, 1);
+    assert.equal([...store.keys()].some(key => key.startsWith("watchlist-state:654:")), false,
+      "failed delivery must not persist the alert fingerprint");
+
+    await runScheduled();
+    assert.equal(telegramAttempts, 2);
+    const stateKey = [...store.keys()].find(key => key.startsWith("watchlist-state:654:"));
+    assert.ok(stateKey, "successful retry should persist the watchlist state");
+    assert.match(JSON.parse(store.get(stateKey)).fingerprint, /Honeypot detected:CRITICAL/);
+
+    await runScheduled();
+    assert.equal(telegramAttempts, 2, "a delivered alert should not be sent again without a signal change");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
