@@ -45,6 +45,8 @@ jobs:
             exit 1
           fi
       - name: Run CRYPTALIS monitor
+        id: monitor
+        continue-on-error: true
         env:
           NOTIFICATION_API_URL: https://cryptalis-notifications.sirexpubgmobile.workers.dev
           MONITOR_SECRET: ${{ secrets.MONITOR_SECRET }}
@@ -61,6 +63,7 @@ jobs:
           SEND_TELEGRAM_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.send_test_message || false }}
         run: node monitor/monitor.mjs
       - name: Save monitoring state
+        if: always()
         run: |
           if ! git diff --quiet -- monitor/state.json; then
             git config user.name "github-actions[bot]"
@@ -69,3 +72,9 @@ jobs:
             git commit -m "chore: update CRYPTALIS monitor state [skip ci]"
             git push
           fi
+
+      - name: Report monitor failures after saving state
+        if: always() && steps.monitor.outcome == 'failure'
+        run: |
+          echo "::error::One or more CRYPTALIS monitor checks failed. Monitoring state was saved where possible; inspect the monitor step logs."
+          exit 1
