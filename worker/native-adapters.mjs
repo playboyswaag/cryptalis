@@ -137,9 +137,15 @@ async function scanTron(address, env, fetchImpl) {
   const tokenLevel = level;
   const unsafe = level === 4;
   const suspicious = level === 3;
-  const reportedLiquidity = data.sun_liquidity == null || data.sun_liquidity === "" ? null : Number(data.sun_liquidity);
-  const liquidityUsd = reportedLiquidity !== null && Number.isFinite(reportedLiquidity) && reportedLiquidity >= 0
-    ? reportedLiquidity : null;
+  const parseLiquidity = value => {
+    if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value : null;
+    if (typeof value !== "string") return null;
+    const normalized = value.trim();
+    if (!normalized || !/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(normalized)) return null;
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  };
+  const liquidityUsd = parseLiquidity(data.sun_liquidity);
   const isDefaultStub = tokenLevel === null && blacklist === null && mintable === null &&
     data.is_vip !== true && data.has_url !== true && data.swap_token !== true &&
     !(liquidityUsd > 0) && data.open_source !== true && data.is_proxy !== true;

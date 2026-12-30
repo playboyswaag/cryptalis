@@ -79,6 +79,16 @@ test("TRON scanner treats negative provider liquidity as unknown", async () => {
   assert.equal(out.signals.find(x => x.key === "liquidityUsd").value, null);
 });
 
+test("TRON scanner rejects malformed liquidity values without coercion", async () => {
+  const address = "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn";
+  for (const sun_liquidity of [" ", "0x10", true, [], {}, "Infinity", "-1"]) {
+    const out = await scanNativeAsset("tron", address, { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
+      token_level: 2, black_list_type: 2, increase_total_supply: 2, sun_liquidity
+    }));
+    assert.equal(out.signals.find(x => x.key === "liquidityUsd").value, null);
+  }
+});
+
 test("TRON default security response does not become a clean bill of health", async () => {
   const out = await scanNativeAsset("tron", "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn", { TRONSCAN_API_KEY: "test-key" }, async () => jsonResponse({
     token_level: "0", black_list_type: 0, increase_total_supply: 0,
