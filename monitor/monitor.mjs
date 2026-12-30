@@ -13,7 +13,8 @@ if (!Array.isArray(watchlist.tokens)) throw new Error("watchlist.tokens must be 
 const CHAINS = new Set(["1","56","137","42161","8453","10","43114","324","59144"]);
 const NATIVE_CHAINS = SUPPORTED_NATIVE_CHAINS;
 const flag = v => v === true || v === 1 || v === "1";
-const num = v => v === undefined || v === null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v);
+import { parseProviderNumber, parseTaxPercent } from "./provider-values.mjs";
+const num = parseProviderNumber;
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = n => n === null ? "unknown" : n.toFixed(2) + "%";
 
@@ -139,8 +140,7 @@ async function check(item) {
   if (flag(d.is_blacklisted)) signals.push(["Blacklist function detected","MEDIUM"]);
   if (flag(d.is_mintable)) signals.push(["Minting capability detected","INFO"]);
 
-  const tax = v => { const n=num(v); return n===null?null:(n<=1?n*100:n); };
-  const buyTax=tax(d.buy_tax), sellTax=tax(d.sell_tax);
+  const buyTax=parseTaxPercent(d.buy_tax), sellTax=parseTaxPercent(d.sell_tax);
   if (buyTax!==null && buyTax>=50) signals.push(["Very high buy tax: "+pct(buyTax),"HIGH"]);
   else if (buyTax!==null && buyTax>=20) signals.push(["High buy tax: "+pct(buyTax),"MEDIUM"]);
   if (sellTax!==null && sellTax>=50) signals.push(["Very high sell tax: "+pct(sellTax),"HIGH"]);
