@@ -295,6 +295,18 @@ test("TON scanner does not count malformed admin addresses as known security cov
   }
 });
 
+test("TON scanner rejects embedded whitespace in provider admin addresses", async () => {
+  const address = "0:" + "a".repeat(64);
+  const malformedAdmin = "0:" + "b".repeat(32) + " \\n" + "b".repeat(32);
+  const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
+    contract_type: "jetton_master", mintable: false, admin_address: malformedAdmin
+  }}));
+  assert.equal(out.coverage, 50);
+  assert.equal(out.knownSignals, 1);
+  assert.equal(out.score, null);
+  assert.equal(out.signals.find(x => x.key === "adminAddress").value, null);
+});
+
 test("TON scanner counts an explicit null admin as a known renounced admin field", async () => {
   const address = "0:" + "a".repeat(64);
   const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
