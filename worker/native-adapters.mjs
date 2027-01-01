@@ -232,7 +232,7 @@ async function scanTon(address, env, fetchImpl) {
   const adminFieldPresent = Object.prototype.hasOwnProperty.call(token, "admin_address");
   const adminCandidate = typeof token.admin_address === "string" ? token.admin_address.trim() : "";
   // Provider fields must be canonical: unlike user-pasted input, embedded whitespace is invalid.
-  const admin = adminCandidate && !/\\s/.test(adminCandidate) && validateTonAddress(adminCandidate)
+  const admin = adminCandidate && !/\s/.test(adminCandidate) && validateTonAddress(adminCandidate)
     ? adminCandidate : null;
   // Explicit null means the provider reports no admin; malformed or empty values remain unknown.
   const adminKnown = adminFieldPresent && (token.admin_address === null || admin !== null);
