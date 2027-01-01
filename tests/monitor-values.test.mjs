@@ -5,6 +5,7 @@ import {
   monitorNumber,
   monitorTaxPercent,
   nativeLiquidityValue,
+  nextLiquidityBaseline,
   maxCompleteShare,
   sumCompleteDexLiquidity
 } from "../worker/monitor-values.mjs";
@@ -74,4 +75,13 @@ test("native liquidity reader accepts only finite non-negative numeric values", 
   }
   assert.equal(nativeLiquidityValue([{ key: "other", value: 123 }]), null);
   assert.equal(nativeLiquidityValue(null), null);
+});
+
+test("liquidity baselines reset after missing or malformed samples", () => {
+  assert.equal(nextLiquidityBaseline(600), 600);
+  assert.equal(nextLiquidityBaseline(0), 0);
+  for (const value of [null, undefined, "600", -1, Infinity, NaN, true]) {
+    assert.equal(nextLiquidityBaseline(value), null, String(value));
+  }
+  assert.equal(nextLiquidityBaseline(600, true), null, "an explicit no-DEX result clears the baseline");
 });

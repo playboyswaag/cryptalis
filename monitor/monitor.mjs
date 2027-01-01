@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { scanNativeAsset } from "../worker/native-adapters.mjs";
+import { nextLiquidityBaseline } from "../worker/monitor-values.mjs";
 import { createNativeMonitorSnapshot, SUPPORTED_NATIVE_CHAINS } from "./native-monitor.mjs";
 import { parseProviderFlag, parseProviderNumber, parseTaxPercent, sumDexLiquidity, isExplicitlyNotInDex } from "./provider-values.mjs";
 import { validateNotificationDelivery } from "./notification-delivery.mjs";
@@ -82,7 +83,7 @@ async function checkNative(item, chain) {
     console.log("No supported native security alert required for " + label + ".");
   }
   state[key] = {
-    liquidity: snapshot.liquidityBaselineReset ? null : snapshot.liquidity ?? previous.liquidity ?? null,
+    liquidity: nextLiquidityBaseline(snapshot.liquidity, snapshot.liquidityBaselineReset),
     fingerprint: snapshot.fingerprint,
     checkedAt: new Date().toISOString()
   };
@@ -177,7 +178,7 @@ async function check(item) {
     console.log("No Telegram risk alert required for "+label+".");
   }
   // Persist the new alert fingerprint only after any required Telegram send succeeds.
-  state[key]={liquidity:isExplicitlyNotInDex(d.is_in_dex)?null:(liquidity??prev.liquidity??null),fingerprint,checkedAt:new Date().toISOString()};
+  state[key]={liquidity:nextLiquidityBaseline(liquidity,isExplicitlyNotInDex(d.is_in_dex)),fingerprint,checkedAt:new Date().toISOString()};
 }
 
 if (!watchlist.tokens.length) console.log("Watchlist empty: add tokens to monitor/watchlist.json.");

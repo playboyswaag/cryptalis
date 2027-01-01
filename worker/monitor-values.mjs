@@ -55,3 +55,10 @@ export function nativeLiquidityValue(signals) {
   const value = signal?.value;
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
+
+// A missing or malformed sample breaks continuity: never compare a later
+// observation against a stale liquidity baseline.
+export function nextLiquidityBaseline(value, explicitlyNotListed = false) {
+  if (explicitlyNotListed || typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
+  return value;
+}
