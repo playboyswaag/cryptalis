@@ -297,7 +297,7 @@ test("TON scanner does not count malformed admin addresses as known security cov
 
 test("TON scanner rejects embedded whitespace in provider admin addresses", async () => {
   const address = "0:" + "a".repeat(64);
-  const malformedAdmin = "0:" + "b".repeat(32) + " \\n" + "b".repeat(32);
+  const malformedAdmin = "0:" + "b".repeat(32) + " \n" + "b".repeat(32);
   const out = await scanNativeAsset("ton", address, {}, async () => jsonResponse({ ok: true, result: {
     contract_type: "jetton_master", mintable: false, admin_address: malformedAdmin
   }}));
